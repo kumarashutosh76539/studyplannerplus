@@ -1,0 +1,10 @@
+project_id = "nvkwbbcioveslssscjad"
+
+[functions.generate-syllabus]
+verify_jwt = false
+
+[functions.generate-study-plan]
+verify_jwt = false
+
+[functions.generate-quiz]
+verify_jwt = false
