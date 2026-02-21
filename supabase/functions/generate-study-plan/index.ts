@@ -1,0 +1,142 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+};
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  try {
+    const { examId, examName, examDate, hoursPerDay, daysPerWeek } = await req.json();
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    // Get the syllabus
+    const { data: exam } = await supabase.from("exams").select("syllabus, user_id").eq("id", examId).single();
+    if (!exam?.syllabus) throw new Error("Syllabus not found");
+
+    const syllabus = exam.syllabus as any;
+    const today = new Date().toISOString().split("T")[0];
+
+    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${LOVABLE_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "google/gemini-3-flash-preview",
+        messages: [
+          {
+            role: "system",
+            content: "You are an expert study planner. Create day-by-day study schedules that are realistic and optimized."
+          },
+          {
+            role: "user",
+            content: `Create a day-by-day study plan for ${examName} exam.
+Start date: ${today}
+Exam date: ${examDate}
+Hours per day: ${hoursPerDay}
+Study days per week: ${daysPerWeek} (student may rest on remaining days)
+
+Syllabus: ${JSON.stringify(syllabus)}
+
+Return a JSON array of daily tasks. Each task should have:
+- date (YYYY-MM-DD format)
+- topic (specific topic name from syllabus)
+- subject (which subject it belongs to)
+
+Distribute topics evenly across available days. Skip rest days based on days_per_week.
+Make sure ALL topics from the syllabus are covered. If there are more topics than days, group related subtopics together.`
+          }
+        ],
+        tools: [{
+          type: "function",
+          function: {
+            name: "return_study_plan",
+            description: "Return the complete study plan as daily tasks",
+            parameters: {
+              type: "object",
+              properties: {
+                tasks: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    properties: {
+                      date: { type: "string" },
+                      topic: { type: "string" },
+                      subject: { type: "string" }
+                    },
+                    required: ["date", "topic", "subject"],
+                    additionalProperties: false
+                  }
+                }
+              },
+              required: ["tasks"],
+              additionalProperties: false
+            }
+          }
+        }],
+        tool_choice: { type: "function", function: { name: "return_study_plan" } }
+      }),
+    });
+
+    if (!response.ok) {
+      const t = await response.text();
+      console.error("AI error:", response.status, t);
+      throw new Error("AI gateway error");
+    }
+
+    const aiData = await response.json();
+    const toolCall = aiData.choices?.[0]?.message?.tool_calls?.[0];
+    let planData;
+    if (toolCall) {
+      planData = JSON.parse(toolCall.function.arguments);
+    } else {
+      const content = aiData.choices?.[0]?.message?.content || "{}";
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      planData = jsonMatch ? JSON.parse(jsonMatch[0]) : { tasks: [] };
+    }
+
+    // Insert daily tasks
+    const dailyTasks = (planData.tasks || []).map((t: any) => ({
+      exam_id: examId,
+      user_id: exam.user_id,
+      task_date: t.date,
+      topic: t.topic,
+      subject: t.subject,
+      status: "pending",
+    }));
+
+    if (dailyTasks.length > 0) {
+      // Insert in batches of 100
+      for (let i = 0; i < dailyTasks.length; i += 100) {
+        const batch = dailyTasks.slice(i, i + 100);
+        await supabase.from("daily_tasks").insert(batch);
+      }
+    }
+
+    // Update exam status
+    await supabase.from("exams").update({
+      study_plan: planData,
+      status: "active",
+    }).eq("id", examId);
+
+    return new Response(JSON.stringify({ success: true, taskCount: dailyTasks.length }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (e) {
+    console.error("Error:", e);
+    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});

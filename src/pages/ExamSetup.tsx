@@ -1,0 +1,247 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useToast } from "@/hooks/use-toast";
+import { motion } from "framer-motion";
+import { CalendarIcon, Clock, Loader2, BookOpen, Target } from "lucide-react";
+import { format, differenceInDays } from "date-fns";
+import { cn } from "@/lib/utils";
+
+const EXAMS = [
+  "JEE Main", "JEE Advanced", "NEET", "UPSC CSE", "UPSC IES",
+  "SSC CGL", "SSC CHSL", "GATE", "CAT", "CLAT",
+  "NDA", "IBPS PO", "SBI PO", "RRB NTPC", "UGC NET",
+];
+
+const ExamSetup = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [step, setStep] = useState(1);
+  const [examName, setExamName] = useState("");
+  const [examDate, setExamDate] = useState<Date>();
+  const [hoursPerDay, setHoursPerDay] = useState("4");
+  const [daysPerWeek, setDaysPerWeek] = useState("6");
+  const [loading, setLoading] = useState(false);
+
+  const daysRemaining = examDate ? differenceInDays(examDate, new Date()) : 0;
+
+  const handleCreate = async () => {
+    if (!user || !examDate) return;
+    setLoading(true);
+
+    try {
+      // Create exam record
+      const { data: exam, error } = await supabase.from("exams").insert({
+        user_id: user.id,
+        exam_name: examName,
+        exam_date: format(examDate, "yyyy-MM-dd"),
+        hours_per_day: parseInt(hoursPerDay),
+        days_per_week: parseInt(daysPerWeek),
+        status: "generating",
+      }).select().single();
+
+      if (error) throw error;
+
+      // Generate syllabus via AI
+      toast({ title: "Generating syllabus... 🧠", description: "AI is loading the syllabus for " + examName });
+
+      const syllabusRes = await supabase.functions.invoke("generate-syllabus", {
+        body: { examName, examId: exam.id },
+      });
+
+      if (syllabusRes.error) throw new Error("Failed to generate syllabus");
+
+      // Generate study plan via AI
+      toast({ title: "Creating study plan... 📅", description: "Building your personalized daily schedule" });
+
+      const planRes = await supabase.functions.invoke("generate-study-plan", {
+        body: {
+          examId: exam.id,
+          examName,
+          examDate: format(examDate, "yyyy-MM-dd"),
+          hoursPerDay: parseInt(hoursPerDay),
+          daysPerWeek: parseInt(daysPerWeek),
+        },
+      });
+
+      if (planRes.error) throw new Error("Failed to generate study plan");
+
+      toast({ title: "All set! 🎉", description: "Your study plan is ready!" });
+      navigate("/dashboard");
+    } catch (error: any) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background p-4 md:p-8">
+      <div className="max-w-2xl mx-auto">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+          <h1 className="text-3xl font-display font-black gradient-text mb-2">Set Up Your Exam 🎯</h1>
+          <p className="text-muted-foreground mb-8">Let's create your personalized study plan</p>
+
+          {/* Progress steps */}
+          <div className="flex gap-2 mb-8">
+            {[1, 2, 3].map((s) => (
+              <div key={s} className={cn(
+                "h-2 flex-1 rounded-full transition-all",
+                s <= step ? "gradient-primary" : "bg-muted"
+              )} />
+            ))}
+          </div>
+
+          {step === 1 && (
+            <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Target className="h-6 w-6 text-primary" />
+                    Choose Your Exam
+                  </CardTitle>
+                  <CardDescription>Select the competitive exam you're preparing for</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <Select value={examName} onValueChange={setExamName}>
+                    <SelectTrigger className="h-12 text-base">
+                      <SelectValue placeholder="Select an exam..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {EXAMS.map((exam) => (
+                        <SelectItem key={exam} value={exam}>{exam}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    onClick={() => setStep(2)}
+                    disabled={!examName}
+                    className="w-full h-12 gradient-primary text-lg"
+                  >
+                    Next →
+                  </Button>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
+
+          {step === 2 && (
+            <motion.div key="step2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <CalendarIcon className="h-6 w-6 text-secondary" />
+                    When is your exam?
+                  </CardTitle>
+                  <CardDescription>We'll plan your study schedule based on this date</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button variant="outline" className={cn("w-full h-12 justify-start text-left text-base", !examDate && "text-muted-foreground")}>
+                        <CalendarIcon className="mr-2 h-5 w-5" />
+                        {examDate ? format(examDate, "PPP") : "Pick your exam date"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={examDate}
+                        onSelect={setExamDate}
+                        disabled={(date) => date < new Date()}
+                        initialFocus
+                        className="p-3 pointer-events-auto"
+                      />
+                    </PopoverContent>
+                  </Popover>
+
+                  {examDate && daysRemaining > 0 && (
+                    <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} className="p-4 rounded-xl gradient-cool text-primary-foreground text-center">
+                      <p className="text-4xl font-display font-black">{daysRemaining}</p>
+                      <p className="text-sm opacity-90">days remaining</p>
+                    </motion.div>
+                  )}
+
+                  <div className="flex gap-2">
+                    <Button variant="outline" onClick={() => setStep(1)} className="flex-1 h-12">← Back</Button>
+                    <Button onClick={() => setStep(3)} disabled={!examDate || daysRemaining <= 0} className="flex-1 h-12 gradient-primary text-lg">
+                      Next →
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
+
+          {step === 3 && (
+            <motion.div key="step3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Clock className="h-6 w-6 text-accent" />
+                    Your Availability
+                  </CardTitle>
+                  <CardDescription>How much time can you dedicate to studying?</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">Hours per day</label>
+                    <Select value={hoursPerDay} onValueChange={setHoursPerDay}>
+                      <SelectTrigger className="h-12 text-base">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {[1,2,3,4,5,6,7,8,10,12].map((h) => (
+                          <SelectItem key={h} value={String(h)}>{h} hours</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">Days per week</label>
+                    <Select value={daysPerWeek} onValueChange={setDaysPerWeek}>
+                      <SelectTrigger className="h-12 text-base">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {[3,4,5,6,7].map((d) => (
+                          <SelectItem key={d} value={String(d)}>{d} days</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-muted text-center">
+                    <p className="text-sm text-muted-foreground">Total study time</p>
+                    <p className="text-2xl font-display font-bold text-foreground">
+                      {Math.round(daysRemaining * (parseInt(daysPerWeek) / 7) * parseInt(hoursPerDay))} hours
+                    </p>
+                    <p className="text-xs text-muted-foreground">across {daysRemaining} days</p>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Button variant="outline" onClick={() => setStep(2)} className="flex-1 h-12">← Back</Button>
+                    <Button onClick={handleCreate} disabled={loading} className="flex-1 h-12 gradient-primary text-lg">
+                      {loading ? <Loader2 className="animate-spin mr-2" /> : <BookOpen className="mr-2" />}
+                      {loading ? "Generating Plan..." : "Generate My Plan 🚀"}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
+        </motion.div>
+      </div>
+    </div>
+  );
+};
+
+export default ExamSetup;
