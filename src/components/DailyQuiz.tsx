@@ -146,7 +146,7 @@ const DailyQuiz = ({ task, onComplete, onBack }: DailyQuizProps) => {
               </p>
               {!passed && (
                 <p className="mt-4 text-sm text-destructive font-medium">
-                  ⚠️ This topic will carry forward to tomorrow for re-study.
+                  ⚠️ Re-study this topic. You can retry the quiz after 3 hours.
                 </p>
               )}
             </CardContent>

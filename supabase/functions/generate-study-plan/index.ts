@@ -10,7 +10,7 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { examId, examName, examDate, hoursPerDay, daysPerWeek } = await req.json();
+    const { examId, examName, examDate, hoursPerDay, daysPerWeek, medium = "english" } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
@@ -18,12 +18,15 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Get the syllabus
     const { data: exam } = await supabase.from("exams").select("syllabus, user_id").eq("id", examId).single();
     if (!exam?.syllabus) throw new Error("Syllabus not found");
 
     const syllabus = exam.syllabus as any;
     const today = new Date().toISOString().split("T")[0];
+
+    const langInstruction = medium === "hindi"
+      ? "Topic names should be in Hindi (Devanagari script)."
+      : "Topic names should be in English.";
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -36,7 +39,7 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: "You are an expert study planner. Create day-by-day study schedules that are realistic and optimized."
+            content: `You are an expert study planner. Create day-by-day study schedules that are realistic and optimized. ${langInstruction}`
           },
           {
             role: "user",
@@ -53,6 +56,7 @@ Return a JSON array of daily tasks. Each task should have:
 - topic (specific topic name from syllabus)
 - subject (which subject it belongs to)
 
+${langInstruction}
 Distribute topics evenly across available days. Skip rest days based on days_per_week.
 Make sure ALL topics from the syllabus are covered. If there are more topics than days, group related subtopics together.`
           }
@@ -105,7 +109,6 @@ Make sure ALL topics from the syllabus are covered. If there are more topics tha
       planData = jsonMatch ? JSON.parse(jsonMatch[0]) : { tasks: [] };
     }
 
-    // Insert daily tasks
     const dailyTasks = (planData.tasks || []).map((t: any) => ({
       exam_id: examId,
       user_id: exam.user_id,
@@ -116,14 +119,12 @@ Make sure ALL topics from the syllabus are covered. If there are more topics tha
     }));
 
     if (dailyTasks.length > 0) {
-      // Insert in batches of 100
       for (let i = 0; i < dailyTasks.length; i += 100) {
         const batch = dailyTasks.slice(i, i + 100);
         await supabase.from("daily_tasks").insert(batch);
       }
     }
 
-    // Update exam status
     await supabase.from("exams").update({
       study_plan: planData,
       status: "active",

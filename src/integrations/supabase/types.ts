@@ -19,6 +19,7 @@ export type Database = {
           completed_at: string | null
           created_at: string
           exam_id: string
+          failed_at: string | null
           id: string
           is_pending_redo: boolean
           quiz_score: number | null
@@ -32,6 +33,7 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           exam_id: string
+          failed_at?: string | null
           id?: string
           is_pending_redo?: boolean
           quiz_score?: number | null
@@ -45,6 +47,7 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           exam_id?: string
+          failed_at?: string | null
           id?: string
           is_pending_redo?: boolean
           quiz_score?: number | null
@@ -72,6 +75,7 @@ export type Database = {
           exam_name: string
           hours_per_day: number
           id: string
+          medium: string
           status: string
           study_plan: Json | null
           syllabus: Json | null
@@ -85,6 +89,7 @@ export type Database = {
           exam_name: string
           hours_per_day?: number
           id?: string
+          medium?: string
           status?: string
           study_plan?: Json | null
           syllabus?: Json | null
@@ -98,6 +103,7 @@ export type Database = {
           exam_name?: string
           hours_per_day?: number
           id?: string
+          medium?: string
           status?: string
           study_plan?: Json | null
           syllabus?: Json | null
