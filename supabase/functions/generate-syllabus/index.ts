@@ -10,13 +10,17 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { examName, examId } = await req.json();
+    const { examName, examId, medium = "english" } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
+
+    const langInstruction = medium === "hindi"
+      ? "Generate the syllabus in Hindi (Devanagari script). Topic and subtopic names should be in Hindi."
+      : "Generate the syllabus in English.";
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -29,11 +33,12 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: "You are an expert on Indian competitive exam syllabi. Return a JSON object with the full syllabus."
+            content: `You are an expert on Indian competitive exam syllabi. Return a JSON object with the full syllabus. ${langInstruction}`
           },
           {
             role: "user",
-            content: `Generate the complete syllabus for the ${examName} exam. Return ONLY a valid JSON object with this structure:
+            content: `Generate the complete syllabus for the ${examName} exam. ${langInstruction}
+Return ONLY a valid JSON object with this structure:
 {
   "subjects": [
     {
@@ -103,13 +108,11 @@ Include ALL subjects and topics that are part of the official ${examName} syllab
     if (toolCall) {
       syllabus = JSON.parse(toolCall.function.arguments);
     } else {
-      // fallback: try to parse content
       const content = aiData.choices?.[0]?.message?.content || "{}";
       const jsonMatch = content.match(/\{[\s\S]*\}/);
       syllabus = jsonMatch ? JSON.parse(jsonMatch[0]) : { subjects: [] };
     }
 
-    // Save syllabus to exam
     await supabase.from("exams").update({ syllabus }).eq("id", examId);
 
     return new Response(JSON.stringify({ syllabus }), {

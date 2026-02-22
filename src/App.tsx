@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import InstallPWA from "@/components/InstallPWA";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import ExamSetup from "./pages/ExamSetup";
@@ -33,6 +34,7 @@ const App = () => (
             <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <InstallPWA />
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>

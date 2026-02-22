@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -13,6 +14,24 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
+    // Fetch exam medium from DB
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    // Try to detect medium from exam name lookup
+    const { data: examData } = await supabase
+      .from("exams")
+      .select("medium")
+      .eq("exam_name", examName)
+      .limit(1)
+      .single();
+
+    const medium = examData?.medium || "english";
+    const langInstruction = medium === "hindi"
+      ? "Generate the questions and options in Hindi (Devanagari script)."
+      : "Generate the questions and options in English.";
+
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -24,14 +43,15 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: "You are an expert question paper setter for Indian competitive exams. Generate challenging but fair MCQ questions."
+            content: `You are an expert question paper setter for Indian competitive exams. Generate challenging but fair MCQ questions. ${langInstruction}`
           },
           {
             role: "user",
             content: `Generate 10 multiple choice questions for the topic "${topic}" under subject "${subject}" for the ${examName} exam.
 Each question must have exactly 4 options with one correct answer.
 Questions should range from easy to moderate to hard difficulty.
-Make them exam-level quality.`
+Make them exam-level quality.
+${langInstruction}`
           }
         ],
         tools: [{
