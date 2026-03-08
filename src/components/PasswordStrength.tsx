@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 
 interface PasswordStrengthProps {
@@ -8,7 +7,7 @@ interface PasswordStrengthProps {
 
 const PasswordStrength = ({ password }: PasswordStrengthProps) => {
   const { score, label, color } = useMemo(() => {
-    if (!password) return { score: 0, label: "", color: "" };
+    if (!password) return { score: 0, label: "", color: "bg-muted" };
     let s = 0;
     if (password.length >= 6) s++;
     if (password.length >= 8) s++;
@@ -31,7 +30,12 @@ const PasswordStrength = ({ password }: PasswordStrengthProps) => {
 
   return (
     <div className="space-y-1.5">
-      <Progress value={score} className="h-1.5 bg-muted" indicatorClassName={cn("transition-all duration-300", color)} />
+      <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+        <div
+          className={cn("h-full rounded-full transition-all duration-300", color)}
+          style={{ width: `${score}%` }}
+        />
+      </div>
       <div className="flex justify-between items-center">
         <span className="text-[10px] text-muted-foreground font-medium">{label}</span>
         <span className="text-[10px] text-muted-foreground">Min: 8 chars, uppercase, number, symbol</span>
