@@ -60,6 +60,9 @@ const TodayProgress = () => {
   const [planTopic, setPlanTopic] = useState("");
   const [planContent, setPlanContent] = useState("");
   const [planLoading, setPlanLoading] = useState(false);
+  const [planTask, setPlanTask] = useState<DailyTask | null>(null);
+  const [planSaved, setPlanSaved] = useState(false);
+  const [planSaving, setPlanSaving] = useState(false);
 
   const today = format(new Date(), "yyyy-MM-dd");
 
