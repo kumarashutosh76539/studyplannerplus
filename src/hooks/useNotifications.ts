@@ -46,14 +46,15 @@ export const requestPermission = async (): Promise<boolean> => {
 export const sendNotification = (title: string, body: string, tag?: string) => {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
   try {
-    const notif = new Notification(title, {
+    const options: any = {
       body,
       icon: "/pwa-192x192.png",
       badge: "/pwa-192x192.png",
       tag: tag || "studyplanner",
       renotify: true,
       silent: false,
-    });
+    };
+    const notif = new Notification(title, options);
     notif.onclick = () => {
       window.focus();
       notif.close();
