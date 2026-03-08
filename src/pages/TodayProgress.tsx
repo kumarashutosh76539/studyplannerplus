@@ -160,10 +160,12 @@ const TodayProgress = () => {
   const generateTopicPlan = async (task: DailyTask) => {
     if (isSpecialDay(task.topic)) return;
     
+    setPlanTask(task);
     setPlanTopic(task.topic);
     setPlanContent("");
     setPlanOpen(true);
     setPlanLoading(true);
+    setPlanSaved(false);
 
     try {
       const subtopics = subtopicMap[task.id]?.subtopics || [];
