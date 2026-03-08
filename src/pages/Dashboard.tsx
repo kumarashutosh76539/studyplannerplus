@@ -405,6 +405,9 @@ const Dashboard = () => {
       {/* Weekly Stats */}
       <WeeklyStats examId={selectedExamId} />
 
+      {/* Weak Topics */}
+      <WeakTopicsWidget examId={selectedExamId} />
+
       {/* Study Timer */}
       <StudyTimer examId={selectedExamId} />
 

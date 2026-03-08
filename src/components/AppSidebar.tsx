@@ -20,6 +20,8 @@ const mainNav = [
   { title: "Today's Progress", url: "/today", icon: CalendarCheck },
   { title: "Stats", url: "/stats", icon: BarChart3 },
   { title: "Bookmarks", url: "/bookmarks", icon: Bookmark },
+  { title: "Flashcards", url: "/flashcards", icon: Layers },
+  { title: "Doubt Solver", url: "/doubt-solver", icon: MessageCircle },
   { title: "Profile", url: "/profile", icon: User },
 ];
 
