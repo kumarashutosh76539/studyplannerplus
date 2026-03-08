@@ -155,7 +155,7 @@ const ExamSetup = () => {
               You're already preparing for 3 exams. Remove one to add a new one.
             </p>
             <Button onClick={() => navigate("/dashboard")} className="gradient-primary h-11 w-full">
-              Go to Dashboard
+              Go to Home
             </Button>
           </CardContent>
         </Card>

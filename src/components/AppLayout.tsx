@@ -8,11 +8,11 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
       <div className="min-h-screen flex w-full">
         <AppSidebar />
         <div className="flex-1 flex flex-col min-w-0">
-          {/* Desktop header with sidebar trigger */}
-          <header className="hidden md:flex h-12 items-center border-b border-border px-4">
+          {/* Desktop/tablet header with sidebar trigger */}
+          <header className="hidden lg:flex h-12 items-center border-b border-border px-4">
             <SidebarTrigger />
           </header>
-          <main className="flex-1 pb-20 md:pb-0">
+          <main className="flex-1 pb-20 lg:pb-0">
             {children}
           </main>
         </div>
