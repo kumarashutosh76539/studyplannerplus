@@ -12,7 +12,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import { format, differenceInDays, parseISO } from "date-fns";
 
 const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
-const isRestDay = (topic: string) => REST_DAY_PATTERNS.test(topic.trim());
+const REST_DAY_CONTAINS = /(विश्राम|आराम\s*दिन|छुट्टी|no\s*study)/i;
+const isRestDay = (topic: string) => {
+  const t = topic.trim();
+  return REST_DAY_PATTERNS.test(t) || REST_DAY_CONTAINS.test(t);
+};
 import {
   Target, Trophy, CheckCircle2, Clock, XCircle, Loader2,
   ChevronDown, ChevronRight, BookMarked, Download,
