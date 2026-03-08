@@ -362,6 +362,7 @@ const Auth = () => {
                           <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                           <Input placeholder="Full name" value={fullName} onChange={(e) => setFullName(e.target.value)} required className="h-11 pl-10" />
                         </div>
+                        <label className="text-xs text-muted-foreground ml-1 mb-0.5">Date of Birth</label>
                         <div className="flex gap-2">
                           <Select value={dobDay} onValueChange={setDobDay}>
                             <SelectTrigger className="h-11 flex-1">
