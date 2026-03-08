@@ -85,7 +85,7 @@ const Stats = () => {
         supabase.from("quiz_results").select("id, task_id, score, total, passed, created_at")
           .eq("user_id", user.id).order("created_at", { ascending: true }),
       ]);
-      const filtered = (t || []).filter((task: any) => !isRestDay(task.topic));
+      const filtered = (t || []).filter((task: any) => !isNonStudyDay(task.topic));
       setTasks(filtered as DailyTask[]);
       setQuizResults((q || []) as QuizResult[]);
       setLoading(false);
