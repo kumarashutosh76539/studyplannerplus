@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ const categoryColors: Record<string, string> = {
 
 const Flashcards = () => {
   const { user } = useAuth();
+  const { language } = useLanguage();
   const { toast } = useToast();
   const [exams, setExams] = useState<Exam[]>([]);
   const [selectedExamId, setSelectedExamId] = useState("");
@@ -90,7 +92,7 @@ const Flashcards = () => {
 
     try {
       const { data, error } = await supabase.functions.invoke("generate-flashcards", {
-        body: { topic: topicData.topic, subject: topicData.subject, examName: exam.exam_name, medium: exam.medium },
+        body: { topic: topicData.topic, subject: topicData.subject, examName: exam.exam_name, medium: language === "hindi" ? "hindi" : exam.medium },
       });
       if (error) throw error;
       setCards(data.flashcards || []);

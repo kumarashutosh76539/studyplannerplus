@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ interface Msg {
 
 const DoubtSolver = () => {
   const { user } = useAuth();
+  const { language } = useLanguage();
   const { toast } = useToast();
   const [exams, setExams] = useState<{ id: string; exam_name: string; medium: string }[]>([]);
   const [selectedExamId, setSelectedExamId] = useState("");
@@ -64,7 +66,7 @@ const DoubtSolver = () => {
         body: JSON.stringify({
           messages: allMessages,
           examName: exam?.exam_name || "",
-          medium: exam?.medium || "english",
+          medium: language === "hindi" ? "hindi" : (exam?.medium || "english"),
         }),
       });
 
