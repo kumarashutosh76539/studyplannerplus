@@ -91,7 +91,7 @@ const Flashcards = () => {
 
     try {
       const { data, error } = await supabase.functions.invoke("generate-flashcards", {
-        body: { topic: topicData.topic, subject: topicData.subject, examName: exam.exam_name, medium: exam.medium },
+        body: { topic: topicData.topic, subject: topicData.subject, examName: exam.exam_name, medium: language === "hindi" ? "hindi" : exam.medium },
       });
       if (error) throw error;
       setCards(data.flashcards || []);
