@@ -150,6 +150,57 @@ export type Database = {
         }
         Relationships: []
       }
+      mock_test_results: {
+        Row: {
+          accuracy: number
+          avg_time_per_question: number
+          confidence: number
+          created_at: string
+          exam_id: string
+          id: string
+          learning_score: number
+          score: number
+          speed_rating: string
+          timed_out: number
+          topic_stats: Json | null
+          total: number
+          total_time_taken: number
+          user_id: string
+        }
+        Insert: {
+          accuracy?: number
+          avg_time_per_question?: number
+          confidence?: number
+          created_at?: string
+          exam_id: string
+          id?: string
+          learning_score?: number
+          score: number
+          speed_rating?: string
+          timed_out?: number
+          topic_stats?: Json | null
+          total?: number
+          total_time_taken?: number
+          user_id: string
+        }
+        Update: {
+          accuracy?: number
+          avg_time_per_question?: number
+          confidence?: number
+          created_at?: string
+          exam_id?: string
+          id?: string
+          learning_score?: number
+          score?: number
+          speed_rating?: string
+          timed_out?: number
+          topic_stats?: Json | null
+          total?: number
+          total_time_taken?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       notification_reads: {
         Row: {
           id: string
