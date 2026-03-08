@@ -205,7 +205,9 @@ const TodayProgress = () => {
                         )}
                       </div>
                       <p className="font-medium text-sm leading-snug">{task.topic}</p>
-                      <BookmarkButton examId={task.exam_id} subject={task.subject || "General"} topic={task.topic} />
+                      {!isSpecialDay(task.topic) && (
+                        <BookmarkButton examId={task.exam_id} subject={task.subject || "General"} topic={task.topic} />
+                      )}
                       {task.quiz_score !== null && (
                         <p className="text-xs text-muted-foreground mt-0.5">Quiz: {task.quiz_score}%</p>
                       )}
