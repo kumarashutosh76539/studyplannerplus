@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -9,6 +9,7 @@ import { Bell, Info, CheckCircle2, AlertCircle, Star, Megaphone, Check } from "l
 import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
+import { sendNotification } from "@/hooks/useNotifications";
 
 interface Notification {
   id: string;
@@ -62,16 +63,35 @@ const NotificationBell = () => {
     fetchNotifications();
   }, [fetchNotifications]);
 
-  // Realtime subscription
+  // Track known notification IDs to detect truly new ones
+  const knownIdsRef = useRef<Set<string>>(new Set());
+
+  // Initialize known IDs after first fetch
+  useEffect(() => {
+    knownIdsRef.current = new Set(notifications.map(n => n.id));
+  }, [notifications.length === 0]); // only on first load
+
+  // Realtime subscription - send push for new admin notifications
   useEffect(() => {
     const channel = supabase
       .channel("notifications-realtime")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications" }, () => {
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications" }, (payload) => {
+        const newNotif = payload.new as Notification & { user_id?: string | null; is_broadcast?: boolean };
+        
+        // Send push notification if it's relevant to this user
+        if (user && newNotif && !knownIdsRef.current.has(newNotif.id)) {
+          const isForMe = newNotif.is_broadcast || newNotif.user_id === user.id;
+          if (isForMe) {
+            sendNotification(newNotif.title, newNotif.message, `admin-${newNotif.id}`);
+          }
+          knownIdsRef.current.add(newNotif.id);
+        }
+        
         fetchNotifications();
       })
       .subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [fetchNotifications]);
+  }, [fetchNotifications, user]);
 
   const unreadCount = notifications.filter((n) => !readIds.has(n.id)).length;
 
