@@ -122,26 +122,55 @@ const Dashboard = () => {
       return;
     }
     const syllabus = exam.syllabus as { subjects?: { name: string; topics: { name: string; subtopics: string[] }[] }[] };
-    let text = `${exam.exam_name} — Complete Syllabus\n${"=".repeat(50)}\n\n`;
-    syllabus.subjects?.forEach((subject, si) => {
-      text += `${si + 1}. ${subject.name}\n${"-".repeat(40)}\n`;
+
+    let rowsHtml = "";
+    syllabus.subjects?.forEach((subject) => {
       subject.topics.forEach((topic, ti) => {
-        text += `   ${si + 1}.${ti + 1} ${topic.name}\n`;
-        topic.subtopics?.forEach((st) => {
-          text += `      • ${st}\n`;
-        });
+        const subtopicsList = topic.subtopics?.length
+          ? `<ul style="margin:2px 0 0 16px;padding:0;list-style:disc;">${topic.subtopics.map(st => `<li>${st}</li>`).join("")}</ul>`
+          : "";
+        rowsHtml += `<tr>
+          <td style="font-weight:bold;vertical-align:top;">${ti === 0 ? subject.name : ""}</td>
+          <td style="vertical-align:top;">${topic.name}${subtopicsList}</td>
+        </tr>`;
       });
-      text += "\n";
     });
 
-    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const html = `<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<title>${exam.exam_name} - Syllabus</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&family=Inter:wght@400;600;700&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', 'Noto Sans Devanagari', sans-serif; padding: 24px; color: #1a1a1a; }
+  h1 { text-align: center; font-size: 20px; margin-bottom: 4px; }
+  .subtitle { text-align: center; font-size: 12px; color: #666; margin-bottom: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { background: #4f46e5; color: white; padding: 8px 6px; text-align: left; font-size: 11px; }
+  td { padding: 8px 6px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  tr:nth-child(even) td { background: #f9fafb; }
+  ul li { font-size: 11px; color: #555; }
+  @media print { body { padding: 12px; } }
+</style>
+</head><body>
+<h1>${exam.exam_name} — Syllabus</h1>
+<p class="subtitle">Complete syllabus with topics & subtopics</p>
+<table><thead><tr><th>Subject</th><th>Topics & Subtopics</th></tr></thead>
+<tbody>${rowsHtml}</tbody></table>
+<script>window.onload=()=>{window.print();}</script>
+</body></html>`;
+
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${exam.exam_name.replace(/\s+/g, "_")}_Syllabus.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast({ title: "Syllabus downloaded! 📥" });
+    const win = window.open(url, "_blank");
+    if (!win) {
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${exam.exam_name.replace(/\s+/g, "_")}_Syllabus.html`;
+      a.click();
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    toast({ title: "Syllabus ready! Use Print → Save as PDF 📥" });
   };
 
   const downloadSchedule = () => {
