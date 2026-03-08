@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, CheckCircle2, XCircle, Loader2, Info, Clock, Brain, TrendingUp, Timer, FileText } from "lucide-react";
+import { ArrowLeft, CheckCircle2, XCircle, Info, Clock, Brain, TrendingUp, Timer, FileText } from "lucide-react";
 
 interface MockMCQ {
   question: string;
@@ -24,7 +25,7 @@ interface MockTestProps {
 }
 
 const QUESTION_TIME = 90;
-const TOTAL_TIME = 45 * 60; // 45 minutes for 30 questions
+const TOTAL_TIME = 45 * 60;
 
 const formatTime = (s: number) => {
   const m = Math.floor(s / 60);
@@ -33,6 +34,7 @@ const formatTime = (s: number) => {
 };
 
 const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: MockTestProps) => {
+  const { user } = useAuth();
   const [questions, setQuestions] = useState<MockMCQ[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentQ, setCurrentQ] = useState(0);
@@ -40,7 +42,6 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
   const [answers, setAnswers] = useState<number[]>([]);
   const [showResult, setShowResult] = useState(false);
   const [showReview, setShowReview] = useState(false);
-  const [revealed, setRevealed] = useState(false);
 
   const [totalTime, setTotalTime] = useState(TOTAL_TIME);
   const [questionTime, setQuestionTime] = useState(QUESTION_TIME);
@@ -70,8 +71,8 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
   }, [questions.length, showResult]);
 
   useEffect(() => {
-    if (questionTime === 0 && !revealed && questions.length > 0 && !showResult) {
-      handleSelect(-1);
+    if (questionTime === 0 && questions.length > 0 && !showResult) {
+      handleAutoTimeout();
     }
   }, [questionTime]);
 
@@ -80,6 +81,22 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
       autoSubmitRemaining();
     }
   }, [totalTime]);
+
+  const handleAutoTimeout = () => {
+    const timeTaken = QUESTION_TIME;
+    setQuestionTimeTaken((prev) => [...prev, timeTaken]);
+    const newAnswers = [...answers, -1];
+    setAnswers(newAnswers);
+    if (currentQ < questions.length - 1) {
+      setCurrentQ(currentQ + 1);
+      setSelectedAnswer(null);
+      setQuestionTime(QUESTION_TIME);
+      questionStartRef.current = Date.now();
+    } else {
+      if (timerRef.current) clearInterval(timerRef.current);
+      finishTest(newAnswers, [...questionTimeTaken, timeTaken]);
+    }
+  };
 
   const autoSubmitRemaining = () => {
     if (timerRef.current) clearInterval(timerRef.current);
@@ -109,67 +126,124 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
   };
 
   const handleSelect = (optionIndex: number) => {
-    if (revealed) return;
+    if (selectedAnswer !== null) return;
     const timeTaken = Math.round((Date.now() - questionStartRef.current) / 1000);
     setQuestionTimeTaken((prev) => [...prev, Math.min(timeTaken, QUESTION_TIME)]);
     setSelectedAnswer(optionIndex);
-    setRevealed(true);
-  };
-
-  const handleNext = () => {
-    if (selectedAnswer === null && !revealed) return;
-    const newAnswers = [...answers, selectedAnswer ?? -1];
+    // Auto advance after brief delay
+    const newAnswers = [...answers, optionIndex];
     setAnswers(newAnswers);
-    if (currentQ < questions.length - 1) {
-      setCurrentQ(currentQ + 1);
-      setSelectedAnswer(null);
-      setRevealed(false);
-      setQuestionTime(QUESTION_TIME);
-      questionStartRef.current = Date.now();
-    } else {
-      if (timerRef.current) clearInterval(timerRef.current);
-      finishTest(newAnswers, questionTimeTaken);
-    }
+    setTimeout(() => {
+      if (currentQ < questions.length - 1) {
+        setCurrentQ(currentQ + 1);
+        setSelectedAnswer(null);
+        setQuestionTime(QUESTION_TIME);
+        questionStartRef.current = Date.now();
+      } else {
+        if (timerRef.current) clearInterval(timerRef.current);
+        finishTest(newAnswers, [...questionTimeTaken, Math.min(timeTaken, QUESTION_TIME)]);
+      }
+    }, 400);
   };
 
-  const finishTest = (finalAnswers: number[], finalTimes: number[]) => {
+  const finishTest = async (finalAnswers: number[], finalTimes: number[]) => {
     setAnswers(finalAnswers);
     setQuestionTimeTaken(finalTimes);
     setShowResult(true);
-    // Save to localStorage that mock test was taken today
     localStorage.setItem("mock_test_date", new Date().toISOString().split("T")[0]);
+
+    // Save to database
+    if (user) {
+      const analysis = computeAnalysis(finalAnswers, finalTimes);
+      try {
+        await supabase.from("mock_test_results" as any).insert({
+          user_id: user.id,
+          exam_id: examId,
+          score: analysis.correct,
+          total: questions.length,
+          accuracy: analysis.accuracy,
+          learning_score: analysis.learningScore,
+          speed_rating: analysis.speedRating,
+          confidence: analysis.confidence,
+          avg_time_per_question: Math.round(analysis.avgTime),
+          total_time_taken: analysis.totalTimeTaken,
+          timed_out: analysis.timedOut,
+          topic_stats: analysis.topicStats,
+        } as any);
+      } catch (e) {
+        console.error("Failed to save mock test result:", e);
+      }
+    }
   };
 
-  const getAnalysis = () => {
-    const correct = answers.filter((a, i) => a === questions[i].correct).length;
-    const avgTime = questionTimeTaken.length > 0 ? questionTimeTaken.reduce((a, b) => a + b, 0) / questionTimeTaken.length : QUESTION_TIME;
-    const totalTimeTaken = questionTimeTaken.reduce((a, b) => a + b, 0);
-    const timedOut = answers.filter((a) => a === -1).length;
+  const computeAnalysis = (ans: number[], times: number[]) => {
+    const correct = ans.filter((a, i) => a === questions[i].correct).length;
+    const avgTime = times.length > 0 ? times.reduce((a, b) => a + b, 0) / times.length : QUESTION_TIME;
+    const totalTimeTaken = times.reduce((a, b) => a + b, 0);
+    const timedOut = ans.filter((a) => a === -1).length;
     const attempted = questions.length - timedOut;
     const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
     const scorePercent = Math.round((correct / questions.length) * 100);
 
-    // Topic-wise breakdown
+    // Learning score
+    const fastCorrect = ans.filter((a, i) => a === questions[i].correct && times[i] < 30).length;
+    const moderateCorrect = ans.filter((a, i) => a === questions[i].correct && times[i] >= 30 && times[i] < 60).length;
+    const slowCorrect = ans.filter((a, i) => a === questions[i].correct && times[i] >= 60).length;
+    const learningScore = Math.min(100, Math.round((fastCorrect * 10 + moderateCorrect * 6 + slowCorrect * 3) / questions.length * 100 / 10));
+
+    // Confidence
+    const fastAnswers = ans.filter((_, i) => times[i] < 20).length;
+    const confidence = Math.round((fastAnswers / questions.length) * 100);
+
+    // Speed rating
+    let speedRating = "Average";
+    if (avgTime < 25) speedRating = "Lightning Fast";
+    else if (avgTime < 45) speedRating = "Fast";
+    else if (avgTime > 70) speedRating = "Needs Improvement";
+
+    // Topic-wise
     const topicStats: Record<string, { correct: number; total: number }> = {};
     questions.forEach((q, i) => {
       const t = q.topic || "General";
       if (!topicStats[t]) topicStats[t] = { correct: 0, total: 0 };
       topicStats[t].total++;
-      if (answers[i] === q.correct) topicStats[t].correct++;
+      if (ans[i] === q.correct) topicStats[t].correct++;
     });
 
-    return { correct, avgTime, totalTimeTaken, timedOut, attempted, accuracy, scorePercent, topicStats };
+    return { correct, avgTime, totalTimeTaken, timedOut, attempted, accuracy, scorePercent, learningScore, confidence, speedRating, topicStats };
   };
 
+  const getAnalysis = () => computeAnalysis(answers, questionTimeTaken);
+
+  // Loading animation - no mention of SSC/Railway/AI
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="text-center">
-          <Loader2 className="h-8 w-8 md:h-10 md:w-10 animate-spin text-primary mx-auto mb-3" />
-          <p className="text-base md:text-lg font-display font-bold">Generating Mock Test...</p>
-          <p className="text-xs md:text-sm text-muted-foreground mt-1">30 questions • SSC/Railway format</p>
-          <p className="text-xs text-muted-foreground mt-2">This may take a moment</p>
-        </div>
+        <motion.div
+          className="text-center"
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+        >
+          <motion.div
+            className="w-16 h-16 md:w-20 md:h-20 mx-auto mb-4 rounded-2xl bg-primary/10 flex items-center justify-center"
+            animate={{ rotate: [0, 10, -10, 0], scale: [1, 1.05, 1] }}
+            transition={{ repeat: Infinity, duration: 2 }}
+          >
+            <FileText className="h-8 w-8 md:h-10 md:w-10 text-primary" />
+          </motion.div>
+          <p className="text-base md:text-lg font-display font-bold">Preparing Your Test...</p>
+          <div className="flex items-center justify-center gap-1 mt-3">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <motion.div
+                key={i}
+                className="w-2 h-2 rounded-full bg-primary"
+                animate={{ y: [0, -8, 0] }}
+                transition={{ repeat: Infinity, duration: 0.8, delay: i * 0.15 }}
+              />
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground mt-3">30 questions based on today's topics</p>
+        </motion.div>
       </div>
     );
   }
@@ -179,7 +253,7 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
       <div className="flex items-center justify-center min-h-[60vh] p-4">
         <Card className="max-w-md w-full border-0 shadow-lg">
           <CardContent className="p-6 text-center">
-            <p className="text-base md:text-lg mb-4">Could not generate mock test. Please try again tomorrow.</p>
+            <p className="text-base md:text-lg mb-4">Could not generate test. Please try again tomorrow.</p>
             <Button onClick={onBack}>Go Back</Button>
           </CardContent>
         </Card>
@@ -187,7 +261,7 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
     );
   }
 
-  // Review
+  // Review - show correct answers and explanations after full submission
   if (showReview) {
     return (
       <div className="max-w-2xl mx-auto space-y-4">
@@ -195,9 +269,9 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
           <Button variant="ghost" size="sm" onClick={() => setShowReview(false)}>
             <ArrowLeft className="h-4 w-4 mr-1" /> Back to Results
           </Button>
-          <span className="text-xs md:text-sm font-medium text-muted-foreground">Mock Test Review</span>
+          <span className="text-xs md:text-sm font-medium text-muted-foreground">Answer Key</span>
         </div>
-        <h2 className="text-lg md:text-xl font-display font-bold">Answer Key & Explanations</h2>
+        <h2 className="text-lg md:text-xl font-display font-bold">Answers & Explanations</h2>
 
         {questions.map((q, qi) => {
           const userAnswer = answers[qi];
@@ -209,7 +283,6 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
                 <div className="flex items-start gap-2">
                   {isCorrect ? <CheckCircle2 className="h-4 w-4 text-success flex-shrink-0 mt-0.5" /> : <XCircle className="h-4 w-4 text-destructive flex-shrink-0 mt-0.5" />}
                   <p className="text-sm md:text-base font-medium leading-relaxed flex-1">Q{qi + 1}. {q.question}</p>
-                  {q.topic && <span className="text-[9px] bg-primary/10 text-primary px-1.5 py-0.5 rounded-full flex-shrink-0">{q.topic}</span>}
                 </div>
                 <div className="space-y-1.5 pl-6">
                   {q.options.map((opt, oi) => {
@@ -234,14 +307,14 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
           );
         })}
 
-        <Button onClick={() => { onComplete(); }} className="w-full h-11 md:h-12 gradient-primary text-sm md:text-base">
+        <Button onClick={onComplete} className="w-full h-11 md:h-12 gradient-primary text-sm md:text-base">
           Done Reviewing ✅
         </Button>
       </div>
     );
   }
 
-  // Results
+  // Results - no mention of SSC/Railway/AI
   if (showResult) {
     const analysis = getAnalysis();
     return (
@@ -250,8 +323,7 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
           <Card className="border-0 shadow-2xl ring-4 ring-primary/20">
             <CardContent className="p-5 md:p-8 text-center">
               <div className="text-4xl md:text-5xl mb-2">📝</div>
-              <h2 className="text-xl md:text-2xl font-display font-black mb-1">Mock Test Complete</h2>
-              <p className="text-xs text-muted-foreground mb-3">{examName} • SSC/Railway Pattern</p>
+              <h2 className="text-xl md:text-2xl font-display font-black mb-1">Test Complete!</h2>
               <p className="text-4xl md:text-5xl font-display font-black gradient-text mb-1">{analysis.scorePercent}%</p>
               <p className="text-sm text-muted-foreground">{analysis.correct}/{questions.length} correct</p>
             </CardContent>
@@ -262,17 +334,25 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
           <Card className="border-0 shadow-lg">
             <CardContent className="p-4 space-y-3">
               <h3 className="text-sm md:text-base font-display font-bold flex items-center gap-2">
-                <Brain className="h-4 w-4 text-primary" /> Test Analysis
+                <Brain className="h-4 w-4 text-primary" /> Performance Analysis
               </h3>
 
               <div className="grid grid-cols-2 gap-2">
                 <div className="bg-muted/50 rounded-lg p-2.5 text-center">
-                  <p className="text-lg md:text-xl font-display font-black text-primary">{analysis.attempted}</p>
-                  <p className="text-[10px] md:text-xs text-muted-foreground">Attempted</p>
+                  <p className="text-lg md:text-xl font-display font-black text-primary">{analysis.learningScore}%</p>
+                  <p className="text-[10px] md:text-xs text-muted-foreground">Learning Score</p>
                 </div>
                 <div className="bg-muted/50 rounded-lg p-2.5 text-center">
                   <p className="text-lg md:text-xl font-display font-black text-primary">{analysis.accuracy}%</p>
                   <p className="text-[10px] md:text-xs text-muted-foreground">Accuracy</p>
+                </div>
+                <div className="bg-muted/50 rounded-lg p-2.5 text-center">
+                  <p className="text-lg md:text-xl font-display font-black text-primary">{analysis.confidence}%</p>
+                  <p className="text-[10px] md:text-xs text-muted-foreground">Confidence</p>
+                </div>
+                <div className="bg-muted/50 rounded-lg p-2.5 text-center">
+                  <p className="text-lg md:text-xl font-display font-black text-primary">{analysis.speedRating}</p>
+                  <p className="text-[10px] md:text-xs text-muted-foreground">Speed</p>
                 </div>
                 <div className="bg-muted/50 rounded-lg p-2.5 text-center">
                   <p className="text-lg md:text-xl font-display font-black text-primary">{Math.round(analysis.avgTime)}s</p>
@@ -304,7 +384,7 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
 
         <div className="space-y-2">
           <Button onClick={() => setShowReview(true)} variant="outline" className="w-full h-10 md:h-11 text-sm md:text-base gap-2">
-            <Info className="h-4 w-4" /> Review All Answers
+            <Info className="h-4 w-4" /> View Answers & Explanations
           </Button>
           <Button onClick={onComplete} className="w-full h-10 md:h-11 text-sm md:text-base gradient-primary">
             Done →
@@ -314,7 +394,7 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
     );
   }
 
-  // Question screen
+  // Question screen - no reveal during test, just select and move on
   const q = questions[currentQ];
   const totalPercent = (totalTime / TOTAL_TIME) * 100;
   const qPercent = (questionTime / QUESTION_TIME) * 100;
@@ -337,14 +417,6 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
             {currentQ + 1}/{questions.length}
           </span>
         </div>
-      </div>
-
-      {/* Mock test badge */}
-      <div className="flex items-center gap-2 mb-2">
-        <span className="text-[10px] md:text-xs bg-accent/15 text-accent-foreground px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
-          <FileText className="h-3 w-3" /> MOCK TEST
-        </span>
-        {q.topic && <span className="text-[10px] md:text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">{q.topic}</span>}
       </div>
 
       {/* Progress */}
@@ -378,69 +450,28 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
             </CardHeader>
             <CardContent className="space-y-2 md:space-y-2.5">
               {q.options.map((opt, i) => {
-                let style = "border-2 border-border hover:border-primary cursor-pointer";
-                if (revealed) {
-                  if (i === q.correct) style = "border-2 border-success bg-success/10";
-                  else if (i === selectedAnswer) style = "border-2 border-destructive bg-destructive/10";
-                  else style = "border-2 border-border opacity-50";
-                } else if (selectedAnswer === i) {
-                  style = "border-2 border-primary bg-primary/10";
-                }
+                const isSelected = selectedAnswer === i;
                 const isNoneOption = i === 4;
                 return (
                   <button
                     key={i}
                     onClick={() => handleSelect(i)}
-                    disabled={revealed}
-                    className={`w-full text-left p-2.5 md:p-3.5 rounded-xl transition-all ${style} ${isNoneOption ? "border-dashed" : ""}`}
+                    disabled={selectedAnswer !== null}
+                    className={`w-full text-left p-2.5 md:p-3.5 rounded-xl transition-all border-2 ${
+                      isSelected ? "border-primary bg-primary/10" : "border-border hover:border-primary cursor-pointer"
+                    } ${isNoneOption ? "border-dashed" : ""}`}
                   >
                     <div className="flex items-start gap-2 md:gap-3">
                       <span className="flex-shrink-0 w-6 h-6 md:w-7 md:h-7 rounded-full bg-muted flex items-center justify-center text-[10px] md:text-xs font-bold">
                         {String.fromCharCode(65 + i)}
                       </span>
                       <span className={`text-xs md:text-sm pt-0.5 leading-relaxed ${isNoneOption ? "italic" : ""}`}>{opt}</span>
-                      {revealed && i === q.correct && <CheckCircle2 className="h-4 w-4 text-success flex-shrink-0 mt-0.5 ml-auto" />}
-                      {revealed && i === selectedAnswer && i !== q.correct && <XCircle className="h-4 w-4 text-destructive flex-shrink-0 mt-0.5 ml-auto" />}
                     </div>
                   </button>
                 );
               })}
             </CardContent>
           </Card>
-
-          {revealed && selectedAnswer === -1 && (
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-              <Card className="border-0 shadow-md mb-3 bg-destructive/5 border-l-4 border-l-destructive">
-                <CardContent className="p-3">
-                  <p className="text-xs md:text-sm font-medium text-destructive">⏰ Time's up! Correct: {String.fromCharCode(65 + q.correct)}. {q.options[q.correct]}</p>
-                </CardContent>
-              </Card>
-            </motion.div>
-          )}
-
-          {revealed && q.explanation && (
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-              <Card className="border-0 shadow-md mb-3 bg-accent/5 border-l-4 border-l-accent">
-                <CardContent className="p-3">
-                  <div className="flex items-start gap-2">
-                    <Info className="h-4 w-4 text-accent flex-shrink-0 mt-0.5" />
-                    <div>
-                      <p className="text-xs font-bold text-accent mb-1">Explanation</p>
-                      <p className="text-xs md:text-sm text-foreground/80 leading-relaxed">{q.explanation}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          )}
-
-          {revealed && (
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-              <Button onClick={handleNext} className="w-full h-10 md:h-12 gradient-primary text-sm md:text-base">
-                {currentQ < questions.length - 1 ? "Next Question →" : "See Results 🏆"}
-              </Button>
-            </motion.div>
-          )}
         </motion.div>
       </AnimatePresence>
     </div>
