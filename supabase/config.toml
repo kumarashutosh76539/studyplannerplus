@@ -14,3 +14,21 @@ verify_jwt = false
 
 [functions.generate-mock-test]
 verify_jwt = false
+
+[functions.generate-daily-quote]
+verify_jwt = false
+
+[functions.send-otp]
+verify_jwt = false
+
+[functions.send-reset-otp]
+verify_jwt = false
+
+[functions.verify-otp]
+verify_jwt = false
+
+[functions.verify-reset-otp]
+verify_jwt = false
+
+[functions.admin-users]
+verify_jwt = false

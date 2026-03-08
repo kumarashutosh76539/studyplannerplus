@@ -191,6 +191,37 @@ const TodayProgress = () => {
       }).eq("id", taskId);
       toast({ title: `Great job! 🎉`, description: `You scored ${score}%!` });
       
+      // Check if all tasks are now completed → create pending mock test
+      const updatedTasks = tasks.map(t => t.id === taskId ? { ...t, status: "completed" } : t);
+      const allDone = updatedTasks.every(t => isRestDay(t.topic) || t.status === "completed");
+      
+      if (allDone && user) {
+        // Group by exam and create pending mock tests
+        const examGroups = new Map<string, { topics: string[]; subjects: string[] }>();
+        updatedTasks.filter(t => !isRestDay(t.topic)).forEach(t => {
+          const existing = examGroups.get(t.exam_id) || { topics: [], subjects: [] };
+          existing.topics.push(t.topic);
+          existing.subjects.push(t.subject || "General");
+          examGroups.set(t.exam_id, existing);
+        });
+
+        const expiresAt = new Date();
+        expiresAt.setDate(expiresAt.getDate() + 7);
+        const expiresStr = expiresAt.toISOString().split("T")[0];
+
+        for (const [examId, info] of examGroups) {
+          await supabase.from("pending_mock_tests" as any).upsert({
+            user_id: user.id,
+            exam_id: examId,
+            task_date: today,
+            topics: info.topics,
+            subjects: info.subjects,
+            status: "pending",
+            expires_at: expiresStr,
+          } as any, { onConflict: "user_id,exam_id,task_date" });
+        }
+      }
+
       // Auto-trigger mock test if not taken today
       if (!isMockTestTakenToday()) {
         const task = tasks.find(t => t.id === taskId);

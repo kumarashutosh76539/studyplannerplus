@@ -52,6 +52,30 @@ export type Database = {
           },
         ]
       }
+      daily_quotes: {
+        Row: {
+          author: string
+          created_at: string
+          id: string
+          quote_date: string
+          text: string
+        }
+        Insert: {
+          author?: string
+          created_at?: string
+          id?: string
+          quote_date: string
+          text: string
+        }
+        Update: {
+          author?: string
+          created_at?: string
+          id?: string
+          quote_date?: string
+          text?: string
+        }
+        Relationships: []
+      }
       daily_tasks: {
         Row: {
           completed_at: string | null
@@ -331,6 +355,53 @@ export type Database = {
           updated_by?: string | null
         }
         Relationships: []
+      }
+      pending_mock_tests: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          exam_id: string
+          expires_at: string
+          id: string
+          status: string
+          subjects: string[]
+          task_date: string
+          topics: string[]
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          exam_id: string
+          expires_at: string
+          id?: string
+          status?: string
+          subjects?: string[]
+          task_date: string
+          topics?: string[]
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          exam_id?: string
+          expires_at?: string
+          id?: string
+          status?: string
+          subjects?: string[]
+          task_date?: string
+          topics?: string[]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pending_mock_tests_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
