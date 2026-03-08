@@ -33,7 +33,7 @@ const SavedPlans = () => {
       .from("saved_topic_plans" as any)
       .select("id, topic, subject, plan_content, created_at")
       .eq("user_id", user.id)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false }) as { data: SavedPlan[] | null };
     setPlans((data || []) as SavedPlan[]);
     setLoading(false);
   };
