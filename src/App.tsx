@@ -5,10 +5,14 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import InstallPWA from "@/components/InstallPWA";
+import AppLayout from "@/components/AppLayout";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import ExamSetup from "./pages/ExamSetup";
 import Dashboard from "./pages/Dashboard";
+import MyExams from "./pages/MyExams";
+import TodayProgress from "./pages/TodayProgress";
+import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -18,6 +22,14 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   if (loading) return null;
   if (!user) return <Navigate to="/auth" />;
   return <>{children}</>;
+};
+
+const ProtectedWithLayout = ({ children }: { children: React.ReactNode }) => {
+  return (
+    <ProtectedRoute>
+      <AppLayout>{children}</AppLayout>
+    </ProtectedRoute>
+  );
 };
 
 const App = () => (
@@ -31,7 +43,10 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/setup" element={<ProtectedRoute><ExamSetup /></ProtectedRoute>} />
-            <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+            <Route path="/dashboard" element={<ProtectedWithLayout><Dashboard /></ProtectedWithLayout>} />
+            <Route path="/my-exams" element={<ProtectedWithLayout><MyExams /></ProtectedWithLayout>} />
+            <Route path="/today" element={<ProtectedWithLayout><TodayProgress /></ProtectedWithLayout>} />
+            <Route path="/profile" element={<ProtectedWithLayout><Profile /></ProtectedWithLayout>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           <InstallPWA />
