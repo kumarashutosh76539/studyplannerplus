@@ -66,7 +66,7 @@ const DoubtSolver = () => {
         body: JSON.stringify({
           messages: allMessages,
           examName: exam?.exam_name || "",
-          medium: exam?.medium || "english",
+          medium: language === "hindi" ? "hindi" : (exam?.medium || "english"),
         }),
       });
 

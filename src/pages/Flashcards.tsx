@@ -33,6 +33,7 @@ const categoryColors: Record<string, string> = {
 
 const Flashcards = () => {
   const { user } = useAuth();
+  const { language } = useLanguage();
   const { toast } = useToast();
   const [exams, setExams] = useState<Exam[]>([]);
   const [selectedExamId, setSelectedExamId] = useState("");
