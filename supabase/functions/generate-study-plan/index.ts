@@ -43,7 +43,7 @@ serve(async (req) => {
           },
           {
             role: "user",
-            content: `Create a day-by-day study plan for ${examName} exam.
+            content: `Create a COMPLETE day-by-day study plan for ${examName} exam that covers the ENTIRE syllabus.
 Start date: ${today}
 Exam date: ${examDate}
 Hours per day: ${hoursPerDay}
@@ -51,14 +51,20 @@ Study days per week: ${daysPerWeek} (student may rest on remaining days)
 
 Syllabus: ${JSON.stringify(syllabus)}
 
+CRITICAL INSTRUCTIONS:
+1. You MUST cover EVERY SINGLE topic and subtopic from the syllabus. Do not skip any.
+2. Create tasks for ALL days from start to exam date (respecting rest days).
+3. If there are more topics than days, combine related subtopics into a single day's task.
+4. If there are more days than topics, allocate revision days for harder subjects.
+5. Each task should have a clear, specific topic name.
+
 Return a JSON array of daily tasks. Each task should have:
 - date (YYYY-MM-DD format)
-- topic (specific topic name from syllabus)
+- topic (specific topic name from syllabus - be detailed, include subtopics in the name)
 - subject (which subject it belongs to)
 
 ${langInstruction}
-Distribute topics evenly across available days. Skip rest days based on days_per_week.
-Make sure ALL topics from the syllabus are covered. If there are more topics than days, group related subtopics together.`
+Distribute topics evenly across available days. Skip rest days based on days_per_week.`
           }
         ],
         tools: [{
