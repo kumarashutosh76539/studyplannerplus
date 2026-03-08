@@ -363,7 +363,7 @@ const AdminSyllabi = () => {
     if (!confirm("Delete this syllabus?")) return;
     await supabase.from("official_syllabi").delete().eq("id", id);
     toast({ title: "Deleted" });
-    fetchSyllabi();
+    fetchAll();
   };
 
   const filtered = syllabi.filter((s) =>
