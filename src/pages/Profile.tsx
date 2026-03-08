@@ -5,9 +5,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { User, Mail, Save, LogOut, Phone, KeyRound, Shield, FileText } from "lucide-react";
+import { useTheme } from "@/components/ThemeProvider";
+import { User, Mail, Save, LogOut, Phone, KeyRound, Shield, FileText, Sun, Moon, Monitor, Calendar } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { format } from "date-fns";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
@@ -15,11 +17,12 @@ import {
 const Profile = () => {
   const { user, signOut } = useAuth();
   const { toast } = useToast();
+  const { theme, setTheme } = useTheme();
   const [fullName, setFullName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Change password state
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -32,11 +35,12 @@ const Profile = () => {
   const fetchProfile = async () => {
     const { data } = await supabase
       .from("profiles")
-      .select("full_name, phone_number")
+      .select("full_name, phone_number, date_of_birth")
       .eq("user_id", user!.id)
       .single();
     setFullName(data?.full_name || "");
     setPhoneNumber((data as any)?.phone_number || "");
+    setDateOfBirth((data as any)?.date_of_birth || "");
   };
 
   const handleSave = async () => {
@@ -44,7 +48,7 @@ const Profile = () => {
     setLoading(true);
     const { error } = await supabase
       .from("profiles")
-      .update({ full_name: fullName, phone_number: phoneNumber } as any)
+      .update({ full_name: fullName, phone_number: phoneNumber, date_of_birth: dateOfBirth || null } as any)
       .eq("user_id", user.id);
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
@@ -76,66 +80,100 @@ const Profile = () => {
     setPasswordLoading(false);
   };
 
+  const themeOptions = [
+    { value: "light" as const, label: "Light", icon: Sun },
+    { value: "dark" as const, label: "Dark", icon: Moon },
+    { value: "system" as const, label: "System", icon: Monitor },
+  ];
+
   return (
     <div className="p-4 md:p-6 max-w-lg mx-auto space-y-4 pb-24">
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
         <h1 className="text-2xl font-display font-black gradient-text">My Profile</h1>
 
         {/* Personal Info */}
-        <Card className="border-0 shadow-md">
+        <Card className="border-0 shadow-lg">
           <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-lg">
+            <CardTitle className="flex items-center gap-2 text-base">
               <User className="h-5 w-5 text-primary" /> Personal Info
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-3">
             <div>
-              <label className="text-sm font-medium mb-1.5 block">Full Name</label>
-              <Input
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Enter your name"
-                className="h-12 text-base"
-              />
+              <label className="text-xs font-medium mb-1 block text-muted-foreground">Full Name</label>
+              <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Enter your name" className="h-11" />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1.5 block">Email</label>
-              <div className="flex items-center gap-2 h-12 px-3 rounded-md bg-muted text-muted-foreground text-sm">
+              <label className="text-xs font-medium mb-1 block text-muted-foreground">Email</label>
+              <div className="flex items-center gap-2 h-11 px-3 rounded-lg bg-muted text-muted-foreground text-sm">
                 <Mail className="h-4 w-4 flex-shrink-0" />
                 <span className="truncate">{user?.email}</span>
               </div>
             </div>
             <div>
-              <label className="text-sm font-medium mb-1.5 block">Phone Number</label>
+              <label className="text-xs font-medium mb-1 block text-muted-foreground">Date of Birth</label>
               <div className="relative">
-                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
-                  placeholder="+91 9876543210"
-                  className="h-12 text-base pl-10"
-                  type="tel"
+                  type="date"
+                  value={dateOfBirth}
+                  onChange={(e) => setDateOfBirth(e.target.value)}
+                  className="h-11 pl-10"
                 />
               </div>
             </div>
-            <Button onClick={handleSave} disabled={loading} className="w-full h-12 gradient-primary">
+            <div>
+              <label className="text-xs font-medium mb-1 block text-muted-foreground">Phone Number</label>
+              <div className="relative">
+                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="+91 9876543210" className="h-11 pl-10" type="tel" />
+              </div>
+            </div>
+            <Button onClick={handleSave} disabled={loading} className="w-full h-11 gradient-primary">
               <Save className="h-4 w-4 mr-2" />
               {loading ? "Saving..." : "Save Changes"}
             </Button>
           </CardContent>
         </Card>
 
-        {/* Security */}
-        <Card className="border-0 shadow-md">
+        {/* Appearance */}
+        <Card className="border-0 shadow-lg">
           <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-lg">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Sun className="h-5 w-5 text-primary" /> Appearance
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-3 gap-2">
+              {themeOptions.map((opt) => (
+                <button
+                  key={opt.value}
+                  onClick={() => setTheme(opt.value)}
+                  className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all ${
+                    theme === opt.value
+                      ? "border-primary bg-primary/10"
+                      : "border-border hover:border-primary/40"
+                  }`}
+                >
+                  <opt.icon className={`h-5 w-5 ${theme === opt.value ? "text-primary" : "text-muted-foreground"}`} />
+                  <span className={`text-xs font-medium ${theme === opt.value ? "text-primary" : "text-muted-foreground"}`}>{opt.label}</span>
+                </button>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Security */}
+        <Card className="border-0 shadow-lg">
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center gap-2 text-base">
               <Shield className="h-5 w-5 text-primary" /> Security
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent>
             <Dialog open={passwordDialogOpen} onOpenChange={setPasswordDialogOpen}>
               <DialogTrigger asChild>
-                <Button variant="outline" className="w-full h-12 justify-start gap-2">
+                <Button variant="outline" className="w-full h-11 justify-start gap-2">
                   <KeyRound className="h-4 w-4" /> Change Password
                 </Button>
               </DialogTrigger>
@@ -143,28 +181,16 @@ const Profile = () => {
                 <DialogHeader>
                   <DialogTitle>Change Password</DialogTitle>
                 </DialogHeader>
-                <div className="space-y-4 pt-2">
+                <div className="space-y-3 pt-2">
                   <div>
-                    <label className="text-sm font-medium mb-1.5 block">New Password</label>
-                    <Input
-                      type="password"
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      placeholder="Min 6 characters"
-                      className="h-12"
-                    />
+                    <label className="text-xs font-medium mb-1 block">New Password</label>
+                    <Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Min 6 characters" className="h-11" />
                   </div>
                   <div>
-                    <label className="text-sm font-medium mb-1.5 block">Confirm Password</label>
-                    <Input
-                      type="password"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="Re-enter password"
-                      className="h-12"
-                    />
+                    <label className="text-xs font-medium mb-1 block">Confirm Password</label>
+                    <Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Re-enter password" className="h-11" />
                   </div>
-                  <Button onClick={handleChangePassword} disabled={passwordLoading} className="w-full h-12 gradient-primary">
+                  <Button onClick={handleChangePassword} disabled={passwordLoading} className="w-full h-11 gradient-primary">
                     {passwordLoading ? "Updating..." : "Update Password"}
                   </Button>
                 </div>
@@ -174,33 +200,29 @@ const Profile = () => {
         </Card>
 
         {/* Legal */}
-        <Card className="border-0 shadow-md">
+        <Card className="border-0 shadow-lg">
           <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-lg">
+            <CardTitle className="flex items-center gap-2 text-base">
               <FileText className="h-5 w-5 text-primary" /> Legal
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2">
+          <CardContent className="space-y-1">
             <Link to="/privacy-policy">
-              <Button variant="ghost" className="w-full h-11 justify-start text-sm">
-                📄 Privacy Policy
-              </Button>
+              <Button variant="ghost" className="w-full h-10 justify-start text-sm">📄 Privacy Policy</Button>
             </Link>
             <Link to="/terms">
-              <Button variant="ghost" className="w-full h-11 justify-start text-sm">
-                📋 Terms & Conditions
-              </Button>
+              <Button variant="ghost" className="w-full h-10 justify-start text-sm">📋 Terms & Conditions</Button>
             </Link>
           </CardContent>
         </Card>
 
         {/* Sign Out */}
-        <Card className="border-0 shadow-md">
+        <Card className="border-0 shadow-lg">
           <CardContent className="p-4">
             <Button
               variant="outline"
               onClick={signOut}
-              className="w-full h-12 text-destructive border-destructive/30 hover:bg-destructive/10"
+              className="w-full h-11 text-destructive border-destructive/30 hover:bg-destructive/10"
             >
               <LogOut className="h-4 w-4 mr-2" /> Sign Out
             </Button>

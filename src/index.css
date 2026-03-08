@@ -2,93 +2,93 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
 
 @layer base {
   :root {
-    --background: 250 100% 98%;
-    --foreground: 250 30% 15%;
+    --background: 220 20% 97%;
+    --foreground: 220 25% 10%;
 
     --card: 0 0% 100%;
-    --card-foreground: 250 30% 15%;
+    --card-foreground: 220 25% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 250 30% 15%;
+    --popover-foreground: 220 25% 10%;
 
-    --primary: 262 83% 58%;
+    --primary: 245 58% 51%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 199 89% 48%;
+    --secondary: 215 75% 50%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 250 30% 95%;
-    --muted-foreground: 250 10% 45%;
+    --muted: 220 14% 93%;
+    --muted-foreground: 220 10% 46%;
 
-    --accent: 45 93% 58%;
-    --accent-foreground: 45 93% 15%;
+    --accent: 38 92% 50%;
+    --accent-foreground: 38 92% 10%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --success: 142 71% 45%;
+    --success: 152 60% 42%;
     --success-foreground: 0 0% 100%;
 
-    --border: 250 20% 90%;
-    --input: 250 20% 90%;
-    --ring: 262 83% 58%;
+    --border: 220 13% 90%;
+    --input: 220 13% 90%;
+    --ring: 245 58% 51%;
 
     --radius: 0.75rem;
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-background: 0 0% 99%;
+    --sidebar-foreground: 220 15% 25%;
+    --sidebar-primary: 245 58% 51%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 14% 95%;
+    --sidebar-accent-foreground: 220 15% 25%;
     --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-ring: 245 58% 51%;
   }
 
   .dark {
-    --background: 250 30% 8%;
-    --foreground: 250 10% 95%;
+    --background: 220 20% 7%;
+    --foreground: 220 10% 93%;
 
-    --card: 250 25% 12%;
-    --card-foreground: 250 10% 95%;
+    --card: 220 18% 11%;
+    --card-foreground: 220 10% 93%;
 
-    --popover: 250 25% 12%;
-    --popover-foreground: 250 10% 95%;
+    --popover: 220 18% 11%;
+    --popover-foreground: 220 10% 93%;
 
-    --primary: 262 83% 65%;
+    --primary: 245 58% 63%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 199 89% 55%;
+    --secondary: 215 75% 58%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 250 20% 18%;
-    --muted-foreground: 250 10% 60%;
+    --muted: 220 14% 16%;
+    --muted-foreground: 220 10% 55%;
 
-    --accent: 45 93% 58%;
-    --accent-foreground: 45 93% 15%;
+    --accent: 38 92% 50%;
+    --accent-foreground: 38 92% 10%;
 
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 0 62% 35%;
     --destructive-foreground: 0 0% 100%;
 
-    --success: 142 71% 45%;
+    --success: 152 60% 42%;
     --success-foreground: 0 0% 100%;
 
-    --border: 250 20% 20%;
-    --input: 250 20% 20%;
-    --ring: 262 83% 65%;
+    --border: 220 14% 18%;
+    --input: 220 14% 18%;
+    --ring: 245 58% 63%;
 
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-background: 220 18% 9%;
+    --sidebar-foreground: 220 10% 85%;
+    --sidebar-primary: 245 58% 63%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-accent: 220 14% 14%;
+    --sidebar-accent-foreground: 220 10% 85%;
+    --sidebar-border: 220 14% 16%;
+    --sidebar-ring: 245 58% 63%;
   }
 }
 
@@ -108,22 +108,22 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Nunito', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
   }
 }
 
 @layer utilities {
   .gradient-primary {
-    background: linear-gradient(135deg, hsl(262, 83%, 58%), hsl(199, 89%, 48%));
+    background: linear-gradient(135deg, hsl(245, 58%, 51%), hsl(215, 75%, 50%));
   }
   .gradient-warm {
-    background: linear-gradient(135deg, hsl(330, 80%, 60%), hsl(45, 93%, 58%));
+    background: linear-gradient(135deg, hsl(330, 70%, 55%), hsl(38, 92%, 50%));
   }
   .gradient-cool {
-    background: linear-gradient(135deg, hsl(199, 89%, 48%), hsl(142, 71%, 45%));
+    background: linear-gradient(135deg, hsl(215, 75%, 50%), hsl(152, 60%, 42%));
   }
   .gradient-text {
-    background: linear-gradient(135deg, hsl(262, 83%, 58%), hsl(199, 89%, 48%));
+    background: linear-gradient(135deg, hsl(245, 58%, 51%), hsl(215, 75%, 50%));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
