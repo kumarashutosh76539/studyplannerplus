@@ -110,7 +110,7 @@ const CalendarHeatmap = ({ tasks }: CalendarHeatmapProps) => {
   const monthCompleted = monthDates.reduce((acc, d) => acc + (taskMap[d]?.completed || 0), 0);
   const monthTotal = monthDates.reduce((acc, d) => acc + (taskMap[d]?.total || 0), 0);
 
-  const canGoNext = !isSameMonth(currentMonth, new Date()) && !isAfter(startOfMonth(addMonths(currentMonth, 1)), new Date());
+  const canGoNext = !isAfter(startOfMonth(addMonths(currentMonth, 1)), startOfMonth(addMonths(lastTaskDate, 1)));
 
   const selectedTasks = selectedDate ? (tasksByDate[selectedDate] || []) : [];
   const selectedSpecial = selectedDate ? specialDays[selectedDate] : undefined;
