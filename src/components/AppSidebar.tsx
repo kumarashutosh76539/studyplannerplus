@@ -112,7 +112,7 @@ const AppSidebar = () => {
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton isActive={location.pathname === item.url} onClick={() => handleNav(item.url)}>
                     <item.icon className="h-4 w-4 stroke-[1.8]" />
-                    <span className="text-[13px] font-medium">{item.title}</span>
+                    <span className="text-[13px] font-semibold">{item.title}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
