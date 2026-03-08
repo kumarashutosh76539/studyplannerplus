@@ -27,6 +27,17 @@ const isSpecialDay = (topic: string) => {
     PREEXAM_PATTERNS.test(t) || PREEXAM_CONTAINS.test(t);
 };
 
+const getDifficulty = (task: DailyTask): { label: string; color: string } => {
+  if (task.is_pending_redo) return { label: "Hard", color: "bg-destructive/15 text-destructive" };
+  if (task.status === "failed") return { label: "Hard", color: "bg-destructive/15 text-destructive" };
+  if (task.status === "completed" && task.quiz_score !== null) {
+    if (task.quiz_score >= 80) return { label: "Easy", color: "bg-green-500/15 text-green-600 dark:text-green-400" };
+    if (task.quiz_score >= 50) return { label: "Medium", color: "bg-yellow-500/15 text-yellow-600 dark:text-yellow-400" };
+    return { label: "Hard", color: "bg-destructive/15 text-destructive" };
+  }
+  return { label: "New", color: "bg-primary/10 text-primary" };
+};
+
 interface DailyTask {
   id: string;
   exam_id: string;
