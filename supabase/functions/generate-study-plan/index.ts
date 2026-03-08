@@ -47,7 +47,8 @@ serve(async (req) => {
 Start date: ${today}
 Exam date: ${examDate}
 Hours per day: ${hoursPerDay}
-Study days per week: ${daysPerWeek} (student may rest on remaining days)
+Study days per week: ${daysPerWeek}
+${restDays.length > 0 ? `Rest days (DO NOT schedule any tasks on these weekdays): ${restDays.join(", ")}` : "Student studies every day."}
 
 Syllabus: ${JSON.stringify(syllabus)}
 
