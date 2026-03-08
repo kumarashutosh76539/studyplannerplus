@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Plus, Pencil, Trash2, BookOpen, Search } from "lucide-react";
+import { Loader2, Plus, Pencil, Trash2, BookOpen, Search, X, ChevronDown, ChevronUp } from "lucide-react";
 import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 const EXAMS = [
   "JEE Main", "JEE Advanced", "NEET", "GATE",
@@ -27,15 +29,197 @@ const EXAMS = [
   "DRDO MTS", "FCI Manager", "EPFO Assistant", "ESIC UDC",
 ];
 
+interface Subject {
+  name: string;
+  topics: { name: string; subtopics: string[] }[];
+}
+
 interface OfficialSyllabus {
   id: string;
   exam_name: string;
-  syllabus: any;
+  syllabus: { subjects: Subject[] };
   medium: string;
   created_at: string;
   updated_at: string;
 }
 
+// ─── Visual Form Builder ───
+const SubjectForm = ({
+  subjects,
+  onChange,
+}: {
+  subjects: Subject[];
+  onChange: (s: Subject[]) => void;
+}) => {
+  const [expandedSubject, setExpandedSubject] = useState<number | null>(0);
+
+  const addSubject = () => {
+    onChange([...subjects, { name: "", topics: [{ name: "", subtopics: [""] }] }]);
+    setExpandedSubject(subjects.length);
+  };
+
+  const removeSubject = (si: number) => {
+    onChange(subjects.filter((_, i) => i !== si));
+  };
+
+  const updateSubjectName = (si: number, name: string) => {
+    const copy = [...subjects];
+    copy[si] = { ...copy[si], name };
+    onChange(copy);
+  };
+
+  const addTopic = (si: number) => {
+    const copy = [...subjects];
+    copy[si] = { ...copy[si], topics: [...copy[si].topics, { name: "", subtopics: [""] }] };
+    onChange(copy);
+  };
+
+  const removeTopic = (si: number, ti: number) => {
+    const copy = [...subjects];
+    copy[si] = { ...copy[si], topics: copy[si].topics.filter((_, i) => i !== ti) };
+    onChange(copy);
+  };
+
+  const updateTopicName = (si: number, ti: number, name: string) => {
+    const copy = [...subjects];
+    copy[si].topics[ti] = { ...copy[si].topics[ti], name };
+    onChange(copy);
+  };
+
+  const updateSubtopics = (si: number, ti: number, value: string) => {
+    const copy = [...subjects];
+    copy[si].topics[ti] = {
+      ...copy[si].topics[ti],
+      subtopics: value.split(",").map((s) => s.trim()).filter(Boolean),
+    };
+    onChange(copy);
+  };
+
+  return (
+    <div className="space-y-3">
+      {subjects.map((subject, si) => (
+        <div key={si} className="border border-border rounded-xl overflow-hidden">
+          {/* Subject Header */}
+          <div
+            className="flex items-center gap-2 p-3 bg-muted/30 cursor-pointer"
+            onClick={() => setExpandedSubject(expandedSubject === si ? null : si)}
+          >
+            {expandedSubject === si ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+            <span className="text-sm font-medium flex-1">{subject.name || `Subject ${si + 1}`}</span>
+            <span className="text-[10px] text-muted-foreground">{subject.topics.length} topics</span>
+            <button type="button" onClick={(e) => { e.stopPropagation(); removeSubject(si); }} className="text-destructive hover:text-destructive/80 p-1">
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          {expandedSubject === si && (
+            <div className="p-3 space-y-3">
+              <Input
+                placeholder="Subject name (e.g. Mathematics)"
+                value={subject.name}
+                onChange={(e) => updateSubjectName(si, e.target.value)}
+                className="h-9 text-sm font-medium"
+              />
+
+              {subject.topics.map((topic, ti) => (
+                <div key={ti} className="ml-3 pl-3 border-l-2 border-primary/20 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Input
+                      placeholder={`Topic ${ti + 1} name`}
+                      value={topic.name}
+                      onChange={(e) => updateTopicName(si, ti, e.target.value)}
+                      className="h-8 text-sm flex-1"
+                    />
+                    <button type="button" onClick={() => removeTopic(si, ti)} className="text-destructive hover:text-destructive/80 p-1">
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                  <Input
+                    placeholder="Subtopics (comma separated: Addition, Subtraction, Division)"
+                    value={topic.subtopics.join(", ")}
+                    onChange={(e) => updateSubtopics(si, ti, e.target.value)}
+                    className="h-8 text-xs text-muted-foreground"
+                  />
+                </div>
+              ))}
+
+              <Button type="button" variant="ghost" size="sm" onClick={() => addTopic(si)} className="text-xs h-7 text-primary">
+                <Plus className="h-3 w-3 mr-1" /> Add Topic
+              </Button>
+            </div>
+          )}
+        </div>
+      ))}
+
+      <Button type="button" variant="outline" onClick={addSubject} className="w-full h-9 text-sm">
+        <Plus className="h-4 w-4 mr-1" /> Add Subject
+      </Button>
+    </div>
+  );
+};
+
+// ─── Text Parser ───
+const parseTextToSubjects = (text: string): Subject[] => {
+  const subjects: Subject[] = [];
+  let currentSubject: Subject | null = null;
+  let currentTopic: { name: string; subtopics: string[] } | null = null;
+
+  const lines = text.split("\n").map((l) => l.trimEnd());
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+
+    // Subject: no leading whitespace or starts with #
+    if (line === trimmed && !trimmed.startsWith("-") && !trimmed.startsWith("•")) {
+      const name = trimmed.replace(/^#+\s*/, "").replace(/^[\d]+[.)]\s*/, "");
+      if (name) {
+        currentSubject = { name, topics: [] };
+        subjects.push(currentSubject);
+        currentTopic = null;
+      }
+    }
+    // Topic: 2-4 spaces or starts with - or •
+    else if (
+      (line.startsWith("  ") && !line.startsWith("    ")) ||
+      trimmed.startsWith("-") ||
+      trimmed.startsWith("•")
+    ) {
+      const name = trimmed.replace(/^[-•]\s*/, "").replace(/^[\d]+[.)]\s*/, "");
+      if (name && currentSubject) {
+        currentTopic = { name, subtopics: [] };
+        currentSubject.topics.push(currentTopic);
+      }
+    }
+    // Subtopic: 4+ spaces or starts with -- or ••
+    else if (line.startsWith("    ") || trimmed.startsWith("--") || trimmed.startsWith("••")) {
+      const name = trimmed.replace(/^[-•]+\s*/, "").replace(/^[\d]+[.)]\s*/, "");
+      if (name && currentTopic) {
+        currentTopic.subtopics.push(name);
+      }
+    }
+  }
+
+  return subjects;
+};
+
+const TEXT_PLACEHOLDER = `Mathematics
+  Number System
+    Natural Numbers, Whole Numbers, Integers
+  Algebra
+    Linear Equations, Quadratic Equations
+Hindi
+  Grammar
+    Sandhi, Samas, Upsarg
+  Comprehension
+    Passage Reading, Summary Writing
+General Knowledge
+  History
+    Ancient India, Medieval India
+  Geography
+    Indian Rivers, Climate`;
+
+// ─── Main Component ───
 const AdminSyllabi = () => {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -46,7 +230,9 @@ const AdminSyllabi = () => {
   const [editing, setEditing] = useState<OfficialSyllabus | null>(null);
   const [formExam, setFormExam] = useState("");
   const [formMedium, setFormMedium] = useState("english");
-  const [formJson, setFormJson] = useState("");
+  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [textInput, setTextInput] = useState("");
+  const [inputMode, setInputMode] = useState<string>("form");
   const [saving, setSaving] = useState(false);
 
   const fetchSyllabi = async () => {
@@ -54,7 +240,7 @@ const AdminSyllabi = () => {
       .from("official_syllabi")
       .select("*")
       .order("updated_at", { ascending: false });
-    setSyllabi(data || []);
+    setSyllabi((data as OfficialSyllabus[]) || []);
     setLoading(false);
   };
 
@@ -64,16 +250,9 @@ const AdminSyllabi = () => {
     setEditing(null);
     setFormExam("");
     setFormMedium("english");
-    setFormJson(JSON.stringify({
-      subjects: [
-        {
-          name: "Subject Name",
-          topics: [
-            { name: "Topic 1", subtopics: ["Subtopic A", "Subtopic B"] }
-          ]
-        }
-      ]
-    }, null, 2));
+    setSubjects([{ name: "", topics: [{ name: "", subtopics: [""] }] }]);
+    setTextInput("");
+    setInputMode("form");
     setDialogOpen(true);
   };
 
@@ -81,38 +260,63 @@ const AdminSyllabi = () => {
     setEditing(s);
     setFormExam(s.exam_name);
     setFormMedium(s.medium);
-    setFormJson(JSON.stringify(s.syllabus, null, 2));
+    setSubjects(s.syllabus?.subjects || []);
+    setTextInput("");
+    setInputMode("form");
     setDialogOpen(true);
   };
 
+  const handleParseText = () => {
+    if (!textInput.trim()) {
+      toast({ title: "Enter text first", variant: "destructive" });
+      return;
+    }
+    const parsed = parseTextToSubjects(textInput);
+    if (parsed.length === 0) {
+      toast({ title: "Could not parse", description: "Follow the format: Subject → Topic (indented) → Subtopic (more indented)", variant: "destructive" });
+      return;
+    }
+    setSubjects(parsed);
+    setInputMode("form");
+    toast({ title: `Parsed ${parsed.length} subjects ✅`, description: "Review and edit below" });
+  };
+
   const handleSave = async () => {
-    if (!formExam || !formJson) {
-      toast({ title: "Fill all fields", variant: "destructive" });
+    if (!formExam) {
+      toast({ title: "Select an exam", variant: "destructive" });
+      return;
+    }
+    const validSubjects = subjects.filter((s) => s.name.trim());
+    if (validSubjects.length === 0) {
+      toast({ title: "Add at least one subject", variant: "destructive" });
       return;
     }
 
-    let parsed;
-    try {
-      parsed = JSON.parse(formJson);
-      if (!parsed.subjects || !Array.isArray(parsed.subjects)) throw new Error("Invalid structure");
-    } catch {
-      toast({ title: "Invalid JSON", description: "Must have { subjects: [...] } structure", variant: "destructive" });
-      return;
-    }
+    // Clean up empty entries
+    const cleaned = validSubjects.map((s) => ({
+      name: s.name.trim(),
+      topics: s.topics
+        .filter((t) => t.name.trim())
+        .map((t) => ({
+          name: t.name.trim(),
+          subtopics: t.subtopics.filter((st) => st.trim()),
+        })),
+    }));
 
     setSaving(true);
     try {
+      const syllabus = { subjects: cleaned };
       if (editing) {
         const { error } = await supabase
           .from("official_syllabi")
-          .update({ syllabus: parsed, medium: formMedium, updated_by: user?.id, updated_at: new Date().toISOString() })
+          .update({ syllabus, medium: formMedium, updated_by: user?.id, updated_at: new Date().toISOString() })
           .eq("id", editing.id);
         if (error) throw error;
         toast({ title: "Syllabus updated ✅" });
       } else {
         const { error } = await supabase
           .from("official_syllabi")
-          .insert({ exam_name: formExam, syllabus: parsed, medium: formMedium, updated_by: user?.id });
+          .insert({ exam_name: formExam, syllabus, medium: formMedium, updated_by: user?.id });
         if (error) throw error;
         toast({ title: "Syllabus added ✅" });
       }
@@ -158,6 +362,7 @@ const AdminSyllabi = () => {
               <DialogTitle className="font-display">{editing ? "Edit" : "Add"} Official Syllabus</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 mt-2">
+              {/* Exam Selection */}
               <div>
                 <label className="text-xs font-medium mb-1 block">Exam</label>
                 {editing ? (
@@ -173,6 +378,8 @@ const AdminSyllabi = () => {
                   </Select>
                 )}
               </div>
+
+              {/* Medium */}
               <div>
                 <label className="text-xs font-medium mb-1 block">Medium</label>
                 <Select value={formMedium} onValueChange={setFormMedium}>
@@ -183,19 +390,53 @@ const AdminSyllabi = () => {
                   </SelectContent>
                 </Select>
               </div>
-              <div>
-                <label className="text-xs font-medium mb-1 block">Syllabus JSON</label>
-                <Textarea
-                  value={formJson}
-                  onChange={(e) => setFormJson(e.target.value)}
-                  rows={15}
-                  className="font-mono text-xs"
-                  placeholder='{"subjects": [...]}'
-                />
-                <p className="text-[10px] text-muted-foreground mt-1">
-                  Format: {"{"} "subjects": [{"{"} "name": "Subject", "topics": [{"{"} "name": "Topic", "subtopics": ["a","b"] {"}"}] {"}"}] {"}"}
-                </p>
-              </div>
+
+              {/* Input Mode Tabs */}
+              <Tabs value={inputMode} onValueChange={setInputMode}>
+                <TabsList className="w-full">
+                  <TabsTrigger value="form" className="flex-1 text-xs">📝 Form Builder</TabsTrigger>
+                  <TabsTrigger value="text" className="flex-1 text-xs">📄 Text Input</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="form" className="mt-3">
+                  <SubjectForm subjects={subjects} onChange={setSubjects} />
+                </TabsContent>
+
+                <TabsContent value="text" className="mt-3 space-y-3">
+                  <Textarea
+                    value={textInput}
+                    onChange={(e) => setTextInput(e.target.value)}
+                    rows={12}
+                    className="text-xs font-mono"
+                    placeholder={TEXT_PLACEHOLDER}
+                  />
+                  <div className="bg-muted/50 rounded-lg p-3 text-[11px] text-muted-foreground space-y-1">
+                    <p className="font-medium text-foreground">Format Guide:</p>
+                    <p><strong>Subject</strong> — write on the first line (no spaces before it)</p>
+                    <p><strong>&nbsp;&nbsp;Topic</strong> — indent with 2 spaces or start with -</p>
+                    <p><strong>&nbsp;&nbsp;&nbsp;&nbsp;Subtopic</strong> — indent with 4 spaces or start with --</p>
+                  </div>
+                  <Button type="button" onClick={handleParseText} className="w-full h-9 text-sm" variant="outline">
+                    Parse & Preview in Form Builder →
+                  </Button>
+                </TabsContent>
+              </Tabs>
+
+              {/* Preview */}
+              {subjects.filter((s) => s.name.trim()).length > 0 && (
+                <div className="bg-muted/30 rounded-lg p-3">
+                  <p className="text-[10px] font-medium text-muted-foreground mb-2">PREVIEW: {subjects.filter((s) => s.name.trim()).length} subjects</p>
+                  <div className="space-y-1">
+                    {subjects.filter((s) => s.name.trim()).map((s, i) => (
+                      <div key={i} className="text-xs">
+                        <span className="font-medium">{s.name}</span>
+                        <span className="text-muted-foreground"> · {s.topics.filter((t) => t.name.trim()).length} topics</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <Button onClick={handleSave} disabled={saving} className="w-full h-10 gradient-primary">
                 {saving ? <><Loader2 className="animate-spin mr-2 h-4 w-4" /> Saving...</> : "Save Syllabus"}
               </Button>
