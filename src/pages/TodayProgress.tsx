@@ -460,12 +460,17 @@ const TodayProgress = () => {
                             <RefreshCw className="h-3.5 w-3.5 mr-1" /> Retry
                           </Button>
                         ) : (
-                          <div className="text-center">
+                          <div className="text-center space-y-0.5">
                             <div className="flex items-center gap-1 text-destructive">
                               <XCircle className="h-4 w-4" />
-                              <span className="text-xs">{task.quiz_score}%</span>
+                              <span className="text-xs font-bold">{task.quiz_score}%</span>
                             </div>
-                            <span className="text-[10px] text-muted-foreground">{getRetryTimeLeft(task)}</span>
+                            {getRetryTimeLeft(task) && (
+                              <div className="flex items-center gap-1 bg-destructive/10 text-destructive rounded-md px-1.5 py-0.5">
+                                <Clock className="h-3 w-3" />
+                                <span className="text-[10px] font-semibold">Retry in {getRetryTimeLeft(task)}</span>
+                              </div>
+                            )}
                           </div>
                         )
                       ) : (
