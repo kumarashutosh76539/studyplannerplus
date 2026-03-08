@@ -5,14 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import PasswordInput from "@/components/PasswordInput";
 import { Card, CardContent } from "@/components/ui/card";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { useToast } from "@/hooks/use-toast";
 import PasswordStrength from "@/components/PasswordStrength";
 import { motion, AnimatePresence } from "framer-motion";
-import { LogIn, UserPlus, CalendarIcon, Phone, ArrowLeft, Mail, Lock, User, ShieldCheck, Loader2, KeyRound, CheckCircle2 } from "lucide-react";
-import { format } from "date-fns";
+import { LogIn, UserPlus, Phone, ArrowLeft, Mail, Lock, User, ShieldCheck, Loader2, KeyRound, CheckCircle2 } from "lucide-react";
+
 import { cn } from "@/lib/utils";
 
 type AuthView = "login" | "signup" | "forgot" | "otp" | "reset-otp" | "new-password";
@@ -23,7 +22,9 @@ const Auth = () => {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [dob, setDob] = useState<Date>();
+  const [dobDay, setDobDay] = useState("");
+  const [dobMonth, setDobMonth] = useState("");
+  const [dobYear, setDobYear] = useState("");
   const [loading, setLoading] = useState(false);
   const [otpValue, setOtpValue] = useState("");
   const [resendTimer, setResendTimer] = useState(0);
@@ -62,8 +63,9 @@ const Auth = () => {
     e.preventDefault();
     setLoading(true);
     try {
+      const dobFormatted = dobYear && dobMonth && dobDay ? `${dobYear}-${dobMonth.padStart(2, '0')}-${dobDay.padStart(2, '0')}` : null;
       const res = await supabase.functions.invoke("send-otp", {
-        body: { email, password, fullName, phoneNumber: phoneNumber || null, dateOfBirth: dob ? format(dob, "yyyy-MM-dd") : null },
+        body: { email, password, fullName, phoneNumber: phoneNumber || null, dateOfBirth: dobFormatted },
       });
       if (res.error) throw new Error(res.error.message || "Failed to send OTP");
       if (res.data?.error) throw new Error(res.data.error);
@@ -110,8 +112,9 @@ const Auth = () => {
     if (resendTimer > 0) return;
     setLoading(true);
     try {
+      const dobFormatted = dobYear && dobMonth && dobDay ? `${dobYear}-${dobMonth.padStart(2, '0')}-${dobDay.padStart(2, '0')}` : null;
       const res = await supabase.functions.invoke("send-otp", {
-        body: { email, password, fullName, phoneNumber: phoneNumber || null, dateOfBirth: dob ? format(dob, "yyyy-MM-dd") : null },
+        body: { email, password, fullName, phoneNumber: phoneNumber || null, dateOfBirth: dobFormatted },
       });
       if (res.error) throw new Error(res.error.message || "Failed to resend OTP");
       if (res.data?.error) throw new Error(res.data.error);
@@ -359,17 +362,38 @@ const Auth = () => {
                           <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                           <Input placeholder="Full name" value={fullName} onChange={(e) => setFullName(e.target.value)} required className="h-11 pl-10" />
                         </div>
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <Button variant="outline" className={cn("w-full h-11 justify-start text-left text-sm font-normal", !dob && "text-muted-foreground")}>
-                              <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
-                              {dob ? format(dob, "PPP") : "Date of birth"}
-                            </Button>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar mode="single" selected={dob} onSelect={setDob} disabled={(date) => date > new Date() || date < new Date("1950-01-01")} initialFocus className="p-3 pointer-events-auto" captionLayout="dropdown-buttons" fromYear={1950} toYear={new Date().getFullYear()} />
-                          </PopoverContent>
-                        </Popover>
+                        <div className="flex gap-2">
+                          <Select value={dobDay} onValueChange={setDobDay}>
+                            <SelectTrigger className="h-11 flex-1">
+                              <SelectValue placeholder="Day" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {Array.from({ length: 31 }, (_, i) => (
+                                <SelectItem key={i + 1} value={String(i + 1)}>{i + 1}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <Select value={dobMonth} onValueChange={setDobMonth}>
+                            <SelectTrigger className="h-11 flex-[1.3]">
+                              <SelectValue placeholder="Month" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].map((m, i) => (
+                                <SelectItem key={i + 1} value={String(i + 1)}>{m}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <Select value={dobYear} onValueChange={setDobYear}>
+                            <SelectTrigger className="h-11 flex-1">
+                              <SelectValue placeholder="Year" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {Array.from({ length: new Date().getFullYear() - 1950 + 1 }, (_, i) => new Date().getFullYear() - i).map(y => (
+                                <SelectItem key={y} value={String(y)}>{y}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
                         <div className="relative">
                           <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                           <Input placeholder="Phone number (optional)" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} className="h-11 pl-10" type="tel" />
