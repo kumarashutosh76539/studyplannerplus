@@ -30,6 +30,18 @@ Cover ONLY these sections (keep each section to 3-5 bullet points max):
 - Most important concepts to master (be specific)
 - Common mistakes students make
 
+## 📚 Where to Study (Official Sources Only)
+> **IMPORTANT**: List ONLY official, trusted, and well-known sources. Format each source inside a blockquote (>) so it stands out visually.
+
+Recommend from these categories ONLY:
+> - **NCERT Books**: Specific chapter and class number
+> - **Official govt websites**: e.g. egyankosh.ac.in, swayam.gov.in
+> - **Trusted authors**: Standard textbook authors for this subject (e.g. Laxmikanth for Polity, Spectrum for History)
+> - **Free platforms**: Khan Academy, DIKSHA app, NPTEL
+> - **YouTube**: Only verified/official channels with 100K+ subscribers
+
+Do NOT recommend random blogs, unknown websites, or paid courses.
+
 ## ✍️ Practice Strategy
 - Specific question types to practice
 - Previous year question tips

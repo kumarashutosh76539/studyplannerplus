@@ -27,6 +27,17 @@ const isSpecialDay = (topic: string) => {
     PREEXAM_PATTERNS.test(t) || PREEXAM_CONTAINS.test(t);
 };
 
+const getDifficulty = (task: DailyTask): { label: string; color: string } => {
+  if (task.is_pending_redo) return { label: "Hard", color: "bg-destructive/15 text-destructive" };
+  if (task.status === "failed") return { label: "Hard", color: "bg-destructive/15 text-destructive" };
+  if (task.status === "completed" && task.quiz_score !== null) {
+    if (task.quiz_score >= 80) return { label: "Easy", color: "bg-green-500/15 text-green-600 dark:text-green-400" };
+    if (task.quiz_score >= 50) return { label: "Medium", color: "bg-yellow-500/15 text-yellow-600 dark:text-yellow-400" };
+    return { label: "Hard", color: "bg-destructive/15 text-destructive" };
+  }
+  return { label: "New", color: "bg-primary/10 text-primary" };
+};
+
 interface DailyTask {
   id: string;
   exam_id: string;
@@ -342,6 +353,14 @@ const TodayProgress = () => {
                   <div className="flex items-start gap-3">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
+                        {(() => {
+                          const diff = getDifficulty(task);
+                          return (
+                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${diff.color}`}>
+                              {diff.label}
+                            </span>
+                          );
+                        })()}
                         {task.is_pending_redo && (
                           <span className="text-[10px] bg-accent/20 text-accent-foreground px-2 py-0.5 rounded-full font-bold">🔄 Redo</span>
                         )}
@@ -490,6 +509,7 @@ const TodayProgress = () => {
                 prose-li:text-foreground/80 prose-li:text-sm
                 prose-strong:text-foreground
                 prose-ul:my-1 prose-ol:my-1
+                prose-blockquote:border-l-4 prose-blockquote:border-accent prose-blockquote:bg-accent/10 prose-blockquote:rounded-r-lg prose-blockquote:py-2 prose-blockquote:px-4 prose-blockquote:not-italic prose-blockquote:text-accent-foreground
               ">
                 <ReactMarkdown>{planContent}</ReactMarkdown>
               </div>
