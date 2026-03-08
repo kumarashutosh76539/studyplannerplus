@@ -13,6 +13,7 @@ import DailyQuiz from "@/components/DailyQuiz";
 import MockTest from "@/components/MockTest";
 import BookmarkButton from "@/components/BookmarkButton";
 import ReactMarkdown from "react-markdown";
+import { cn } from "@/lib/utils";
 
 const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
 const REST_DAY_CONTAINS = /(विश्राम|आराम\s*दिन|छुट्टी|no\s*study)/i;
@@ -21,11 +22,23 @@ const REVISION_PATTERNS = /^(final\s*revision|revision|revise|review\s*all)/i;
 const PREEXAM_PATTERNS = /^(pre[- ]?exam|exam\s*prep|last[- ]?minute|exam\s*day)/i;
 const PREEXAM_CONTAINS = /(परीक्षा\s*पूर्व|परीक्षा\s*के\s*लिए\s*आवश्यक|परीक्षा\s*केंद्र|एडमिट\s*कार्ड|pre[- ]?exam|exam\s*prep)/i;
 
-const isSpecialDay = (topic: string) => {
+const isRestDay = (topic: string) => {
   const t = topic.trim();
-  return REST_DAY_PATTERNS.test(t) || REST_DAY_CONTAINS.test(t) ||
-    REVISION_PATTERNS.test(t) || REVISION_CONTAINS.test(t) ||
-    PREEXAM_PATTERNS.test(t) || PREEXAM_CONTAINS.test(t);
+  return REST_DAY_PATTERNS.test(t) || REST_DAY_CONTAINS.test(t);
+};
+
+const isRevisionDay = (topic: string) => {
+  const t = topic.trim();
+  return REVISION_PATTERNS.test(t) || REVISION_CONTAINS.test(t);
+};
+
+const isPreExamDay = (topic: string) => {
+  const t = topic.trim();
+  return PREEXAM_PATTERNS.test(t) || PREEXAM_CONTAINS.test(t);
+};
+
+const isSpecialDay = (topic: string) => {
+  return isRestDay(topic) || isRevisionDay(topic) || isPreExamDay(topic);
 };
 
 const getDifficulty = (task: DailyTask): { label: string; color: string } => {
@@ -366,8 +379,10 @@ const TodayProgress = () => {
     );
   }
 
-  const completed = tasks.filter((t) => t.status === "completed").length;
-  const percent = tasks.length > 0 ? Math.round((completed / tasks.length) * 100) : 0;
+  const activeTasks = tasks.filter((t) => !isRestDay(t.topic));
+  const restDayTasks = tasks.filter((t) => isRestDay(t.topic));
+  const completed = activeTasks.filter((t) => t.status === "completed").length;
+  const percent = activeTasks.length > 0 ? Math.round((completed / activeTasks.length) * 100) : 0;
 
   return (
     <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-4 pb-24">
@@ -378,10 +393,10 @@ const TodayProgress = () => {
         <CardContent className="p-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium">Today's Tasks</span>
-            <span className="text-sm font-bold text-primary">{completed}/{tasks.length}</span>
+            <span className="text-sm font-bold text-primary">{completed}/{activeTasks.length}</span>
           </div>
           <Progress value={percent} className="h-3 mb-2" />
-          {percent === 100 && tasks.length > 0 && (
+          {percent === 100 && activeTasks.length > 0 && (
             <div className="flex items-center gap-2 text-success text-sm font-medium mt-2">
               <Trophy className="h-4 w-4" /> All tasks completed for today! 🎉
             </div>
@@ -403,35 +418,55 @@ const TodayProgress = () => {
           const isExpanded = expandedTasks.has(task.id);
           const hasDetails = info && info.subtopics.length > 0;
           const special = isSpecialDay(task.topic);
+          const rest = isRestDay(task.topic);
 
           return (
             <motion.div key={task.id} initial={{ opacity: 0, x: -15 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.08 }}>
-              <Card className={`border-0 shadow-lg overflow-hidden ${task.is_pending_redo ? "ring-2 ring-accent" : ""}`}>
+              <Card className={cn(
+                "border-0 shadow-lg overflow-hidden",
+                rest ? "bg-[hsl(var(--rest-day)/0.12)] border-l-4 border-l-[hsl(var(--rest-day))]" : "",
+                task.is_pending_redo && !rest ? "ring-2 ring-accent" : ""
+              )}>
                 <CardContent className="p-4">
                   <div className="flex items-start gap-3">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
-                        {(() => {
-                          const diff = getDifficulty(task);
-                          return (
-                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${diff.color}`}>
-                              {diff.label}
-                            </span>
-                          );
-                        })()}
-                        {task.is_pending_redo && (
-                          <span className="text-[10px] bg-accent/20 text-accent-foreground px-2 py-0.5 rounded-full font-bold">🔄 Redo</span>
+                        {rest ? (
+                          <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-[hsl(var(--rest-day)/0.2)] text-[hsl(var(--rest-day))]">
+                            😴 Rest Day
+                          </span>
+                        ) : (
+                          <>
+                            {(() => {
+                              const diff = getDifficulty(task);
+                              return (
+                                <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${diff.color}`}>
+                                  {diff.label}
+                                </span>
+                              );
+                            })()}
+                            {task.is_pending_redo && (
+                              <span className="text-[10px] bg-accent/20 text-accent-foreground px-2 py-0.5 rounded-full font-bold">🔄 Redo</span>
+                            )}
+                          </>
                         )}
-                        {task.subject && (
+                        {task.subject && !rest && (
                           <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold">{task.subject}</span>
                         )}
                       </div>
                       <p
-                        className={`font-medium text-sm leading-snug ${!special ? "cursor-pointer hover:text-primary transition-colors" : ""}`}
+                        className={cn(
+                          "font-medium text-sm leading-snug",
+                          rest ? "text-[hsl(var(--rest-day))]" : "",
+                          !special ? "cursor-pointer hover:text-primary transition-colors" : ""
+                        )}
                         onClick={() => !special && generateTopicPlan(task)}
                       >
-                        {task.topic}
+                        {rest ? "🌿 Rest Day — Recharge & Relax" : task.topic}
                       </p>
+                      {rest && (
+                        <p className="text-[11px] text-muted-foreground mt-0.5 italic">Take a break. You deserve it! 💤</p>
+                      )}
                       {!special && (
                         <>
                           <BookmarkButton examId={task.exam_id} subject={task.subject || "General"} topic={task.topic} />
@@ -444,12 +479,14 @@ const TodayProgress = () => {
                           </button>
                         </>
                       )}
-                      {task.quiz_score !== null && (
+                      {task.quiz_score !== null && !rest && (
                         <p className="text-xs text-muted-foreground mt-0.5">Quiz: {task.quiz_score}%</p>
                       )}
                     </div>
                     <div className="flex-shrink-0">
-                      {task.status === "completed" ? (
+                      {rest ? (
+                        <span className="text-lg">☕</span>
+                      ) : task.status === "completed" ? (
                         <div className="flex items-center gap-1 text-success">
                           <CheckCircle2 className="h-5 w-5" />
                           <span className="text-xs font-bold">{task.quiz_score !== null ? `${task.quiz_score}%` : "Done"}</span>
