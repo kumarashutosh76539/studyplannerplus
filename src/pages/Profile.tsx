@@ -233,6 +233,37 @@ const Profile = () => {
           </CardContent>
         </Card>
 
+        {/* Language */}
+        <Card className="border-0 shadow-lg">
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Globe className="h-5 w-5 text-primary" /> App Language
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-2">
+              {([
+                { value: "english" as const, label: "English", flag: "🇬🇧" },
+                { value: "hindi" as const, label: "हिन्दी", flag: "🇮🇳" },
+              ]).map((opt) => (
+                <button
+                  key={opt.value}
+                  onClick={() => setLanguage(opt.value)}
+                  className={`flex items-center gap-2 p-3 rounded-xl border-2 transition-all ${
+                    language === opt.value
+                      ? "border-primary bg-primary/10"
+                      : "border-border hover:border-primary/40"
+                  }`}
+                >
+                  <span className="text-lg">{opt.flag}</span>
+                  <span className={`text-sm font-semibold ${language === opt.value ? "text-primary" : "text-muted-foreground"}`}>{opt.label}</span>
+                </button>
+              ))}
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-2">This changes the language for AI-generated content like quizzes, flashcards, and study plans.</p>
+          </CardContent>
+        </Card>
+
         {/* Security */}
         <Card className="border-0 shadow-lg">
           <CardHeader className="pb-2">
