@@ -180,17 +180,17 @@ const ExamSetup = () => {
       <div className="max-w-lg mx-auto pt-4">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="flex items-center justify-between mb-1">
-            <h1 className="text-2xl font-display font-black gradient-text">Set Up Your Exam 🎯</h1>
+            <h1 className="text-xl font-display font-extrabold tracking-tight text-foreground">Set Up Your Exam</h1>
             <div className="flex items-center gap-1">
-              <Button variant="ghost" size="icon" onClick={() => navigate("/dashboard")} className="text-muted-foreground">
-                <Home className="h-5 w-5" />
+              <Button variant="ghost" size="icon" onClick={() => navigate("/dashboard")} className="text-muted-foreground hover:text-foreground">
+                <Home className="h-4 w-4" />
               </Button>
               <Button variant="ghost" size="icon" onClick={async () => { await supabase.auth.signOut(); navigate("/auth"); }} className="text-muted-foreground hover:text-destructive">
-                <LogOut className="h-5 w-5" />
+                <LogOut className="h-4 w-4" />
               </Button>
             </div>
           </div>
-          <p className="text-sm text-muted-foreground mb-6">Personalized study plan ({examCount}/3 exams)</p>
+          <p className="text-xs text-muted-foreground mb-5 tracking-wide">Personalized study plan · {examCount}/3 exams</p>
 
           {/* Progress */}
           <div className="flex gap-1.5 mb-6">
