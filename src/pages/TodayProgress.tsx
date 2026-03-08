@@ -506,7 +506,7 @@ const TodayProgress = () => {
                             className="flex items-center gap-1 mt-1 text-[10px] text-accent hover:text-accent/80 transition-colors font-medium"
                           >
                             <Sparkles className="h-3 w-3" />
-                            <span>AI Study Plan</span>
+                            <span>Study Plan</span>
                           </button>
                         </>
                       )}
