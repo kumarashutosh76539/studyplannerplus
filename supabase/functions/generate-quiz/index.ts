@@ -47,9 +47,10 @@ serve(async (req) => {
           },
           {
             role: "user",
-            content: `Generate 10 multiple choice questions for the topic "${topic}" under subject "${subject}" for the ${examName} exam.
+            content: `Generate 15 multiple choice questions for the topic "${topic}" under subject "${subject}" for the ${examName} exam.
 Each question must have exactly 4 options with one correct answer.
-Questions should range from easy to moderate to hard difficulty.
+Questions should be high-level, conceptual, and application-based — testing deep understanding.
+Include a mix of moderate and hard difficulty questions. No easy questions.
 Make them exam-level quality.
 ${langInstruction}`
           }
