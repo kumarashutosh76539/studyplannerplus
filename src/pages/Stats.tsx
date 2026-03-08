@@ -100,7 +100,7 @@ const Stats = () => {
           .eq("exam_id", selectedExamId).order("task_date", { ascending: true }),
         supabase.from("quiz_results").select("id, task_id, score, total, passed, created_at")
           .eq("user_id", user.id).order("created_at", { ascending: true }),
-        supabase.from("mock_test_results" as any).select("id, score, total, accuracy, learning_score, speed_rating, confidence, avg_time_per_question, total_time_taken, created_at")
+        supabase.from("mock_test_results" as any).select("id, score, total, accuracy, learning_score, speed_rating, confidence, avg_time_per_question, total_time_taken, timed_out, topic_stats, created_at")
           .eq("user_id", user.id).eq("exam_id", selectedExamId).order("created_at", { ascending: true }),
       ]);
       const filtered = (t || []).filter((task: any) => !isNonStudyDay(task.topic));
