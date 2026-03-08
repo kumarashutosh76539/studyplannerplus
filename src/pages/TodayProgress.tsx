@@ -431,27 +431,42 @@ const TodayProgress = () => {
                   <div className="flex items-start gap-3">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
-                        {(() => {
-                          const diff = getDifficulty(task);
-                          return (
-                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${diff.color}`}>
-                              {diff.label}
-                            </span>
-                          );
-                        })()}
-                        {task.is_pending_redo && (
-                          <span className="text-[10px] bg-accent/20 text-accent-foreground px-2 py-0.5 rounded-full font-bold">🔄 Redo</span>
+                        {rest ? (
+                          <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-[hsl(var(--rest-day)/0.2)] text-[hsl(var(--rest-day))]">
+                            😴 Rest Day
+                          </span>
+                        ) : (
+                          <>
+                            {(() => {
+                              const diff = getDifficulty(task);
+                              return (
+                                <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${diff.color}`}>
+                                  {diff.label}
+                                </span>
+                              );
+                            })()}
+                            {task.is_pending_redo && (
+                              <span className="text-[10px] bg-accent/20 text-accent-foreground px-2 py-0.5 rounded-full font-bold">🔄 Redo</span>
+                            )}
+                          </>
                         )}
-                        {task.subject && (
+                        {task.subject && !rest && (
                           <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold">{task.subject}</span>
                         )}
                       </div>
                       <p
-                        className={`font-medium text-sm leading-snug ${!special ? "cursor-pointer hover:text-primary transition-colors" : ""}`}
+                        className={cn(
+                          "font-medium text-sm leading-snug",
+                          rest ? "text-[hsl(var(--rest-day))]" : "",
+                          !special ? "cursor-pointer hover:text-primary transition-colors" : ""
+                        )}
                         onClick={() => !special && generateTopicPlan(task)}
                       >
-                        {task.topic}
+                        {rest ? "🌿 Rest Day — Recharge & Relax" : task.topic}
                       </p>
+                      {rest && (
+                        <p className="text-[11px] text-muted-foreground mt-0.5 italic">Take a break. You deserve it! 💤</p>
+                      )}
                       {!special && (
                         <>
                           <BookmarkButton examId={task.exam_id} subject={task.subject || "General"} topic={task.topic} />
@@ -464,12 +479,14 @@ const TodayProgress = () => {
                           </button>
                         </>
                       )}
-                      {task.quiz_score !== null && (
+                      {task.quiz_score !== null && !rest && (
                         <p className="text-xs text-muted-foreground mt-0.5">Quiz: {task.quiz_score}%</p>
                       )}
                     </div>
                     <div className="flex-shrink-0">
-                      {task.status === "completed" ? (
+                      {rest ? (
+                        <span className="text-lg">☕</span>
+                      ) : task.status === "completed" ? (
                         <div className="flex items-center gap-1 text-success">
                           <CheckCircle2 className="h-5 w-5" />
                           <span className="text-xs font-bold">{task.quiz_score !== null ? `${task.quiz_score}%` : "Done"}</span>
