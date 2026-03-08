@@ -179,7 +179,12 @@ const ExamSetup = () => {
     <div className="min-h-screen bg-background p-4">
       <div className="max-w-lg mx-auto pt-4">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-2xl font-display font-black gradient-text mb-1">Set Up Your Exam 🎯</h1>
+          <div className="flex items-center justify-between mb-1">
+            <h1 className="text-2xl font-display font-black gradient-text">Set Up Your Exam 🎯</h1>
+            <Button variant="ghost" size="icon" onClick={() => navigate("/dashboard")} className="text-muted-foreground">
+              <Home className="h-5 w-5" />
+            </Button>
+          </div>
           <p className="text-sm text-muted-foreground mb-6">Personalized study plan ({examCount}/3 exams)</p>
 
           {/* Progress */}
