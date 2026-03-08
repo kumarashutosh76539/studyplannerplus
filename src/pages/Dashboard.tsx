@@ -53,6 +53,7 @@ const Dashboard = () => {
   const [exams, setExams] = useState<Exam[]>([]);
   const [selectedExamId, setSelectedExamId] = useState<string>("");
   const [tasks, setTasks] = useState<DailyTask[]>([]);
+  const [allTasks, setAllTasks] = useState<DailyTask[]>([]);
   const [loading, setLoading] = useState(true);
   const [expandedSubjects, setExpandedSubjects] = useState<Set<string>>(new Set());
   const [activeTab, setActiveTab] = useState("schedule");
