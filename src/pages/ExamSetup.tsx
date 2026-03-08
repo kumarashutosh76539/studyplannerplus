@@ -260,7 +260,7 @@ const ExamSetup = () => {
               <Card className="border-0 shadow-md">
                 <CardHeader className="pb-2">
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <CalendarIcon className="h-5 w-5 text-secondary" /> Exam Date
+                    <CalendarIcon className="h-5 w-5 text-secondary" /> Exam Date / Expected Exam Date
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
