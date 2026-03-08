@@ -20,7 +20,7 @@ const Profile = () => {
   const { user, signOut } = useAuth();
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
-  const { avatarUrl, uploadAvatar } = useAvatar();
+  const { avatarUrl, initials, uploadAvatar } = useAvatar();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [avatarLoading, setAvatarLoading] = useState(false);
   const [fullName, setFullName] = useState("");
@@ -143,7 +143,7 @@ const Profile = () => {
                 <img src={avatarUrl} alt="Profile" className="h-full w-full object-cover" />
               ) : (
                 <div className="h-full w-full flex items-center justify-center bg-primary/10">
-                  <User className="h-10 w-10 text-primary/50" />
+                  <span className="text-2xl font-display font-bold text-primary">{initials}</span>
                 </div>
               )}
             </div>
