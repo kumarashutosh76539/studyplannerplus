@@ -73,7 +73,7 @@ const MotivationalQuote = () => {
             <div>
               <p className="text-xs italic text-foreground/80 leading-relaxed">"{quote.text}"</p>
               <p className="text-[10px] text-muted-foreground mt-1 font-medium">— {quote.author}</p>
-              <p className="text-[9px] text-muted-foreground/60 mt-0.5">✨ AI-generated daily at midnight</p>
+              <p className="text-[9px] text-muted-foreground/60 mt-0.5">✨ Fresh quote every day</p>
             </div>
           </div>
         </CardContent>
