@@ -145,19 +145,35 @@ const CalendarHeatmap = ({ tasks }: CalendarHeatmapProps) => {
         </div>
 
         {/* Legend + stats */}
-        <div className="flex items-center justify-between mt-3">
-          <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-            <span>Less</span>
-            <div className="w-3 h-3 rounded-sm bg-muted" />
-            <div className="w-3 h-3 rounded-sm bg-destructive/20" />
-            <div className="w-3 h-3 rounded-sm bg-accent/40" />
-            <div className="w-3 h-3 rounded-sm bg-accent/70" />
-            <div className="w-3 h-3 rounded-sm bg-success" />
-            <span>More</span>
+        <div className="flex flex-col gap-2 mt-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+              <span>Less</span>
+              <div className="w-3 h-3 rounded-sm bg-muted" />
+              <div className="w-3 h-3 rounded-sm bg-destructive/20" />
+              <div className="w-3 h-3 rounded-sm bg-accent/40" />
+              <div className="w-3 h-3 rounded-sm bg-accent/70" />
+              <div className="w-3 h-3 rounded-sm bg-success" />
+              <span>More</span>
+            </div>
+            <span className="text-xs text-muted-foreground">
+              {monthCompleted}/{monthTotal} topics this month
+            </span>
           </div>
-          <span className="text-xs text-muted-foreground">
-            {monthCompleted}/{monthTotal} topics this month
-          </span>
+          <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+            <div className="flex items-center gap-1">
+              <div className="w-3 h-3 rounded-sm bg-[hsl(var(--rest-day))]" />
+              <span>Rest</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <div className="w-3 h-3 rounded-sm bg-[hsl(var(--revision-day))]" />
+              <span>Revision</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <div className="w-3 h-3 rounded-sm bg-[hsl(var(--preexam-day))]" />
+              <span>Pre-Exam</span>
+            </div>
+          </div>
         </div>
       </CardContent>
     </Card>

@@ -239,7 +239,7 @@ const Dashboard = () => {
       <MotivationalQuote />
 
       {/* Heatmap */}
-      <CalendarHeatmap tasks={tasks} />
+      <CalendarHeatmap tasks={allTasks} />
 
       {/* Weekly Stats */}
       <WeeklyStats examId={selectedExamId} />
