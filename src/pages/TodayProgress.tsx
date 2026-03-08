@@ -89,13 +89,9 @@ const TodayProgress = () => {
     });
   };
 
-  const handleMarkCompleted = async (task: DailyTask) => {
-    await supabase.from("daily_tasks").update({
-      status: "completed",
-      completed_at: new Date().toISOString(),
-    }).eq("id", task.id);
-    toast({ title: "Topic completed! ✅", description: `"${task.topic}" marked as done.` });
-    fetchTodayTasks();
+  const handleMarkCompleted = (task: DailyTask) => {
+    // Instead of directly completing, launch the quiz
+    setQuizTask(task);
   };
 
   const canRetry = (task: DailyTask): boolean => {
