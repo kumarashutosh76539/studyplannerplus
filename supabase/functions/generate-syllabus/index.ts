@@ -23,6 +23,7 @@ serve(async (req) => {
       .from("official_syllabi")
       .select("syllabus")
       .eq("exam_name", examName)
+      .eq("medium", medium)
       .maybeSingle();
 
     if (officialSyllabus?.syllabus) {
