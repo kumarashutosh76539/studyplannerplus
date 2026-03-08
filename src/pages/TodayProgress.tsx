@@ -287,6 +287,41 @@ const TodayProgress = () => {
     setPlanSaving(false);
   };
 
+  const isMockTestTakenToday = () => {
+    const lastDate = localStorage.getItem("mock_test_date");
+    return lastDate === today;
+  };
+
+  const startMockTest = async () => {
+    if (isMockTestTakenToday()) {
+      toast({ title: "Already taken today!", description: "You can take one mock test per day. Come back tomorrow! 📅", variant: "destructive" });
+      return;
+    }
+    if (tasks.length === 0) return;
+    // Get exam info
+    const examId = tasks[0].exam_id;
+    const { data: exam } = await supabase.from("exams").select("exam_name").eq("id", examId).single();
+    setMockTestExamInfo({ examId, examName: exam?.exam_name || "Exam" });
+    setShowMockTest(true);
+  };
+
+  if (showMockTest && mockTestExamInfo) {
+    const mockTopics = tasks.map((t) => t.topic);
+    const mockSubjects = tasks.map((t) => t.subject || "General");
+    return (
+      <div className="p-4 md:p-6 max-w-2xl mx-auto pb-24">
+        <MockTest
+          examId={mockTestExamInfo.examId}
+          examName={mockTestExamInfo.examName}
+          topics={mockTopics}
+          subjects={mockSubjects}
+          onBack={() => setShowMockTest(false)}
+          onComplete={() => setShowMockTest(false)}
+        />
+      </div>
+    );
+  }
+
   if (quizTask) {
     return (
       <div className="p-4 md:p-6 max-w-2xl mx-auto pb-24">
