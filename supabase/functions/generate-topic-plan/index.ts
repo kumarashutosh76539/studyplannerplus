@@ -16,49 +16,36 @@ serve(async (req) => {
     const lang = medium === "hindi" ? "Hindi" : "English";
     const subtopicList = subtopics?.length ? `\nSubtopics to cover:\n${subtopics.map((s: string) => `- ${s}`).join("\n")}` : "";
 
-    const systemPrompt = `You are an expert study coach for Indian competitive exams. You create detailed, actionable study plans for specific topics. Always respond in ${lang}. Use markdown formatting with headers, bullet points, and numbered lists. IMPORTANT: Never use markdown tables. For time allocation, schedules, or any structured data, always use bullet points or numbered lists instead of tables.`;
+    const systemPrompt = `You are an expert study coach for Indian competitive exams. Be extremely concise and direct — no filler, no generic advice. Always respond in ${lang}. Use markdown with headers and bullet points. NEVER use markdown tables. Every point must be specific and actionable.`;
 
-    const userPrompt = `Create a comprehensive study plan for the following topic:
+    const userPrompt = `Give a focused, concise study plan for:
 
 **Topic:** ${topic}
 **Subject:** ${subject || "General"}
 ${subtopicList}
 
-Please provide a detailed plan covering:
+Cover ONLY these sections (keep each section to 3-5 bullet points max):
 
-## 📖 How to Study This Topic
-- Step-by-step approach to understanding the topic
-- Key concepts to focus on
-- Common mistakes to avoid
+## 📖 Key Concepts & Approach
+- Most important concepts to master (be specific)
+- Common mistakes students make
 
-## 📚 Best Resources to Learn From
-- Recommended books (specific to Indian exams)
-- Free YouTube channels/videos
-- Websites and online resources
-- Apps that can help
-
-## ✍️ How to Practice
-- Types of questions to expect
-- Practice strategies
-- Sample question patterns
+## ✍️ Practice Strategy
+- Specific question types to practice
 - Previous year question tips
 
-## 🔄 How to Revise Effectively
-- Quick revision techniques
-- Flashcard/note-making tips
-- Spaced repetition schedule
-- Last-minute revision strategy
+## 🔄 Quick Revision Method
+- Flashcard/mnemonic tips specific to this topic
+- Spaced repetition: when to revise
 
-## ⏱️ Suggested Time Allocation
-- How much time to spend on each section
-- Priority order of subtopics
+## ⏱️ Time Allocation
+- How to split study time across subtopics (use bullet points, no tables)
 
-## 💡 Pro Tips
-- Exam-specific strategies
-- Memory tricks and mnemonics
+## 💡 Exam Tips
+- Memory tricks and mnemonics specific to this topic
 - Common traps in exams
 
-Keep the plan practical, specific, and actionable. Focus on what works for competitive exam preparation.`;
+Be sharp and specific. No generic motivational advice. No "consistency is key" type filler.`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
