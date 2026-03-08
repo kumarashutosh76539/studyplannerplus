@@ -378,8 +378,10 @@ const TodayProgress = () => {
     );
   }
 
-  const completed = tasks.filter((t) => t.status === "completed").length;
-  const percent = tasks.length > 0 ? Math.round((completed / tasks.length) * 100) : 0;
+  const activeTasks = tasks.filter((t) => !isRestDay(t.topic));
+  const restDayTasks = tasks.filter((t) => isRestDay(t.topic));
+  const completed = activeTasks.filter((t) => t.status === "completed").length;
+  const percent = activeTasks.length > 0 ? Math.round((completed / activeTasks.length) * 100) : 0;
 
   return (
     <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-4 pb-24">
