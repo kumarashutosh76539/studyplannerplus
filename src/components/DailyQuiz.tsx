@@ -129,7 +129,7 @@ const DailyQuiz = ({ task, onComplete, onBack }: DailyQuizProps) => {
   if (showResult) {
     const correct = answers.filter((a, i) => a === questions[i].correct).length;
     const scorePercent = Math.round((correct / questions.length) * 100);
-    const passed = scorePercent >= 50;
+    const passed = correct >= 10;
 
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
