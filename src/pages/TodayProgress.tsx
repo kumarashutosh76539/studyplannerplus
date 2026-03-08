@@ -192,7 +192,7 @@ const TodayProgress = () => {
         status: "failed", quiz_score: score,
         failed_at: new Date().toISOString(),
       }).eq("id", taskId);
-      toast({ title: `Score: ${score}% ⚠️`, description: "Re-study this topic. Retry after 2 hours.", variant: "destructive" });
+      toast({ title: `Score: ${score}% ⚠️`, description: "Re-study this topic. Retry after 1 hour.", variant: "destructive" });
     }
     setQuizTask(null);
     fetchTodayTasks();
