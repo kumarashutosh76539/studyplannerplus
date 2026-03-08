@@ -89,7 +89,7 @@ const AppSidebar = () => {
               <SidebarMenuItem>
                 <SidebarMenuButton onClick={() => handleNav("/setup")}>
                   <Plus className="h-4 w-4 stroke-[1.8]" />
-                  <span className="text-[13px] font-medium">Add New Exam</span>
+                  <span className="text-[13px] font-semibold">Add New Exam</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               {isAdmin && (
