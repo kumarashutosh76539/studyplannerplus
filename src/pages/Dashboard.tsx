@@ -332,6 +332,9 @@ const Dashboard = () => {
           </CardContent>
         </Card>
 
+        {/* Calendar Heatmap */}
+        <CalendarHeatmap tasks={tasks} />
+
         {/* Tabs: Today / Full Schedule / Syllabus */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-3">
