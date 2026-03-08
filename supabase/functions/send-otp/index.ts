@@ -47,12 +47,8 @@ serve(async (req) => {
     const otp = String(Math.floor(100000 + Math.random() * 900000));
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 min
 
-    // Hash password for temporary storage (using built-in crypto)
-    const encoder = new TextEncoder();
-    const data = encoder.encode(password);
-    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    const passwordHash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+    // Store password temporarily (server-side only, cleaned up after verification)
+    const passwordHash = password;
 
     // Delete old OTPs for this email
     await supabase.from("email_otps").delete().eq("email", email);
