@@ -10,6 +10,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { format, differenceInDays, parseISO } from "date-fns";
+
+const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
+const isRestDay = (topic: string) => REST_DAY_PATTERNS.test(topic.trim());
 import {
   Target, Trophy, CheckCircle2, Clock, XCircle, Loader2,
   ChevronDown, ChevronRight, BookMarked, Download,
