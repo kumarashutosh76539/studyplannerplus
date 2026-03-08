@@ -316,6 +316,44 @@ export type Database = {
           },
         ]
       }
+      saved_topic_plans: {
+        Row: {
+          created_at: string
+          exam_id: string | null
+          id: string
+          plan_content: string
+          subject: string | null
+          topic: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          exam_id?: string | null
+          id?: string
+          plan_content: string
+          subject?: string | null
+          topic: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          exam_id?: string | null
+          id?: string
+          plan_content?: string
+          subject?: string | null
+          topic?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_topic_plans_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       study_sessions: {
         Row: {
           completed_at: string | null
