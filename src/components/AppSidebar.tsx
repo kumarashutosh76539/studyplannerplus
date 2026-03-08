@@ -63,8 +63,12 @@ const AppSidebar = () => {
               {mainNav.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton isActive={location.pathname === item.url} onClick={() => handleNav(item.url)}>
-                    {item.title === "Profile" && avatarUrl ? (
-                      <img src={avatarUrl} alt="Profile" className="h-4 w-4 rounded-full object-cover" />
+                    {item.title === "Profile" ? (
+                      avatarUrl ? (
+                        <img src={avatarUrl} alt="Profile" className="h-4 w-4 rounded-full object-cover" />
+                      ) : (
+                        <div className="h-4 w-4 rounded-full bg-primary/10 flex items-center justify-center text-[8px] font-bold text-primary">{initials}</div>
+                      )
                     ) : (
                       <item.icon className="h-4 w-4" />
                     )}

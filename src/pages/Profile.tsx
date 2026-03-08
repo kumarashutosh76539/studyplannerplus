@@ -143,7 +143,7 @@ const Profile = () => {
                 <img src={avatarUrl} alt="Profile" className="h-full w-full object-cover" />
               ) : (
                 <div className="h-full w-full flex items-center justify-center bg-primary/10">
-                  <User className="h-10 w-10 text-primary/50" />
+                  <span className="text-2xl font-display font-bold text-primary">{initials}</span>
                 </div>
               )}
             </div>

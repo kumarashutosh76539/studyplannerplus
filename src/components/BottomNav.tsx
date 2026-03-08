@@ -35,15 +35,14 @@ const BottomNav = () => {
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {item.isProfile && avatarUrl ? (
-                <img
-                  src={avatarUrl}
-                  alt="Profile"
-                  className={cn(
-                    "h-6 w-6 rounded-full object-cover",
-                    isActive && "ring-2 ring-primary"
-                  )}
-                />
+              {item.isProfile ? (
+                avatarUrl ? (
+                  <img src={avatarUrl} alt="Profile" className={cn("h-6 w-6 rounded-full object-cover", isActive && "ring-2 ring-primary")} />
+                ) : (
+                  <div className={cn("h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary", isActive && "ring-2 ring-primary")}>
+                    {initials}
+                  </div>
+                )
               ) : (
                 <item.icon className={cn("h-5 w-5", isActive && "stroke-[2.5]")} />
               )}
