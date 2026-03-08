@@ -18,6 +18,8 @@ import Bookmarks from "./pages/Bookmarks";
 import Stats from "./pages/Stats";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Terms from "./pages/Terms";
+import FAQ from "./pages/FAQ";
+import ContactUs from "./pages/ContactUs";
 import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 import AdminLayout from "./pages/admin/AdminLayout";
