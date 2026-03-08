@@ -53,6 +53,8 @@ interface MockTestResult {
   confidence: number;
   avg_time_per_question: number;
   total_time_taken: number;
+  timed_out: number;
+  topic_stats: Record<string, { correct: number; total: number }> | null;
   created_at: string;
 }
 
@@ -98,7 +100,7 @@ const Stats = () => {
           .eq("exam_id", selectedExamId).order("task_date", { ascending: true }),
         supabase.from("quiz_results").select("id, task_id, score, total, passed, created_at")
           .eq("user_id", user.id).order("created_at", { ascending: true }),
-        supabase.from("mock_test_results" as any).select("id, score, total, accuracy, learning_score, speed_rating, confidence, avg_time_per_question, total_time_taken, created_at")
+        supabase.from("mock_test_results" as any).select("id, score, total, accuracy, learning_score, speed_rating, confidence, avg_time_per_question, total_time_taken, timed_out, topic_stats, created_at")
           .eq("user_id", user.id).eq("exam_id", selectedExamId).order("created_at", { ascending: true }),
       ]);
       const filtered = (t || []).filter((task: any) => !isNonStudyDay(task.topic));
@@ -193,6 +195,75 @@ const Stats = () => {
     })).sort((a, b) => b.rate - a.rate);
   }, [tasks]);
 
+  // Overall efficiency score
+  const efficiencyData = useMemo(() => {
+    const completionRate = overviewStats.completionRate;
+    const quizScore = overviewStats.avgQuizScore;
+    const mockAvgScore = mockTestResults.length > 0
+      ? Math.round(mockTestResults.reduce((s, r) => s + (r.score / r.total) * 100, 0) / mockTestResults.length)
+      : 0;
+    const mockAvgConfidence = mockTestResults.length > 0
+      ? Math.round(mockTestResults.reduce((s, r) => s + r.confidence, 0) / mockTestResults.length)
+      : 0;
+    const consistencyScore = mockTestResults.length >= 2
+      ? Math.max(0, 100 - Math.round(
+          mockTestResults.map(r => (r.score / r.total) * 100)
+            .reduce((acc, v, _, arr) => acc + Math.abs(v - arr.reduce((a, b) => a + b, 0) / arr.length), 0) / mockTestResults.length
+        ))
+      : 0;
+
+    // Weighted efficiency: 30% completion, 25% quiz, 25% mock, 10% confidence, 10% consistency
+    const hasQuiz = relevantQuizzes.length > 0;
+    const hasMock = mockTestResults.length > 0;
+    let efficiency = 0;
+    let divisor = 0;
+    if (tasks.length > 0) { efficiency += completionRate * 0.3; divisor += 0.3; }
+    if (hasQuiz) { efficiency += quizScore * 0.25; divisor += 0.25; }
+    if (hasMock) { efficiency += mockAvgScore * 0.25 + mockAvgConfidence * 0.1 + consistencyScore * 0.1; divisor += 0.45; }
+    const overallEfficiency = divisor > 0 ? Math.round(efficiency / divisor) : 0;
+
+    // Trend from last 3 mock tests vs first 3
+    let trend: "improving" | "declining" | "stable" = "stable";
+    if (mockTestResults.length >= 4) {
+      const first3 = mockTestResults.slice(0, 3).reduce((s, r) => s + (r.score / r.total) * 100, 0) / 3;
+      const last3 = mockTestResults.slice(-3).reduce((s, r) => s + (r.score / r.total) * 100, 0) / 3;
+      if (last3 - first3 > 5) trend = "improving";
+      else if (first3 - last3 > 5) trend = "declining";
+    }
+
+    return { overallEfficiency, mockAvgScore, mockAvgConfidence, consistencyScore, trend, completionRate, quizScore };
+  }, [overviewStats, mockTestResults, relevantQuizzes, tasks]);
+
+  // Mock test topic/subject strength from topic_stats
+  const mockSubjectStrength = useMemo(() => {
+    const map = new Map<string, { correct: number; total: number }>();
+    mockTestResults.forEach(r => {
+      if (r.topic_stats && typeof r.topic_stats === "object") {
+        Object.entries(r.topic_stats).forEach(([topic, stats]) => {
+          const s = stats as { correct: number; total: number };
+          if (!s || typeof s.correct !== "number") return;
+          const existing = map.get(topic) || { correct: 0, total: 0 };
+          existing.correct += s.correct;
+          existing.total += s.total;
+          map.set(topic, existing);
+        });
+      }
+    });
+    return Array.from(map.entries())
+      .map(([name, v]) => {
+        const accuracy = v.total > 0 ? Math.round((v.correct / v.total) * 100) : 0;
+        let strength: "weak" | "average" | "strong" = "average";
+        if (accuracy >= 75) strength = "strong";
+        else if (accuracy < 50) strength = "weak";
+        return { name, correct: v.correct, total: v.total, accuracy, strength };
+      })
+      .sort((a, b) => a.accuracy - b.accuracy);
+  }, [mockTestResults]);
+
+  const mockWeak = mockSubjectStrength.filter(s => s.strength === "weak");
+  const mockAverage = mockSubjectStrength.filter(s => s.strength === "average");
+  const mockStrong = mockSubjectStrength.filter(s => s.strength === "strong");
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
@@ -246,6 +317,44 @@ const Stats = () => {
         ))}
       </div>
 
+      {/* Efficiency Score Card */}
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+        <Card className="border-0 shadow-md ring-1 ring-primary/10 overflow-hidden">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <p className="text-xs font-display font-bold text-muted-foreground uppercase tracking-wider">Overall Efficiency</p>
+                <div className="flex items-center gap-2 mt-1">
+                  <span className="text-3xl font-display font-black text-primary">{efficiencyData.overallEfficiency}%</span>
+                  {efficiencyData.trend === "improving" && <Badge className="bg-success/10 text-success border-success/20 text-[10px]"><TrendingUp className="h-3 w-3 mr-0.5" />Improving</Badge>}
+                  {efficiencyData.trend === "declining" && <Badge className="bg-destructive/10 text-destructive border-destructive/20 text-[10px]"><TrendingDown className="h-3 w-3 mr-0.5" />Declining</Badge>}
+                  {efficiencyData.trend === "stable" && <Badge className="bg-muted text-muted-foreground text-[10px]"><Minus className="h-3 w-3 mr-0.5" />Stable</Badge>}
+                </div>
+              </div>
+              <div className="h-16 w-16 rounded-full border-4 border-primary/20 flex items-center justify-center relative">
+                <svg className="absolute inset-0 h-16 w-16 -rotate-90" viewBox="0 0 64 64">
+                  <circle cx="32" cy="32" r="28" fill="none" stroke="hsl(var(--primary))" strokeWidth="4" strokeDasharray={`${efficiencyData.overallEfficiency * 1.76} 176`} strokeLinecap="round" />
+                </svg>
+                <Zap className="h-5 w-5 text-primary" />
+              </div>
+            </div>
+            <div className="grid grid-cols-4 gap-1.5">
+              {[
+                { label: "Tasks", value: `${efficiencyData.completionRate}%` },
+                { label: "Quiz", value: `${efficiencyData.quizScore}%` },
+                { label: "Mock", value: `${efficiencyData.mockAvgScore}%` },
+                { label: "Consistency", value: `${efficiencyData.consistencyScore}%` },
+              ].map(m => (
+                <div key={m.label} className="bg-muted/50 rounded-lg p-1.5 text-center">
+                  <p className="text-sm font-display font-bold">{m.value}</p>
+                  <p className="text-[9px] text-muted-foreground">{m.label}</p>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </motion.div>
+
       {/* Overview cards */}
       <div className="grid grid-cols-2 gap-2">
         {[
@@ -270,13 +379,146 @@ const Stats = () => {
       </div>
 
       {/* Tabs */}
-      <Tabs defaultValue="topics">
-        <TabsList className="grid w-full grid-cols-4">
+      <Tabs defaultValue="insights">
+        <TabsList className="grid w-full grid-cols-5">
+          <TabsTrigger value="insights" className="text-xs">⚡ Insights</TabsTrigger>
           <TabsTrigger value="topics" className="text-xs">🎯 Topics</TabsTrigger>
           <TabsTrigger value="subjects" className="text-xs">📚 Subjects</TabsTrigger>
           <TabsTrigger value="tests" className="text-xs">📝 Tests</TabsTrigger>
-          <TabsTrigger value="practice" className="text-xs">🔥 Practice</TabsTrigger>
+          <TabsTrigger value="practice" className="text-xs">🔥 Focus</TabsTrigger>
         </TabsList>
+
+        {/* INSIGHTS TAB */}
+        <TabsContent value="insights" className="mt-3 space-y-3">
+          {/* Mock Test Subject Strength */}
+          {mockSubjectStrength.length > 0 && (
+            <Card className="border-0 shadow-sm">
+              <CardContent className="p-3 space-y-2">
+                <p className="text-xs font-display font-bold flex items-center gap-1.5">
+                  <Target className="h-3.5 w-3.5 text-primary" /> Subject Strength (from Mock Tests)
+                </p>
+                {mockSubjectStrength.length > 0 && (
+                  <div className="h-3 rounded-full overflow-hidden flex bg-muted mb-2">
+                    {mockWeak.length > 0 && <div className="bg-destructive h-full" style={{ width: `${(mockWeak.length / mockSubjectStrength.length) * 100}%` }} />}
+                    {mockAverage.length > 0 && <div className="bg-accent h-full" style={{ width: `${(mockAverage.length / mockSubjectStrength.length) * 100}%` }} />}
+                    {mockStrong.length > 0 && <div className="bg-success h-full" style={{ width: `${(mockStrong.length / mockSubjectStrength.length) * 100}%` }} />}
+                  </div>
+                )}
+                <div className="space-y-1.5">
+                  {mockSubjectStrength.map((s, i) => (
+                    <div key={s.name} className="flex items-center justify-between py-1.5 px-2 rounded-lg bg-muted/50 text-xs">
+                      <div className="flex items-center gap-2 flex-1 min-w-0">
+                        <div className={`h-2 w-2 rounded-full flex-shrink-0 ${s.strength === "strong" ? "bg-success" : s.strength === "weak" ? "bg-destructive" : "bg-accent"}`} />
+                        <span className="font-semibold truncate">{s.name}</span>
+                      </div>
+                      <div className="flex items-center gap-2 ml-2">
+                        <span className="text-[10px] text-muted-foreground">{s.correct}/{s.total}</span>
+                        <Badge variant="outline" className={strengthBg(s.strength)}>{s.accuracy}%</Badge>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Weak Areas Summary */}
+          <Card className="border-0 shadow-sm">
+            <CardContent className="p-3 space-y-2">
+              <p className="text-xs font-display font-bold flex items-center gap-1.5 text-destructive">
+                <AlertTriangle className="h-3.5 w-3.5" /> Weak Areas ({mockWeak.length + weakTopics.length})
+              </p>
+              {(mockWeak.length > 0 || weakTopics.length > 0) ? (
+                <div className="space-y-1">
+                  {mockWeak.map(s => (
+                    <div key={`mock-${s.name}`} className="flex items-center justify-between text-xs py-1 px-2 rounded bg-destructive/5">
+                      <span className="truncate flex-1">{s.name}</span>
+                      <div className="flex items-center gap-1.5 ml-2">
+                        <Badge variant="outline" className="text-[9px] h-4 bg-muted">Mock</Badge>
+                        <span className="font-bold text-destructive">{s.accuracy}%</span>
+                      </div>
+                    </div>
+                  ))}
+                  {weakTopics.slice(0, 5).map(t => (
+                    <div key={`quiz-${t.topic}`} className="flex items-center justify-between text-xs py-1 px-2 rounded bg-destructive/5">
+                      <span className="truncate flex-1">{t.topic}</span>
+                      <div className="flex items-center gap-1.5 ml-2">
+                        <Badge variant="outline" className="text-[9px] h-4 bg-muted">Quiz</Badge>
+                        <span className="font-bold text-destructive">{t.avgScore}%</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground text-center py-2">No weak areas found! 🎉</p>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Strong Areas Summary */}
+          <Card className="border-0 shadow-sm">
+            <CardContent className="p-3 space-y-2">
+              <p className="text-xs font-display font-bold flex items-center gap-1.5 text-success">
+                <CheckCircle2 className="h-3.5 w-3.5" /> Strong Areas ({mockStrong.length + strongTopics.length})
+              </p>
+              {(mockStrong.length > 0 || strongTopics.length > 0) ? (
+                <div className="space-y-1">
+                  {mockStrong.map(s => (
+                    <div key={`mock-${s.name}`} className="flex items-center justify-between text-xs py-1 px-2 rounded bg-success/5">
+                      <span className="truncate flex-1">{s.name}</span>
+                      <div className="flex items-center gap-1.5 ml-2">
+                        <Badge variant="outline" className="text-[9px] h-4 bg-muted">Mock</Badge>
+                        <span className="font-bold text-success">{s.accuracy}%</span>
+                      </div>
+                    </div>
+                  ))}
+                  {strongTopics.slice(0, 5).map(t => (
+                    <div key={`quiz-${t.topic}`} className="flex items-center justify-between text-xs py-1 px-2 rounded bg-success/5">
+                      <span className="truncate flex-1">{t.topic}</span>
+                      <div className="flex items-center gap-1.5 ml-2">
+                        <Badge variant="outline" className="text-[9px] h-4 bg-muted">Quiz</Badge>
+                        <span className="font-bold text-success">{t.avgScore}%</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground text-center py-2">Complete more topics to see strengths.</p>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Quick Efficiency Breakdown */}
+          <Card className="border-0 shadow-sm">
+            <CardContent className="p-3 space-y-2">
+              <p className="text-xs font-display font-bold">📊 Efficiency Breakdown</p>
+              <div className="space-y-1 text-xs text-muted-foreground">
+                <p>• Task completion: <span className="text-foreground font-semibold">{efficiencyData.completionRate}%</span></p>
+                <p>• Quiz accuracy: <span className="text-foreground font-semibold">{efficiencyData.quizScore}%</span></p>
+                {mockTestResults.length > 0 && (
+                  <>
+                    <p>• Mock test average: <span className="text-foreground font-semibold">{efficiencyData.mockAvgScore}%</span></p>
+                    <p>• Confidence level: <span className="text-foreground font-semibold">{efficiencyData.mockAvgConfidence}%</span></p>
+                    <p>• Score consistency: <span className="text-foreground font-semibold">{efficiencyData.consistencyScore}%</span></p>
+                  </>
+                )}
+                <p>• Overall: <span className="text-primary font-bold">{efficiencyData.overallEfficiency}%</span>
+                  {efficiencyData.overallEfficiency >= 75 ? " — Excellent! 🌟" :
+                   efficiencyData.overallEfficiency >= 50 ? " — Good, keep pushing! 💪" :
+                   " — Needs improvement, stay consistent! 📈"}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          {mockSubjectStrength.length === 0 && topicStats.length === 0 && (
+            <Card className="border-0 shadow-sm">
+              <CardContent className="p-6 text-center text-sm text-muted-foreground">
+                Complete quizzes and mock tests to see detailed insights.
+              </CardContent>
+            </Card>
+          )}
+        </TabsContent>
 
         {/* TOPICS TAB */}
         <TabsContent value="topics" className="mt-3 space-y-3">
