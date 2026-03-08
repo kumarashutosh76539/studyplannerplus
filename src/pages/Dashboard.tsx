@@ -20,6 +20,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
   AlertDialogTrigger
 } from "@/components/ui/alert-dialog";
+import CalendarHeatmap from "@/components/CalendarHeatmap";
 import DailyQuiz from "@/components/DailyQuiz";
 
 interface DailyTask {
