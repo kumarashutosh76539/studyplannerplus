@@ -26,13 +26,13 @@ const Terms = () => {
         <h2 className="text-base font-bold mt-6">3. Acceptable Use</h2>
         <ul className="space-y-1 text-sm">
           <li>Use the app only for personal study and exam preparation</li>
-          <li>Do not attempt to reverse-engineer or misuse the AI features</li>
+          <li>Do not attempt to reverse-engineer or misuse the app features</li>
           <li>Do not share your account with others</li>
           <li>Do not upload harmful or inappropriate content</li>
         </ul>
 
-        <h2 className="text-base font-bold mt-6">4. AI-Generated Content</h2>
-        <p>StudyPilot uses AI to generate syllabi, study plans, and quizzes. While we strive for accuracy, AI-generated content may contain errors. Always verify important information with official sources.</p>
+        <h2 className="text-base font-bold mt-6">4. Generated Content</h2>
+        <p>StudyPilot generates syllabi, study plans, and quizzes. While we strive for accuracy, generated content may contain errors. Always verify important information with official sources.</p>
 
         <h2 className="text-base font-bold mt-6">5. Exam Limit</h2>
         <p>Each user account is limited to a maximum of 3 active exams at any time. You can delete an existing exam to add a new one.</p>

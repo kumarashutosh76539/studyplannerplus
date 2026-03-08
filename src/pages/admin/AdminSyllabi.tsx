@@ -552,7 +552,7 @@ const AdminSyllabi = () => {
       <Tabs value={viewTab} onValueChange={setViewTab} className="mb-4">
         <TabsList className="w-full">
           <TabsTrigger value="official" className="flex-1 text-xs">✅ Official ({syllabi.length})</TabsTrigger>
-          <TabsTrigger value="ai" className="flex-1 text-xs">🤖 AI-Generated ({aiSyllabi.length})</TabsTrigger>
+          <TabsTrigger value="ai" className="flex-1 text-xs">📝 Auto-Generated ({aiSyllabi.length})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="official" className="mt-4">
@@ -601,7 +601,7 @@ const AdminSyllabi = () => {
             <Card className="border-0 shadow-sm">
               <CardContent className="py-12 text-center">
                 <BookOpen className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
-                <p className="text-sm text-muted-foreground">No AI-generated syllabi found from user exams.</p>
+                <p className="text-sm text-muted-foreground">No auto-generated syllabi found from user exams.</p>
               </CardContent>
             </Card>
           ) : (
@@ -617,7 +617,7 @@ const AdminSyllabi = () => {
                           <div className="flex items-center gap-1.5 md:gap-2 mb-1 flex-wrap">
                             <h3 className="font-display font-bold text-xs md:text-sm">{ai.exam_name}</h3>
                             <Badge variant="outline" className="text-[9px] md:text-[10px]">{ai.medium}</Badge>
-                            <Badge variant="secondary" className="text-[9px] md:text-[10px]">🤖 AI</Badge>
+                            <Badge variant="secondary" className="text-[9px] md:text-[10px]">📝 Auto</Badge>
                             {hasOfficial && <Badge className="text-[9px] md:text-[10px] bg-success/10 text-success border-success/20">Has Official</Badge>}
                           </div>
                           <p className="text-[11px] md:text-xs text-muted-foreground">

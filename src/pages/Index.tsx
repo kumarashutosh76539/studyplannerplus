@@ -35,7 +35,7 @@ const Index = () => {
             StudyPilot
           </h1>
           <p className="text-xl md:text-2xl text-primary-foreground/80 mb-8 max-w-xl mx-auto">
-            AI-powered study plans for Indian competitive exams. Ace JEE, NEET, UPSC & more! 🚀
+            Smart study plans for Indian competitive exams. Ace JEE, NEET, UPSC & more! 🚀
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center mb-16">
@@ -51,7 +51,7 @@ const Index = () => {
           {/* Feature cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
             {[
-              { icon: Brain, title: "AI Syllabus", desc: "Auto-loads full syllabus for your exam" },
+              { icon: Brain, title: "Smart Syllabus", desc: "Auto-loads full syllabus for your exam" },
               { icon: Target, title: "Daily Plans", desc: "Personalized day-by-day study schedule" },
               { icon: BookOpen, title: "Smart Quizzes", desc: "10 MCQs daily to test your knowledge" },
             ].map((f, i) => (

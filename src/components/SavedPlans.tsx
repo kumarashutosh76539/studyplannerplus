@@ -59,7 +59,7 @@ const SavedPlans = () => {
           <Sparkles className="h-10 w-10 text-accent mx-auto mb-3 opacity-50" />
           <p className="text-muted-foreground font-medium">No saved study plans yet</p>
           <p className="text-sm text-muted-foreground mt-1">
-            Generate an AI study plan from Today's Progress and save it here.
+            Generate a study plan from Today's Progress and save it here.
           </p>
         </CardContent>
       </Card>

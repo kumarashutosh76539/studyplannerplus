@@ -260,7 +260,7 @@ const Profile = () => {
                 </button>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground mt-2">This changes the language for AI-generated content like quizzes, flashcards, and study plans.</p>
+            <p className="text-[10px] text-muted-foreground mt-2">This changes the language for generated content like quizzes, flashcards, and study plans.</p>
           </CardContent>
         </Card>
 

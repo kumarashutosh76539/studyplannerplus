@@ -118,7 +118,7 @@ const Flashcards = () => {
         <h1 className="text-xl font-display font-black flex items-center gap-2">
           <Layers className="h-5 w-5 text-primary" /> Flashcards
         </h1>
-        <p className="text-sm text-muted-foreground">AI-generated revision cards for quick study</p>
+        <p className="text-sm text-muted-foreground">Quick revision cards for any topic</p>
       </div>
 
       {/* Selectors */}
