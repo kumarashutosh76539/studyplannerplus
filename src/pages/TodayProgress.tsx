@@ -96,12 +96,12 @@ const TodayProgress = () => {
 
   const canRetry = (task: DailyTask): boolean => {
     if (task.status !== "failed" || !task.failed_at) return false;
-    return differenceInHours(new Date(), new Date(task.failed_at)) >= 3;
+    return differenceInHours(new Date(), new Date(task.failed_at)) >= 2;
   };
 
   const getRetryTimeLeft = (task: DailyTask): string => {
     if (!task.failed_at) return "";
-    const minutesLeft = Math.max(0, Math.ceil((3 * 60) - ((Date.now() - new Date(task.failed_at).getTime()) / 60000)));
+    const minutesLeft = Math.max(0, Math.ceil((2 * 60) - ((Date.now() - new Date(task.failed_at).getTime()) / 60000)));
     if (minutesLeft <= 0) return "";
     const h = Math.floor(minutesLeft / 60);
     const m = minutesLeft % 60;
