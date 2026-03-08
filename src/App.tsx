@@ -72,9 +72,11 @@ const App = () => (
               <Route path="/profile" element={<ProtectedWithLayout><Profile /></ProtectedWithLayout>} />
               <Route path="/bookmarks" element={<ProtectedWithLayout><Bookmarks /></ProtectedWithLayout>} />
               <Route path="/stats" element={<ProtectedWithLayout><Stats /></ProtectedWithLayout>} />
-              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+              <Route path="/privacy-policy" element={<ProtectedWithLayout><PrivacyPolicy /></ProtectedWithLayout>} />
+              <Route path="/terms" element={<ProtectedWithLayout><Terms /></ProtectedWithLayout>} />
+              <Route path="/faq" element={<ProtectedWithLayout><FAQ /></ProtectedWithLayout>} />
+              <Route path="/contact" element={<ProtectedWithLayout><ContactUs /></ProtectedWithLayout>} />
               <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/terms" element={<Terms />} />
               {/* Admin Routes */}
               <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
               <Route path="/admin/users" element={<AdminRoute><AdminUsers /></AdminRoute>} />
