@@ -366,12 +366,31 @@ const AdminSyllabi = () => {
     fetchAll();
   };
 
-  const filtered = syllabi.filter((s) =>
+  const officialExamNames = syllabi.map((s) => s.exam_name);
+  const filteredOfficial = syllabi.filter((s) =>
+    s.exam_name.toLowerCase().includes(search.toLowerCase())
+  );
+  const filteredAi = aiSyllabi.filter((s) =>
     s.exam_name.toLowerCase().includes(search.toLowerCase())
   );
 
   const existingExams = syllabi.map((s) => s.exam_name);
   const availableExams = EXAMS.filter((e) => !existingExams.includes(e));
+
+  const handleViewSyllabus = (examName: string, subjects: Subject[]) => {
+    setViewingSyllabus({ exam_name: examName, subjects });
+    setViewSyllabusDialog(true);
+  };
+
+  const handleAdoptAiSyllabus = (ai: AiExamSyllabus) => {
+    setEditing(null);
+    setFormExam(ai.exam_name);
+    setFormMedium(ai.medium);
+    setSubjects(ai.syllabus.subjects || []);
+    setTextInput("");
+    setInputMode("form");
+    setDialogOpen(true);
+  };
 
   if (loading) {
     return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
