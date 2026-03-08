@@ -36,6 +36,7 @@
     --rest-day: 270 50% 70%;
     --revision-day: 200 70% 55%;
     --preexam-day: 30 80% 55%;
+    --exam-day: 0 72% 51%;
 
     --border: 220 13% 90%;
     --input: 220 13% 90%;
@@ -84,6 +85,7 @@
     --rest-day: 270 45% 60%;
     --revision-day: 200 65% 50%;
     --preexam-day: 30 75% 50%;
+    --exam-day: 0 62% 45%;
 
     --border: 220 14% 18%;
     --input: 220 14% 18%;
