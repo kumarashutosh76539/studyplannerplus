@@ -8,13 +8,13 @@ import { useSidebar } from "@/components/ui/sidebar";
 const MobileHeader = () => {
   const { toggleSidebar } = useSidebar();
   return (
-    <header className="sticky top-0 z-40 flex md:hidden h-12 items-center justify-between border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-3">
+    <header className="sticky top-0 z-40 flex md:hidden h-11 items-center justify-between border-b border-border bg-card/95 backdrop-blur-lg supports-[backdrop-filter]:bg-card/80 px-3">
       <div className="flex items-center gap-2">
-        <button onClick={toggleSidebar} className="p-1.5 rounded-md hover:bg-muted transition-colors">
-          <Menu className="h-5 w-5 text-foreground" />
+        <button onClick={toggleSidebar} className="p-1.5 rounded-lg hover:bg-muted active:scale-95 transition-all">
+          <Menu className="h-[18px] w-[18px] text-foreground stroke-[2]" />
         </button>
-        <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-7 w-7 rounded-lg" />
-        <span className="font-display font-black text-sm gradient-text">StudyPlanner+</span>
+        <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-6 w-6 rounded-lg" />
+        <span className="font-display font-extrabold text-[13px] gradient-text tracking-tight">StudyPlanner+</span>
       </div>
       <NotificationBell />
     </header>
@@ -24,17 +24,17 @@ const MobileHeader = () => {
 const AppLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full">
+      <div className="min-h-screen flex w-full bg-background">
         <AppSidebar />
         <div className="flex-1 flex flex-col min-w-0">
           {/* Desktop/tablet header */}
-          <header className="sticky top-0 z-40 hidden md:flex h-12 items-center justify-between border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-4">
+          <header className="sticky top-0 z-40 hidden md:flex h-12 items-center justify-between border-b border-border bg-card/95 backdrop-blur-lg supports-[backdrop-filter]:bg-card/80 px-4">
             <SidebarTrigger />
             <NotificationBell />
           </header>
           {/* Mobile header */}
           <MobileHeader />
-          <main className="flex-1 pb-20 md:pb-0">
+          <main className="flex-1 pb-16 md:pb-0">
             {children}
           </main>
         </div>

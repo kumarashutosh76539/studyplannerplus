@@ -20,8 +20,8 @@ const BottomNav = () => {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border shadow-lg md:hidden">
-      <div className="flex items-center justify-around h-16 px-2 safe-area-bottom">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-lg border-t border-border shadow-[0_-2px_10px_rgba(0,0,0,0.05)] dark:shadow-[0_-2px_10px_rgba(0,0,0,0.3)] md:hidden">
+      <div className="flex items-center justify-around h-[56px] px-1 safe-area-bottom">
         {navItems.map((item: any) => {
           const isActive = location.pathname === item.path || (item.path === "/admin" && location.pathname.startsWith("/admin"));
           return (
@@ -29,7 +29,7 @@ const BottomNav = () => {
               key={item.path}
               onClick={() => navigate(item.path)}
               className={cn(
-                "flex flex-col items-center justify-center gap-0.5 flex-1 h-full transition-colors rounded-lg mx-0.5",
+                "flex flex-col items-center justify-center gap-[2px] flex-1 h-full transition-all duration-200 rounded-lg mx-0.5 active:scale-95",
                 isActive
                   ? "text-primary"
                   : "text-muted-foreground hover:text-foreground"
@@ -37,16 +37,16 @@ const BottomNav = () => {
             >
               {item.isProfile ? (
                 avatarUrl ? (
-                  <img src={avatarUrl} alt="Profile" className={cn("h-6 w-6 rounded-full object-cover", isActive && "ring-2 ring-primary")} />
+                  <img src={avatarUrl} alt="Profile" className={cn("h-5 w-5 rounded-full object-cover", isActive && "ring-2 ring-primary ring-offset-1 ring-offset-card")} />
                 ) : (
-                  <div className={cn("h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary", isActive && "ring-2 ring-primary")}>
+                  <div className={cn("h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center text-[9px] font-semibold text-primary", isActive && "ring-2 ring-primary ring-offset-1 ring-offset-card")}>
                     {initials}
                   </div>
                 )
               ) : (
-                <item.icon className={cn("h-5 w-5", isActive && "stroke-[2.5]")} />
+                <item.icon className={cn("h-[20px] w-[20px]", isActive ? "stroke-[2.5]" : "stroke-[1.8]")} />
               )}
-              <span className={cn("text-[10px] font-medium", isActive && "font-bold")}>
+              <span className={cn("text-[10px] leading-tight", isActive ? "font-semibold" : "font-medium")}>
                 {item.label}
               </span>
             </button>

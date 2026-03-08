@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
 
 @layer base {
   :root {
@@ -55,31 +55,31 @@
   }
 
   .dark {
-    --background: 220 20% 7%;
-    --foreground: 220 10% 93%;
+    --background: 222 22% 6%;
+    --foreground: 220 15% 92%;
 
-    --card: 220 18% 11%;
-    --card-foreground: 220 10% 93%;
+    --card: 222 20% 10%;
+    --card-foreground: 220 15% 92%;
 
-    --popover: 220 18% 11%;
-    --popover-foreground: 220 10% 93%;
+    --popover: 222 20% 10%;
+    --popover-foreground: 220 15% 92%;
 
-    --primary: 245 58% 63%;
+    --primary: 245 65% 68%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 215 75% 58%;
+    --secondary: 215 70% 60%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 220 14% 16%;
-    --muted-foreground: 220 10% 55%;
+    --muted: 222 16% 15%;
+    --muted-foreground: 220 10% 58%;
 
-    --accent: 38 92% 50%;
+    --accent: 38 85% 55%;
     --accent-foreground: 38 92% 10%;
 
-    --destructive: 0 62% 35%;
+    --destructive: 0 65% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --success: 152 60% 42%;
+    --success: 152 55% 45%;
     --success-foreground: 0 0% 100%;
 
     --rest-day: 270 45% 60%;
@@ -87,18 +87,18 @@
     --preexam-day: 30 75% 50%;
     --exam-day: 0 62% 45%;
 
-    --border: 220 14% 18%;
-    --input: 220 14% 18%;
-    --ring: 245 58% 63%;
+    --border: 222 14% 18%;
+    --input: 222 14% 18%;
+    --ring: 245 65% 68%;
 
-    --sidebar-background: 220 18% 9%;
-    --sidebar-foreground: 220 10% 85%;
-    --sidebar-primary: 245 58% 63%;
+    --sidebar-background: 222 20% 8%;
+    --sidebar-foreground: 220 12% 82%;
+    --sidebar-primary: 245 65% 68%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 14% 14%;
-    --sidebar-accent-foreground: 220 10% 85%;
-    --sidebar-border: 220 14% 16%;
-    --sidebar-ring: 245 58% 63%;
+    --sidebar-accent: 222 16% 14%;
+    --sidebar-accent-foreground: 220 12% 82%;
+    --sidebar-border: 222 14% 16%;
+    --sidebar-ring: 245 65% 68%;
   }
 }
 
@@ -110,7 +110,19 @@
   body {
     @apply bg-background text-foreground font-body antialiased;
     -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     font-size: 14px;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+  }
+
+  /* Mobile PWA optimizations */
+  @media (max-width: 768px) {
+    body {
+      font-size: 14px;
+      letter-spacing: -0.005em;
+    }
   }
 
   .safe-area-bottom {
@@ -119,12 +131,38 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Plus Jakarta Sans', sans-serif;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+  }
+
+  /* Better touch targets for mobile */
+  button, a, [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Selection color */
+  ::selection {
+    background-color: hsl(245 58% 51% / 0.2);
+    color: hsl(var(--foreground));
+  }
+
+  .dark ::selection {
+    background-color: hsl(245 65% 68% / 0.25);
   }
 }
 
 @layer utilities {
   .gradient-primary {
     background: linear-gradient(135deg, hsl(245, 58%, 51%), hsl(215, 75%, 50%));
+  }
+  .dark .gradient-primary {
+    background: linear-gradient(135deg, hsl(245, 65%, 58%), hsl(215, 70%, 55%));
   }
   .gradient-warm {
     background: linear-gradient(135deg, hsl(330, 70%, 55%), hsl(38, 92%, 50%));
@@ -134,6 +172,12 @@
   }
   .gradient-text {
     background: linear-gradient(135deg, hsl(245, 58%, 51%), hsl(215, 75%, 50%));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .dark .gradient-text {
+    background: linear-gradient(135deg, hsl(245, 65%, 72%), hsl(215, 70%, 65%));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
