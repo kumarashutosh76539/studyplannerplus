@@ -20,6 +20,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
   AlertDialogTrigger
 } from "@/components/ui/alert-dialog";
+import CalendarHeatmap from "@/components/CalendarHeatmap";
 import DailyQuiz from "@/components/DailyQuiz";
 
 interface DailyTask {
@@ -330,6 +331,9 @@ const Dashboard = () => {
             <Progress value={progressPercent} className="h-3" />
           </CardContent>
         </Card>
+
+        {/* Calendar Heatmap */}
+        <CalendarHeatmap tasks={tasks} />
 
         {/* Tabs: Today / Full Schedule / Syllabus */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
