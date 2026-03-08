@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
-import { Play, Pause, RotateCcw, Coffee, Brain, Timer, CheckCircle2 } from "lucide-react";
+import { Play, Pause, RotateCcw, Coffee, Brain, Timer, Maximize2, X, Volume2, VolumeX, SkipForward } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface StudyTimerProps {
@@ -29,6 +29,8 @@ const StudyTimer = ({ examId, topic }: StudyTimerProps) => {
   const [isBreak, setIsBreak] = useState(false);
   const [sessionsCompleted, setSessions] = useState(0);
   const [totalMinutesToday, setTotalMinutes] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const sessionStartRef = useRef<Date | null>(null);
 
@@ -54,6 +56,22 @@ const StudyTimer = ({ examId, topic }: StudyTimerProps) => {
     setSessions((data || []).length);
   };
 
+  const playSound = useCallback(() => {
+    if (!soundEnabled) return;
+    try {
+      const ctx = new AudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = 800;
+      gain.gain.value = 0.3;
+      osc.start();
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+      osc.stop(ctx.currentTime + 0.5);
+    } catch {}
+  }, [soundEnabled]);
+
   const saveSession = useCallback(async (minutes: number) => {
     if (!user || minutes < 1) return;
     await supabase.from("study_sessions").insert({
@@ -75,6 +93,7 @@ const StudyTimer = ({ examId, topic }: StudyTimerProps) => {
           if (prev <= 1) {
             clearInterval(intervalRef.current!);
             setIsRunning(false);
+            playSound();
             const mins = isBreak ? currentPreset.break : currentPreset.focus;
             if (!isBreak) {
               saveSession(mins);
@@ -93,7 +112,7 @@ const StudyTimer = ({ examId, topic }: StudyTimerProps) => {
       }, 1000);
     }
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
-  }, [isRunning, isBreak, currentPreset, saveSession, toast]);
+  }, [isRunning, isBreak, currentPreset, saveSession, toast, playSound]);
 
   const handleStart = () => {
     if (!isRunning) sessionStartRef.current = new Date();
@@ -108,6 +127,14 @@ const StudyTimer = ({ examId, topic }: StudyTimerProps) => {
     setTimeLeft(currentPreset.focus * 60);
   };
 
+  const handleSkipBreak = () => {
+    if (isBreak) {
+      setIsRunning(false);
+      setIsBreak(false);
+      setTimeLeft(currentPreset.focus * 60);
+    }
+  };
+
   const switchPreset = (idx: string) => {
     const i = parseInt(idx);
     setPreset(i);
@@ -118,80 +145,152 @@ const StudyTimer = ({ examId, topic }: StudyTimerProps) => {
 
   const mins = Math.floor(timeLeft / 60);
   const secs = timeLeft % 60;
+  const elapsedMins = Math.floor((totalSeconds - timeLeft) / 60);
+
+  const timerContent = (fullscreen: boolean) => (
+    <>
+      {/* Circular progress */}
+      <div className="flex justify-center">
+        <div className={cn("relative", fullscreen ? "w-64 h-64" : "w-44 h-44")}>
+          <svg className="w-full h-full -rotate-90" viewBox="0 0 160 160">
+            <circle cx="80" cy="80" r="70" fill="none" stroke="hsl(var(--muted))" strokeWidth={fullscreen ? 6 : 8} />
+            <circle
+              cx="80" cy="80" r="70" fill="none"
+              stroke={isBreak ? "hsl(var(--accent))" : "hsl(var(--primary))"}
+              strokeWidth={fullscreen ? 6 : 8} strokeLinecap="round"
+              strokeDasharray={`${2 * Math.PI * 70}`}
+              strokeDashoffset={`${2 * Math.PI * 70 * (1 - progress / 100)}`}
+              className="transition-all duration-1000"
+            />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <span className={cn("font-display font-black tabular-nums text-foreground", fullscreen ? "text-6xl" : "text-4xl")}>
+              {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}
+            </span>
+            <span className={cn("text-muted-foreground mt-1", fullscreen ? "text-sm" : "text-[10px]")}>
+              {isBreak ? "break" : "focus"} · {elapsedMins}m elapsed
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Controls */}
+      <div className="flex justify-center items-center gap-3">
+        <Button variant="outline" size="icon" className="h-10 w-10 rounded-full" onClick={handleReset}>
+          <RotateCcw className="h-4 w-4" />
+        </Button>
+        <Button
+          className={cn("h-14 w-14 rounded-full", isBreak ? "bg-accent hover:bg-accent/90" : "gradient-primary")}
+          onClick={isRunning ? handlePause : handleStart}
+        >
+          {isRunning ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6 ml-0.5" />}
+        </Button>
+        {isBreak && (
+          <Button variant="outline" size="icon" className="h-10 w-10 rounded-full" onClick={handleSkipBreak} title="Skip break">
+            <SkipForward className="h-4 w-4" />
+          </Button>
+        )}
+        {!isBreak && !isRunning && (
+          <Button variant="outline" size="icon" className="h-10 w-10 rounded-full" onClick={() => setSoundEnabled(!soundEnabled)} title={soundEnabled ? "Mute" : "Unmute"}>
+            {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          </Button>
+        )}
+      </div>
+
+      {/* Today's stats */}
+      <div className={cn("grid grid-cols-2 gap-2 pt-3 border-t border-border", fullscreen && "max-w-xs mx-auto w-full")}>
+        <div className="text-center">
+          <p className={cn("font-display font-black text-foreground", fullscreen ? "text-2xl" : "text-lg")}>{sessionsCompleted}</p>
+          <p className={cn("text-muted-foreground", fullscreen ? "text-xs" : "text-[10px]")}>Sessions</p>
+        </div>
+        <div className="text-center">
+          <p className={cn("font-display font-black text-foreground", fullscreen ? "text-2xl" : "text-lg")}>{totalMinutesToday}m</p>
+          <p className={cn("text-muted-foreground", fullscreen ? "text-xs" : "text-[10px]")}>Focus Today</p>
+        </div>
+      </div>
+    </>
+  );
 
   return (
-    <Card className="border-0 shadow-lg overflow-hidden">
-      <CardContent className="p-4 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            {isBreak ? <Coffee className="h-5 w-5 text-accent" /> : <Brain className="h-5 w-5 text-primary" />}
-            <h3 className="font-display font-bold text-sm">
-              {isBreak ? "Break Time" : "Focus Timer"}
-            </h3>
-          </div>
-          <Select value={String(preset)} onValueChange={switchPreset}>
-            <SelectTrigger className="h-8 w-32 text-xs">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {PRESETS.map((p, i) => (
-                <SelectItem key={i} value={String(i)}>{p.icon && <span className="mr-1">{p.label}</span>} ({p.focus}m)</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Circular progress */}
-        <div className="flex justify-center">
-          <div className="relative w-44 h-44">
-            <svg className="w-full h-full -rotate-90" viewBox="0 0 160 160">
-              <circle cx="80" cy="80" r="70" fill="none" stroke="hsl(var(--muted))" strokeWidth="8" />
-              <circle
-                cx="80" cy="80" r="70" fill="none"
-                stroke={isBreak ? "hsl(var(--accent))" : "hsl(var(--primary))"}
-                strokeWidth="8" strokeLinecap="round"
-                strokeDasharray={`${2 * Math.PI * 70}`}
-                strokeDashoffset={`${2 * Math.PI * 70 * (1 - progress / 100)}`}
-                className="transition-all duration-1000"
-              />
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-4xl font-display font-black tabular-nums text-foreground">
-                {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}
-              </span>
-              <span className="text-[10px] text-muted-foreground mt-1">
-                {isBreak ? "break" : "focus"}
-              </span>
+    <>
+      <Card className="border-0 shadow-lg overflow-hidden">
+        <CardContent className="p-4 space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              {isBreak ? <Coffee className="h-5 w-5 text-accent" /> : <Brain className="h-5 w-5 text-primary" />}
+              <h3 className="font-display font-bold text-sm">
+                {isBreak ? "Break Time" : "Focus Timer"}
+              </h3>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Select value={String(preset)} onValueChange={switchPreset}>
+                <SelectTrigger className="h-8 w-28 text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PRESETS.map((p, i) => (
+                    <SelectItem key={i} value={String(i)}>{p.label} ({p.focus}m)</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-muted-foreground hover:text-primary"
+                onClick={() => setIsFullscreen(true)}
+                title="Fullscreen"
+              >
+                <Maximize2 className="h-4 w-4" />
+              </Button>
             </div>
           </div>
-        </div>
 
-        {/* Controls */}
-        <div className="flex justify-center gap-3">
-          <Button variant="outline" size="icon" className="h-10 w-10 rounded-full" onClick={handleReset}>
-            <RotateCcw className="h-4 w-4" />
-          </Button>
-          <Button
-            className={cn("h-12 w-12 rounded-full", isBreak ? "bg-accent hover:bg-accent/90" : "gradient-primary")}
-            onClick={isRunning ? handlePause : handleStart}
+          {timerContent(false)}
+        </CardContent>
+      </Card>
+
+      {/* Fullscreen overlay */}
+      <AnimatePresence>
+        {isFullscreen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-background flex flex-col items-center justify-center p-6"
           >
-            {isRunning ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 ml-0.5" />}
-          </Button>
-        </div>
+            {/* Exit button */}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute top-4 right-4 h-10 w-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
+              onClick={() => setIsFullscreen(false)}
+            >
+              <X className="h-5 w-5" />
+            </Button>
 
-        {/* Today's stats */}
-        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border">
-          <div className="text-center">
-            <p className="text-lg font-display font-black text-foreground">{sessionsCompleted}</p>
-            <p className="text-[10px] text-muted-foreground">Sessions</p>
-          </div>
-          <div className="text-center">
-            <p className="text-lg font-display font-black text-foreground">{totalMinutesToday}m</p>
-            <p className="text-[10px] text-muted-foreground">Focus Today</p>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+            {/* Fullscreen header */}
+            <div className="flex items-center gap-2 mb-2">
+              {isBreak ? <Coffee className="h-6 w-6 text-accent" /> : <Brain className="h-6 w-6 text-primary" />}
+              <h2 className="font-display font-extrabold text-lg">
+                {isBreak ? "Break Time" : "Focus Mode"}
+              </h2>
+            </div>
+            {topic && (
+              <p className="text-xs text-muted-foreground mb-6 text-center max-w-xs truncate">{topic}</p>
+            )}
+
+            <div className="space-y-6 w-full max-w-sm">
+              {timerContent(true)}
+            </div>
+
+            {/* Motivational text */}
+            <p className="text-xs text-muted-foreground mt-8 text-center italic">
+              {isBreak ? "Recharge and come back stronger ☕" : "Stay focused, you've got this! 💪"}
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 };
 
