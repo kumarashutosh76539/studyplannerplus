@@ -85,11 +85,15 @@ const Dashboard = () => {
     setLoading(false);
   };
 
+  const [allTasks, setAllTasks] = useState<DailyTask[]>([]);
+
   const fetchTasks = async (examId: string) => {
-    const { data: allTasks } = await supabase
+    const { data: fetchedTasks } = await supabase
       .from("daily_tasks").select("*").eq("exam_id", examId)
       .order("task_date", { ascending: true });
-    setTasks(((allTasks || []) as DailyTask[]).filter(t => !isRestDay(t.topic)));
+    const all = (fetchedTasks || []) as DailyTask[];
+    setAllTasks(all);
+    setTasks(all.filter(t => !isRestDay(t.topic)));
   };
 
   const handleExamSwitch = async (examId: string) => {
