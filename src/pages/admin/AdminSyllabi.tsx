@@ -351,7 +351,7 @@ const AdminSyllabi = () => {
         toast({ title: "Syllabus added ✅" });
       }
       setDialogOpen(false);
-      fetchSyllabi();
+      fetchAll();
     } catch (error: any) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } finally {
