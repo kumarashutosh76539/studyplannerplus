@@ -22,7 +22,9 @@ const Auth = () => {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [dob, setDob] = useState<Date>();
+  const [dobDay, setDobDay] = useState("");
+  const [dobMonth, setDobMonth] = useState("");
+  const [dobYear, setDobYear] = useState("");
   const [loading, setLoading] = useState(false);
   const [otpValue, setOtpValue] = useState("");
   const [resendTimer, setResendTimer] = useState(0);
