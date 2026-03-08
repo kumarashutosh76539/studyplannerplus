@@ -26,6 +26,7 @@ import MotivationalQuote from "@/components/MotivationalQuote";
 import WeeklyStats from "@/components/WeeklyStats";
 import StudyTimer from "@/components/StudyTimer";
 import BookmarkButton from "@/components/BookmarkButton";
+import WeakTopicsWidget from "@/components/WeakTopicsWidget";
 
 interface DailyTask {
   id: string;
@@ -403,6 +404,9 @@ const Dashboard = () => {
 
       {/* Weekly Stats */}
       <WeeklyStats examId={selectedExamId} />
+
+      {/* Weak Topics */}
+      <WeakTopicsWidget examId={selectedExamId} />
 
       {/* Study Timer */}
       <StudyTimer examId={selectedExamId} />

@@ -22,6 +22,8 @@ import FAQ from "./pages/FAQ";
 import ContactUs from "./pages/ContactUs";
 import ResetPassword from "./pages/ResetPassword";
 import MockTestPage from "./pages/MockTestPage";
+import Flashcards from "./pages/Flashcards";
+import DoubtSolver from "./pages/DoubtSolver";
 import NotFound from "./pages/NotFound";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -74,6 +76,8 @@ const App = () => (
               <Route path="/bookmarks" element={<ProtectedWithLayout><Bookmarks /></ProtectedWithLayout>} />
               <Route path="/stats" element={<ProtectedWithLayout><Stats /></ProtectedWithLayout>} />
               <Route path="/mock-test" element={<ProtectedWithLayout><MockTestPage /></ProtectedWithLayout>} />
+              <Route path="/flashcards" element={<ProtectedWithLayout><Flashcards /></ProtectedWithLayout>} />
+              <Route path="/doubt-solver" element={<ProtectedWithLayout><DoubtSolver /></ProtectedWithLayout>} />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/faq" element={<ProtectedWithLayout><FAQ /></ProtectedWithLayout>} />

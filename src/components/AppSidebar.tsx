@@ -4,7 +4,7 @@ import { useAdminRole } from "@/hooks/useAdminRole";
 import { useAvatar } from "@/hooks/useAvatar";
 import {
   Home, BookOpen, CalendarCheck, User, Plus, LogOut, BarChart3, GraduationCap, Shield,
-  Bookmark, FileText, Lock, HelpCircle, Mail,
+  Bookmark, FileText, Lock, HelpCircle, Mail, Layers, MessageCircle,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -20,6 +20,8 @@ const mainNav = [
   { title: "Today's Progress", url: "/today", icon: CalendarCheck },
   { title: "Stats", url: "/stats", icon: BarChart3 },
   { title: "Bookmarks", url: "/bookmarks", icon: Bookmark },
+  { title: "Flashcards", url: "/flashcards", icon: Layers },
+  { title: "Doubt Solver", url: "/doubt-solver", icon: MessageCircle },
   { title: "Profile", url: "/profile", icon: User },
 ];
 
