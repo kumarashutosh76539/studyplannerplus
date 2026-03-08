@@ -302,6 +302,11 @@ const Dashboard = () => {
         </TabsList>
 
         <TabsContent value="schedule" className="mt-3 space-y-2">
+          {allDates.length > 0 && (
+            <Button onClick={downloadSchedule} variant="outline" size="sm" className="w-full gap-2">
+              <Download className="h-4 w-4" /> Download Full Schedule
+            </Button>
+          )}
           {allDates.map((date) => {
             const dateTasks = tasksByDate[date];
             const isPast = date < format(new Date(), "yyyy-MM-dd");
