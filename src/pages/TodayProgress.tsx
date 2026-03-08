@@ -392,7 +392,7 @@ const TodayProgress = () => {
         <CardContent className="p-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium">Today's Tasks</span>
-            <span className="text-sm font-bold text-primary">{completed}/{tasks.length}</span>
+            <span className="text-sm font-bold text-primary">{completed}/{activeTasks.length}</span>
           </div>
           <Progress value={percent} className="h-3 mb-2" />
           {percent === 100 && tasks.length > 0 && (
