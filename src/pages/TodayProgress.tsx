@@ -254,6 +254,25 @@ const TodayProgress = () => {
     }
   };
 
+  const savePlan = async () => {
+    if (!user || !planTask || !planContent || planSaving) return;
+    setPlanSaving(true);
+    const { error } = await supabase.from("saved_topic_plans" as any).insert({
+      user_id: user.id,
+      exam_id: planTask.exam_id,
+      topic: planTask.topic,
+      subject: planTask.subject,
+      plan_content: planContent,
+    } as any);
+    if (error) {
+      toast({ title: "Failed to save plan", variant: "destructive" });
+    } else {
+      setPlanSaved(true);
+      toast({ title: "Study plan saved! 📌" });
+    }
+    setPlanSaving(false);
+  };
+
   if (quizTask) {
     return (
       <div className="p-4 md:p-6 max-w-2xl mx-auto pb-24">
