@@ -31,6 +31,7 @@ const StudyTimer = ({ examId, topic }: StudyTimerProps) => {
   const [totalMinutesToday, setTotalMinutes] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [focusDark, setFocusDark] = useState(false);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const sessionStartRef = useRef<Date | null>(null);
 
