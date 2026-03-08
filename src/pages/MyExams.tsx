@@ -132,9 +132,16 @@ const MyExams = () => {
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Delete {exam.exam_name}?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            This will permanently delete this exam and all associated data.
+                          <AlertDialogTitle>Delete "{exam.exam_name}"?</AlertDialogTitle>
+                          <AlertDialogDescription className="space-y-2">
+                            <p>This action <strong>cannot be undone</strong>. Deleting this exam will permanently remove:</p>
+                            <ul className="list-disc pl-5 text-sm space-y-0.5">
+                              <li>Your entire study schedule & daily tasks</li>
+                              <li>All quiz scores & progress stats</li>
+                              <li>Bookmarked topics for this exam</li>
+                              <li>Saved AI study plans</li>
+                              <li>Study session history</li>
+                            </ul>
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
