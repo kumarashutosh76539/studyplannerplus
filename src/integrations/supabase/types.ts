@@ -105,6 +105,45 @@ export type Database = {
           },
         ]
       }
+      email_otps: {
+        Row: {
+          created_at: string
+          date_of_birth: string | null
+          email: string
+          expires_at: string
+          full_name: string | null
+          id: string
+          otp_code: string
+          password_hash: string
+          phone_number: string | null
+          verified: boolean
+        }
+        Insert: {
+          created_at?: string
+          date_of_birth?: string | null
+          email: string
+          expires_at: string
+          full_name?: string | null
+          id?: string
+          otp_code: string
+          password_hash: string
+          phone_number?: string | null
+          verified?: boolean
+        }
+        Update: {
+          created_at?: string
+          date_of_birth?: string | null
+          email?: string
+          expires_at?: string
+          full_name?: string | null
+          id?: string
+          otp_code?: string
+          password_hash?: string
+          phone_number?: string | null
+          verified?: boolean
+        }
+        Relationships: []
+      }
       exams: {
         Row: {
           created_at: string
