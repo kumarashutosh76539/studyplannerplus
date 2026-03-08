@@ -32,7 +32,7 @@ const Index = () => {
           </motion.div>
 
           <h1 className="text-5xl md:text-7xl font-display font-black text-primary-foreground mb-4">
-            StudyPilot
+            StudyPlanner+
           </h1>
           <p className="text-xl md:text-2xl text-primary-foreground/80 mb-8 max-w-xl mx-auto">
             Smart study plans for Indian competitive exams. Ace JEE, NEET, UPSC & more! 🚀
