@@ -256,7 +256,7 @@ const StudyTimer = ({ examId, topic }: StudyTimerProps) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-background flex flex-col items-center justify-center p-6"
+            className="fixed inset-0 z-[9999] bg-background flex flex-col items-center justify-center p-6"
           >
             {/* Exit button */}
             <Button
