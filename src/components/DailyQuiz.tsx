@@ -81,7 +81,7 @@ const DailyQuiz = ({ task, onComplete, onBack }: DailyQuizProps) => {
       // Calculate score
       const correct = newAnswers.filter((a, i) => a === questions[i].correct).length;
       const scorePercent = Math.round((correct / questions.length) * 100);
-      const passed = scorePercent >= 50;
+      const passed = correct >= 10;
 
       // Save to DB
       if (user) {
