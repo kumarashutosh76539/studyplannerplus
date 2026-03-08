@@ -393,6 +393,41 @@ const AdminSyllabi = () => {
     setDialogOpen(true);
   };
 
+  const handleRegenerateAiSyllabus = async (ai: AiExamSyllabus) => {
+    if (!confirm(`Regenerate AI syllabus for "${ai.exam_name}"? This will update the syllabus for all users studying this exam.`)) return;
+    setRegenerating(ai.exam_name);
+    try {
+      // Find one exam id for this exam_name to update
+      const { data: exams } = await supabase
+        .from("exams")
+        .select("id")
+        .eq("exam_name", ai.exam_name)
+        .limit(1);
+      if (!exams || exams.length === 0) throw new Error("No exam found");
+
+      const { data, error } = await supabase.functions.invoke("generate-syllabus", {
+        body: { examName: ai.exam_name, examId: exams[0].id, medium: ai.medium },
+      });
+      if (error) throw error;
+
+      // Update all exams with this name to use the new syllabus
+      const newSyllabus = data?.syllabus;
+      if (newSyllabus) {
+        await supabase
+          .from("exams")
+          .update({ syllabus: newSyllabus })
+          .eq("exam_name", ai.exam_name);
+      }
+
+      toast({ title: "Syllabus regenerated ✅", description: `Updated for all ${ai.user_count} user(s) studying ${ai.exam_name}` });
+      fetchAll();
+    } catch (error: any) {
+      toast({ title: "Regeneration failed", description: error.message, variant: "destructive" });
+    } finally {
+      setRegenerating(null);
+    }
+  };
+
   if (loading) {
     return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   }
