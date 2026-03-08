@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import PasswordInput from "@/components/PasswordInput";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "@/components/ThemeProvider";
 import { User, Mail, Save, LogOut, Phone, KeyRound, Shield, FileText, Sun, Moon, Monitor, Calendar } from "lucide-react";
@@ -184,11 +185,11 @@ const Profile = () => {
                 <div className="space-y-3 pt-2">
                   <div>
                     <label className="text-xs font-medium mb-1 block">New Password</label>
-                    <Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Min 6 characters" className="h-11" />
+                    <PasswordInput value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Min 6 characters" className="h-11" />
                   </div>
                   <div>
                     <label className="text-xs font-medium mb-1 block">Confirm Password</label>
-                    <Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Re-enter password" className="h-11" />
+                    <PasswordInput value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Re-enter password" className="h-11" />
                   </div>
                   <Button onClick={handleChangePassword} disabled={passwordLoading} className="w-full h-11 gradient-primary">
                     {passwordLoading ? "Updating..." : "Update Password"}
