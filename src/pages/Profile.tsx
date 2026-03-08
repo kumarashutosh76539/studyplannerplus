@@ -135,6 +135,30 @@ const Profile = () => {
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
         <h1 className="text-2xl font-display font-black gradient-text">My Profile</h1>
 
+        {/* Avatar */}
+        <div className="flex flex-col items-center gap-2">
+          <div className="relative group">
+            <div className="h-24 w-24 rounded-full overflow-hidden bg-muted border-4 border-primary/20 shadow-lg">
+              {avatarUrl ? (
+                <img src={avatarUrl} alt="Profile" className="h-full w-full object-cover" />
+              ) : (
+                <div className="h-full w-full flex items-center justify-center bg-primary/10">
+                  <User className="h-10 w-10 text-primary/50" />
+                </div>
+              )}
+            </div>
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              disabled={avatarLoading}
+              className="absolute bottom-0 right-0 h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-md hover:bg-primary/90 transition-colors"
+            >
+              {avatarLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+            </button>
+            <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
+          </div>
+          <p className="text-xs text-muted-foreground">Tap camera to change photo</p>
+        </div>
+
         {/* Personal Info */}
         <Card className="border-0 shadow-lg">
           <CardHeader className="pb-2">
