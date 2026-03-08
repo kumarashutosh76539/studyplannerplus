@@ -368,7 +368,38 @@ const TodayProgress = () => {
         </CardContent>
       </Card>
 
-      {/* Task list */}
+      {/* Mock Test Button */}
+      {tasks.length > 0 && (
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+          <Card className={`border-0 shadow-lg overflow-hidden ${isMockTestTakenToday() ? "opacity-60" : "ring-1 ring-accent/30"}`}>
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-accent/15 flex items-center justify-center">
+                    <FileText className="h-5 w-5 text-accent" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold">Daily Mock Test</p>
+                    <p className="text-[10px] md:text-xs text-muted-foreground">
+                      {isMockTestTakenToday() ? "✅ Completed today" : "30 Qs • SSC/Railway format • Once per day"}
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  size="sm"
+                  className="h-9 text-xs gap-1.5"
+                  variant={isMockTestTakenToday() ? "secondary" : "default"}
+                  disabled={isMockTestTakenToday()}
+                  onClick={startMockTest}
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                  {isMockTestTakenToday() ? "Done" : "Start"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      )}
       {tasks.length === 0 ? (
         <Card className="border-0 shadow-lg">
           <CardContent className="p-8 text-center">
