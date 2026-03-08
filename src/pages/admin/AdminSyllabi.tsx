@@ -240,7 +240,7 @@ const AdminSyllabi = () => {
       .from("official_syllabi")
       .select("*")
       .order("updated_at", { ascending: false });
-    setSyllabi((data as OfficialSyllabus[]) || []);
+    setSyllabi((data as unknown as OfficialSyllabus[]) || []);
     setLoading(false);
   };
 
