@@ -13,6 +13,7 @@ import DailyQuiz from "@/components/DailyQuiz";
 import MockTest from "@/components/MockTest";
 import BookmarkButton from "@/components/BookmarkButton";
 import ReactMarkdown from "react-markdown";
+import { cn } from "@/lib/utils";
 
 const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
 const REST_DAY_CONTAINS = /(विश्राम|आराम\s*दिन|छुट्टी|no\s*study)/i;
