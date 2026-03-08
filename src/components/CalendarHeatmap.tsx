@@ -5,8 +5,23 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Flame } from "lucide-react";
 import { motion } from "framer-motion";
 
+const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
+const REVISION_PATTERNS = /^(final\s*revision|revision|revise|review\s*all)/i;
+const PREEXAM_PATTERNS = /^(pre[- ]?exam|exam\s*prep|last[- ]?minute|exam\s*day)/i;
+
+type DayType = "rest" | "revision" | "preexam" | "normal";
+
+const getDayType = (topic: string): DayType => {
+  const t = topic.trim();
+  if (REST_DAY_PATTERNS.test(t)) return "rest";
+  if (REVISION_PATTERNS.test(t)) return "revision";
+  if (PREEXAM_PATTERNS.test(t)) return "preexam";
+  return "normal";
+};
+
 interface DailyTask {
   task_date: string;
+  topic: string;
   status: string;
 }
 
@@ -17,22 +32,33 @@ interface CalendarHeatmapProps {
 const CalendarHeatmap = ({ tasks }: CalendarHeatmapProps) => {
   const [currentMonth, setCurrentMonth] = useState(new Date());
 
-  const { days, taskMap } = useMemo(() => {
+  const { days, taskMap, specialDays } = useMemo(() => {
     const start = startOfMonth(currentMonth);
     const end = endOfMonth(currentMonth);
     const days = eachDayOfInterval({ start, end });
 
+    const specialDays: Record<string, DayType> = {};
     const taskMap: Record<string, { total: number; completed: number }> = {};
+
     tasks.forEach((t) => {
+      const type = getDayType(t.topic);
+      if (type !== "normal") {
+        specialDays[t.task_date] = type;
+        return;
+      }
       if (!taskMap[t.task_date]) taskMap[t.task_date] = { total: 0, completed: 0 };
       taskMap[t.task_date].total++;
       if (t.status === "completed") taskMap[t.task_date].completed++;
     });
 
-    return { days, taskMap };
+    return { days, taskMap, specialDays };
   }, [tasks, currentMonth]);
 
   const getIntensityClass = (dateStr: string): string => {
+    const special = specialDays[dateStr];
+    if (special === "rest") return "bg-[hsl(var(--rest-day))]";
+    if (special === "revision") return "bg-[hsl(var(--revision-day))]";
+    if (special === "preexam") return "bg-[hsl(var(--preexam-day))]";
     const data = taskMap[dateStr];
     if (!data || data.total === 0) return "bg-muted";
     const ratio = data.completed / data.total;
@@ -43,6 +69,10 @@ const CalendarHeatmap = ({ tasks }: CalendarHeatmapProps) => {
   };
 
   const getTooltip = (dateStr: string): string => {
+    const special = specialDays[dateStr];
+    if (special === "rest") return "Rest Day 😴";
+    if (special === "revision") return "Final Revision 📖";
+    if (special === "preexam") return "Pre-Exam Prep 🎯";
     const data = taskMap[dateStr];
     if (!data) return "No tasks";
     return `${data.completed}/${data.total} completed`;
@@ -115,19 +145,35 @@ const CalendarHeatmap = ({ tasks }: CalendarHeatmapProps) => {
         </div>
 
         {/* Legend + stats */}
-        <div className="flex items-center justify-between mt-3">
-          <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-            <span>Less</span>
-            <div className="w-3 h-3 rounded-sm bg-muted" />
-            <div className="w-3 h-3 rounded-sm bg-destructive/20" />
-            <div className="w-3 h-3 rounded-sm bg-accent/40" />
-            <div className="w-3 h-3 rounded-sm bg-accent/70" />
-            <div className="w-3 h-3 rounded-sm bg-success" />
-            <span>More</span>
+        <div className="flex flex-col gap-2 mt-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+              <span>Less</span>
+              <div className="w-3 h-3 rounded-sm bg-muted" />
+              <div className="w-3 h-3 rounded-sm bg-destructive/20" />
+              <div className="w-3 h-3 rounded-sm bg-accent/40" />
+              <div className="w-3 h-3 rounded-sm bg-accent/70" />
+              <div className="w-3 h-3 rounded-sm bg-success" />
+              <span>More</span>
+            </div>
+            <span className="text-xs text-muted-foreground">
+              {monthCompleted}/{monthTotal} topics this month
+            </span>
           </div>
-          <span className="text-xs text-muted-foreground">
-            {monthCompleted}/{monthTotal} topics this month
-          </span>
+          <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+            <div className="flex items-center gap-1">
+              <div className="w-3 h-3 rounded-sm bg-[hsl(var(--rest-day))]" />
+              <span>Rest</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <div className="w-3 h-3 rounded-sm bg-[hsl(var(--revision-day))]" />
+              <span>Revision</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <div className="w-3 h-3 rounded-sm bg-[hsl(var(--preexam-day))]" />
+              <span>Pre-Exam</span>
+            </div>
+          </div>
         </div>
       </CardContent>
     </Card>

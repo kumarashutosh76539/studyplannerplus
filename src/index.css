@@ -33,6 +33,10 @@
     --success: 152 60% 42%;
     --success-foreground: 0 0% 100%;
 
+    --rest-day: 270 50% 70%;
+    --revision-day: 200 70% 55%;
+    --preexam-day: 30 80% 55%;
+
     --border: 220 13% 90%;
     --input: 220 13% 90%;
     --ring: 245 58% 51%;
@@ -76,6 +80,10 @@
 
     --success: 152 60% 42%;
     --success-foreground: 0 0% 100%;
+
+    --rest-day: 270 45% 60%;
+    --revision-day: 200 65% 50%;
+    --preexam-day: 30 75% 50%;
 
     --border: 220 14% 18%;
     --input: 220 14% 18%;
