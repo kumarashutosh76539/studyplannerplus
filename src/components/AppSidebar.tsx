@@ -24,7 +24,7 @@ const mainNav = [
 ];
 
 const moreNav = [
-  { title: "Privacy Policy", url: "/privacy", icon: Lock },
+  { title: "Privacy Policy", url: "/privacy-policy", icon: Lock },
   { title: "Terms of Service", url: "/terms", icon: FileText },
 ];
 
