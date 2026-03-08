@@ -10,16 +10,14 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { topic, subject, examName } = await req.json();
+    const { topic, subject, examName, subtopics } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
-    // Fetch exam medium from DB
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Try to detect medium from exam name lookup
     const { data: examData } = await supabase
       .from("exams")
       .select("medium")
@@ -29,8 +27,12 @@ serve(async (req) => {
 
     const medium = examData?.medium || "english";
     const langInstruction = medium === "hindi"
-      ? "Generate the questions and options in Hindi (Devanagari script)."
-      : "Generate the questions and options in English.";
+      ? "Generate ALL questions, options, AND explanations in Hindi (Devanagari script)."
+      : "Generate ALL questions, options, AND explanations in English.";
+
+    const subtopicContext = subtopics?.length
+      ? `\nSubtopics to cover comprehensively:\n${subtopics.map((s: string) => `- ${s}`).join("\n")}`
+      : "";
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -43,15 +45,25 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: `You are an expert question paper setter for Indian competitive exams. Generate challenging but fair MCQ questions. ${langInstruction}`
+            content: `You are an expert question paper setter for Indian competitive exams like UPSC, SSC, Banking, Railways, State PSC etc. You create questions that match the EXACT pattern, difficulty, and style of the actual ${examName} exam. ${langInstruction}`
           },
           {
             role: "user",
-            content: `Generate 15 multiple choice questions for the topic "${topic}" under subject "${subject}" for the ${examName} exam.
-Each question must have exactly 4 options with one correct answer.
-Questions should be high-level, conceptual, and application-based — testing deep understanding.
-Include a mix of moderate and hard difficulty questions. No easy questions.
-Make them exam-level quality.
+            content: `Generate 15 MCQ questions for:
+**Exam:** ${examName}
+**Subject:** ${subject || "General"}
+**Topic:** ${topic}
+${subtopicContext}
+
+CRITICAL REQUIREMENTS:
+1. Questions MUST match the exact format and style of ${examName} previous year papers
+2. Cover ALL subtopics and key concepts comprehensively — don't repeat similar questions
+3. Mix question types: factual recall, conceptual understanding, application-based, and analytical
+4. Difficulty: 5 moderate + 7 hard + 3 very hard (exam-level tricky questions)
+5. Each question MUST have a detailed explanation (2-3 sentences) explaining WHY the correct answer is right and why other options are wrong
+6. Options should be plausible — avoid obviously wrong distractors
+7. Include questions on: definitions, comparisons, exceptions, applications, and recent updates if applicable
+
 ${langInstruction}`
           }
         ],
@@ -59,7 +71,7 @@ ${langInstruction}`
           type: "function",
           function: {
             name: "return_questions",
-            description: "Return 15 MCQ questions",
+            description: "Return 15 MCQ questions with explanations",
             parameters: {
               type: "object",
               properties: {
@@ -70,9 +82,10 @@ ${langInstruction}`
                     properties: {
                       question: { type: "string" },
                       options: { type: "array", items: { type: "string" } },
-                      correct: { type: "number", description: "0-indexed correct option" }
+                      correct: { type: "number", description: "0-indexed correct option" },
+                      explanation: { type: "string", description: "Detailed explanation of why the correct answer is right" }
                     },
-                    required: ["question", "options", "correct"],
+                    required: ["question", "options", "correct", "explanation"],
                     additionalProperties: false
                   }
                 }
