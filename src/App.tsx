@@ -13,6 +13,8 @@ import Dashboard from "./pages/Dashboard";
 import MyExams from "./pages/MyExams";
 import TodayProgress from "./pages/TodayProgress";
 import Profile from "./pages/Profile";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import Terms from "./pages/Terms";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -47,6 +49,8 @@ const App = () => (
             <Route path="/my-exams" element={<ProtectedWithLayout><MyExams /></ProtectedWithLayout>} />
             <Route path="/today" element={<ProtectedWithLayout><TodayProgress /></ProtectedWithLayout>} />
             <Route path="/profile" element={<ProtectedWithLayout><Profile /></ProtectedWithLayout>} />
+            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/terms" element={<Terms />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           <InstallPWA />
