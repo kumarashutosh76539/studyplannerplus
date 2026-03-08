@@ -71,7 +71,12 @@ const Auth = () => {
       setView("otp");
       startResendTimer();
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      const msg = error.message || "";
+      if (msg.toLowerCase().includes("already exists")) {
+        toast({ title: "Email Already Registered", description: "This email is already associated with an account. Please sign in or use forgot password.", variant: "destructive" });
+      } else {
+        toast({ title: "Error", description: msg, variant: "destructive" });
+      }
     } finally {
       setLoading(false);
     }
