@@ -140,7 +140,21 @@ const Auth = () => {
 
   const handleVerifyResetOTP = async () => {
     if (resetOtpValue.length !== 6) return;
-    setView("new-password");
+    setLoading(true);
+    try {
+      // Verify OTP server-side before allowing password change
+      const res = await supabase.functions.invoke("verify-reset-otp", {
+        body: { email, otp: resetOtpValue, action: "verify-only" },
+      });
+      if (res.error) throw new Error(res.error.message || "Verification failed");
+      if (res.data?.error) throw new Error(res.data.error);
+      setView("new-password");
+    } catch (error: any) {
+      toast({ title: "Invalid Code", description: error.message, variant: "destructive" });
+      setResetOtpValue("");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleResendResetOTP = async () => {
