@@ -399,7 +399,7 @@ const AdminSyllabi = () => {
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-display font-bold">Official Syllabi ({syllabi.length})</h2>
+        <h2 className="text-xl font-display font-bold">Syllabi Management</h2>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button onClick={handleOpenAdd} className="gradient-primary h-9 text-sm">
@@ -411,7 +411,6 @@ const AdminSyllabi = () => {
               <DialogTitle className="font-display">{editing ? "Edit" : "Add"} Official Syllabus</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 mt-2">
-              {/* Exam Selection */}
               <div>
                 <label className="text-xs font-medium mb-1 block">Exam</label>
                 {editing ? (
@@ -427,8 +426,6 @@ const AdminSyllabi = () => {
                   </Select>
                 )}
               </div>
-
-              {/* Medium */}
               <div>
                 <label className="text-xs font-medium mb-1 block">Medium</label>
                 <Select value={formMedium} onValueChange={setFormMedium}>
@@ -439,39 +436,27 @@ const AdminSyllabi = () => {
                   </SelectContent>
                 </Select>
               </div>
-
-              {/* Input Mode Tabs */}
               <Tabs value={inputMode} onValueChange={setInputMode}>
                 <TabsList className="w-full">
                   <TabsTrigger value="form" className="flex-1 text-xs">📝 Form Builder</TabsTrigger>
                   <TabsTrigger value="text" className="flex-1 text-xs">📄 Text Input</TabsTrigger>
                 </TabsList>
-
                 <TabsContent value="form" className="mt-3">
                   <SubjectForm subjects={subjects} onChange={setSubjects} />
                 </TabsContent>
-
                 <TabsContent value="text" className="mt-3 space-y-3">
-                  <Textarea
-                    value={textInput}
-                    onChange={(e) => setTextInput(e.target.value)}
-                    rows={12}
-                    className="text-xs font-mono"
-                    placeholder={TEXT_PLACEHOLDER}
-                  />
+                  <Textarea value={textInput} onChange={(e) => setTextInput(e.target.value)} rows={12} className="text-xs font-mono" placeholder={TEXT_PLACEHOLDER} />
                   <div className="bg-muted/50 rounded-lg p-3 text-[11px] text-muted-foreground space-y-1">
                     <p className="font-medium text-foreground">Format Guide:</p>
-                    <p><strong>Subject</strong> — write on the first line (no spaces before it)</p>
-                    <p><strong>&nbsp;&nbsp;Topic</strong> — indent with 2 spaces or start with -</p>
-                    <p><strong>&nbsp;&nbsp;&nbsp;&nbsp;Subtopic</strong> — indent with 4 spaces or start with --</p>
+                    <p><strong>Subject</strong> — no spaces before it</p>
+                    <p><strong>&nbsp;&nbsp;Topic</strong> — 2 spaces or start with -</p>
+                    <p><strong>&nbsp;&nbsp;&nbsp;&nbsp;Subtopic</strong> — 4 spaces or start with --</p>
                   </div>
                   <Button type="button" onClick={handleParseText} className="w-full h-9 text-sm" variant="outline">
                     Parse & Preview in Form Builder →
                   </Button>
                 </TabsContent>
               </Tabs>
-
-              {/* Preview */}
               {subjects.filter((s) => s.name.trim()).length > 0 && (
                 <div className="bg-muted/30 rounded-lg p-3">
                   <p className="text-[10px] font-medium text-muted-foreground mb-2">PREVIEW: {subjects.filter((s) => s.name.trim()).length} subjects</p>
@@ -485,7 +470,6 @@ const AdminSyllabi = () => {
                   </div>
                 </div>
               )}
-
               <Button onClick={handleSave} disabled={saving} className="w-full h-10 gradient-primary">
                 {saving ? <><Loader2 className="animate-spin mr-2 h-4 w-4" /> Saving...</> : "Save Syllabus"}
               </Button>
@@ -494,48 +478,137 @@ const AdminSyllabi = () => {
         </Dialog>
       </div>
 
+      {/* View Syllabus Dialog */}
+      <Dialog open={viewSyllabusDialog} onOpenChange={setViewSyllabusDialog}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="font-display">{viewingSyllabus?.exam_name} — Syllabus</DialogTitle>
+          </DialogHeader>
+          {viewingSyllabus && (
+            <div className="space-y-4 mt-2">
+              {viewingSyllabus.subjects.map((s, si) => (
+                <div key={si} className="border border-border rounded-xl p-3">
+                  <h4 className="font-display font-bold text-sm mb-2">{s.name}</h4>
+                  <div className="space-y-2 ml-2">
+                    {s.topics.map((t, ti) => (
+                      <div key={ti} className="border-l-2 border-primary/20 pl-3">
+                        <p className="text-xs font-medium">{t.name}</p>
+                        {t.subtopics.length > 0 && (
+                          <p className="text-[11px] text-muted-foreground mt-0.5">{t.subtopics.join(", ")}</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Search */}
       <div className="relative mb-4">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input placeholder="Search exams..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 h-10" />
       </div>
 
-      {filtered.length === 0 ? (
-        <Card className="border-0 shadow-sm">
-          <CardContent className="py-12 text-center">
-            <BookOpen className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">No official syllabi yet. Add one to override AI-generated syllabi.</p>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-3">
-          {filtered.map((s) => {
-            const subjectCount = s.syllabus?.subjects?.length || 0;
-            return (
-              <Card key={s.id} className="border-0 shadow-sm">
-                <CardContent className="p-4 flex items-center justify-between">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-display font-bold text-sm">{s.exam_name}</h3>
-                      <Badge variant="outline" className="text-[10px]">{s.medium}</Badge>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      {subjectCount} subjects · Updated {format(new Date(s.updated_at), "dd MMM yyyy")}
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button variant="ghost" size="icon" onClick={() => handleOpenEdit(s)}>
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => handleDelete(s.id)} className="text-destructive">
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      )}
+      {/* Tabs: Official vs AI-Generated */}
+      <Tabs value={viewTab} onValueChange={setViewTab} className="mb-4">
+        <TabsList className="w-full">
+          <TabsTrigger value="official" className="flex-1 text-xs">✅ Official ({syllabi.length})</TabsTrigger>
+          <TabsTrigger value="ai" className="flex-1 text-xs">🤖 AI-Generated ({aiSyllabi.length})</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="official" className="mt-4">
+          {filteredOfficial.length === 0 ? (
+            <Card className="border-0 shadow-sm">
+              <CardContent className="py-12 text-center">
+                <BookOpen className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
+                <p className="text-sm text-muted-foreground">No official syllabi yet.</p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-3">
+              {filteredOfficial.map((s) => {
+                const subjectCount = s.syllabus?.subjects?.length || 0;
+                return (
+                  <Card key={s.id} className="border-0 shadow-sm">
+                    <CardContent className="p-4 flex items-center justify-between">
+                      <div className="flex-1 min-w-0 cursor-pointer" onClick={() => handleViewSyllabus(s.exam_name, s.syllabus?.subjects || [])}>
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="font-display font-bold text-sm">{s.exam_name}</h3>
+                          <Badge variant="outline" className="text-[10px]">{s.medium}</Badge>
+                          <Badge className="text-[10px] bg-success/10 text-success border-success/20">Official</Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          {subjectCount} subjects · Updated {format(new Date(s.updated_at), "dd MMM yyyy")}
+                        </p>
+                      </div>
+                      <div className="flex gap-1">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleOpenEdit(s)}>
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(s.id)}>
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="ai" className="mt-4">
+          {filteredAi.length === 0 ? (
+            <Card className="border-0 shadow-sm">
+              <CardContent className="py-12 text-center">
+                <BookOpen className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
+                <p className="text-sm text-muted-foreground">No AI-generated syllabi found from user exams.</p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-3">
+              {filteredAi.map((ai) => {
+                const subjectCount = ai.syllabus?.subjects?.length || 0;
+                const hasOfficial = officialExamNames.includes(ai.exam_name);
+                return (
+                  <Card key={ai.exam_name} className="border-0 shadow-sm">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1 min-w-0 cursor-pointer" onClick={() => handleViewSyllabus(ai.exam_name, ai.syllabus?.subjects || [])}>
+                          <div className="flex items-center gap-2 mb-1 flex-wrap">
+                            <h3 className="font-display font-bold text-sm">{ai.exam_name}</h3>
+                            <Badge variant="outline" className="text-[10px]">{ai.medium}</Badge>
+                            <Badge variant="secondary" className="text-[10px]">🤖 AI</Badge>
+                            {hasOfficial && <Badge className="text-[10px] bg-success/10 text-success border-success/20">Has Official</Badge>}
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            {subjectCount} subjects · {ai.user_count} user{ai.user_count > 1 ? "s" : ""} studying
+                          </p>
+                        </div>
+                        <div className="flex gap-1 flex-shrink-0">
+                          <Button variant="outline" size="sm" className="text-xs h-8" onClick={() => handleViewSyllabus(ai.exam_name, ai.syllabus?.subjects || [])}>
+                            View
+                          </Button>
+                          <Button
+                            size="sm"
+                            className="text-xs h-8 gradient-primary"
+                            onClick={() => handleAdoptAiSyllabus(ai)}
+                          >
+                            {hasOfficial ? "Update Official" : "Make Official"}
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
