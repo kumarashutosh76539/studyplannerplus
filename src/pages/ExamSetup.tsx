@@ -45,6 +45,8 @@ const ExamSetup = () => {
   const [loading, setLoading] = useState(false);
   const [examCount, setExamCount] = useState(0);
   const [checkingLimit, setCheckingLimit] = useState(true);
+  const [showFocusAdvice, setShowFocusAdvice] = useState(false);
+  const [adviceConfirmed, setAdviceConfirmed] = useState(false);
 
   const daysRemaining = examDate ? differenceInDays(examDate, new Date()) : 0;
   const totalSteps = parseInt(daysPerWeek) < 7 ? 5 : 4;
