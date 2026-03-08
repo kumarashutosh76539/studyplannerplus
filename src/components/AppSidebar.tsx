@@ -2,7 +2,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAdminRole } from "@/hooks/useAdminRole";
 import {
-  Home, BookOpen, CalendarCheck, User, Plus, LogOut, Settings, Moon, Sun, GraduationCap, Shield,
+  Home, BookOpen, CalendarCheck, User, Plus, LogOut, BarChart3, GraduationCap, Shield,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -17,6 +17,7 @@ const mainNav = [
   { title: "Dashboard", url: "/dashboard", icon: Home },
   { title: "My Exams", url: "/my-exams", icon: BookOpen },
   { title: "Today's Progress", url: "/today", icon: CalendarCheck },
+  { title: "Stats", url: "/stats", icon: BarChart3 },
   { title: "Profile", url: "/profile", icon: User },
 ];
 

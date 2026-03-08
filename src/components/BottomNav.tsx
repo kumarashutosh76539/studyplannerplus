@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { Home, BookOpen, CalendarCheck, Bookmark, User, Shield } from "lucide-react";
+import { Home, BookOpen, CalendarCheck, Bookmark, BarChart3, Shield } from "lucide-react";
 import { useAdminRole } from "@/hooks/useAdminRole";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +11,7 @@ const BottomNav = () => {
   const navItems = [
     { icon: Home, label: "Home", path: "/dashboard" },
     { icon: CalendarCheck, label: "Today", path: "/today" },
-    { icon: Bookmark, label: "Revise", path: "/bookmarks" },
+    { icon: BarChart3, label: "Stats", path: "/stats" },
     { icon: BookOpen, label: "Exams", path: "/my-exams" },
     ...(isAdmin ? [{ icon: Shield, label: "Admin", path: "/admin" }] : []),
   ];
