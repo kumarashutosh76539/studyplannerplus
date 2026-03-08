@@ -22,6 +22,8 @@ import FAQ from "./pages/FAQ";
 import ContactUs from "./pages/ContactUs";
 import ResetPassword from "./pages/ResetPassword";
 import MockTestPage from "./pages/MockTestPage";
+import Flashcards from "./pages/Flashcards";
+import DoubtSolver from "./pages/DoubtSolver";
 import NotFound from "./pages/NotFound";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
