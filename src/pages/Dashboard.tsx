@@ -89,7 +89,8 @@ const Dashboard = () => {
     const { data: allTasks } = await supabase
       .from("daily_tasks").select("*").eq("exam_id", examId)
       .order("task_date", { ascending: true });
-    setTasks(((allTasks || []) as DailyTask[]).filter(t => !isRestDay(t.topic)));
+    setAllTasks((allTasks || []) as DailyTask[]);
+    setTasks(((allTasks || []) as DailyTask[]).filter(t => !isSpecialDay(t.topic)));
   };
 
   const handleExamSwitch = async (examId: string) => {
