@@ -56,5 +56,5 @@ export const useAvatar = () => {
     return url;
   };
 
-  return { avatarUrl, uploadAvatar, refetch: fetchAvatar };
+  return { avatarUrl, initials, uploadAvatar, refetch: fetchAvatar };
 };
