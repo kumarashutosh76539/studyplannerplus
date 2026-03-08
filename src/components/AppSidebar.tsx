@@ -31,7 +31,7 @@ const moreNav = [
 const AppSidebar = () => {
   const { signOut } = useAuth();
   const { isAdmin } = useAdminRole();
-  const { avatarUrl } = useAvatar();
+  const { avatarUrl, initials } = useAvatar();
   const navigate = useNavigate();
   const { state, toggleSidebar, isMobile } = useSidebar();
   const collapsed = state === "collapsed";
