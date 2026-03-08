@@ -15,7 +15,7 @@ export default {
     extend: {
       fontFamily: {
         display: ['Nunito', 'sans-serif'],
-        body: ['Space Grotesk', 'sans-serif'],
+        body: ['Inter', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
