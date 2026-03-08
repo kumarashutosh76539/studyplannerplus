@@ -16,6 +16,7 @@ import { format } from "date-fns";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
+import NotificationSettings from "@/components/NotificationSettings";
 
 const Profile = () => {
   const { user, signOut } = useAuth();
