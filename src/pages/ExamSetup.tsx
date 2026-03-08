@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
-import { CalendarIcon, Clock, Loader2, BookOpen, Target, Languages, Home, LogOut } from "lucide-react";
+import { CalendarIcon, Clock, Loader2, BookOpen, Target, Languages, Home, LogOut, Heart } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -45,6 +45,8 @@ const ExamSetup = () => {
   const [loading, setLoading] = useState(false);
   const [examCount, setExamCount] = useState(0);
   const [checkingLimit, setCheckingLimit] = useState(true);
+  const [showFocusAdvice, setShowFocusAdvice] = useState(false);
+  const [adviceConfirmed, setAdviceConfirmed] = useState(false);
 
   const daysRemaining = examDate ? differenceInDays(examDate, new Date()) : 0;
   const totalSteps = parseInt(daysPerWeek) < 7 ? 5 : 4;
@@ -159,6 +161,61 @@ const ExamSetup = () => {
             </Button>
           </CardContent>
         </Card>
+      </div>
+    );
+  }
+
+  if (examCount > 0 && !adviceConfirmed) {
+    return (
+      <div className="min-h-screen bg-background p-4 flex items-center justify-center">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+          <Card className="max-w-md w-full border-0 shadow-lg">
+            <CardContent className="p-8 text-center space-y-5">
+              <motion.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+              >
+                <Heart className="h-14 w-14 text-destructive mx-auto" fill="hsl(var(--destructive))" />
+              </motion.div>
+
+              <div>
+                <h2 className="text-xl font-display font-black text-foreground mb-2">
+                  A Gentle Reminder 💛
+                </h2>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  You already have <span className="font-bold text-foreground">{examCount} exam{examCount > 1 ? "s" : ""}</span> in your plan.
+                  Remember — <span className="font-semibold text-primary">one goal, fully focused, is easier to achieve</span> than
+                  juggling many at once.
+                </p>
+              </div>
+
+              <div className="bg-muted/50 rounded-xl p-4">
+                <p className="text-xs text-muted-foreground italic leading-relaxed">
+                  "The man who chases two rabbits catches neither."
+                  <br />
+                  <span className="text-[10px] not-italic">— Stay focused, stay winning 🏆</span>
+                </p>
+              </div>
+
+              <div className="space-y-2.5 pt-2">
+                <Button
+                  onClick={() => navigate("/dashboard")}
+                  className="gradient-primary h-12 w-full font-bold"
+                >
+                  🎯 Stay Focused on Current Exam
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setAdviceConfirmed(true)}
+                  className="h-11 w-full text-muted-foreground hover:text-foreground"
+                >
+                  I still want to add a new exam
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
       </div>
     );
   }
