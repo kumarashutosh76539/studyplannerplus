@@ -21,6 +21,7 @@ const Profile = () => {
   const { user, signOut } = useAuth();
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
+  const { language, setLanguage } = useLanguage();
   const { avatarUrl, initials, uploadAvatar } = useAvatar();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [avatarLoading, setAvatarLoading] = useState(false);
