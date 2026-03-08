@@ -7,9 +7,11 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { format, differenceInHours } from "date-fns";
-import { CheckCircle2, XCircle, RefreshCw, BookCheck, Loader2, Trophy, ChevronDown, ChevronRight, Info } from "lucide-react";
+import { CheckCircle2, XCircle, RefreshCw, BookCheck, Loader2, Trophy, ChevronDown, ChevronRight, Info, Sparkles, X } from "lucide-react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import DailyQuiz from "@/components/DailyQuiz";
 import BookmarkButton from "@/components/BookmarkButton";
+import ReactMarkdown from "react-markdown";
 
 const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
 const REST_DAY_CONTAINS = /(विश्राम|आराम\s*दिन|छुट्टी|no\s*study)/i;
@@ -41,6 +43,8 @@ interface SubtopicInfo {
   subtopics: string[];
 }
 
+const PLAN_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-topic-plan`;
+
 const TodayProgress = () => {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -49,6 +53,13 @@ const TodayProgress = () => {
   const [quizTask, setQuizTask] = useState<DailyTask | null>(null);
   const [expandedTasks, setExpandedTasks] = useState<Set<string>>(new Set());
   const [subtopicMap, setSubtopicMap] = useState<Record<string, SubtopicInfo>>({});
+  const [examMediums, setExamMediums] = useState<Record<string, string>>({});
+
+  // Topic plan state
+  const [planOpen, setPlanOpen] = useState(false);
+  const [planTopic, setPlanTopic] = useState("");
+  const [planContent, setPlanContent] = useState("");
+  const [planLoading, setPlanLoading] = useState(false);
 
   const today = format(new Date(), "yyyy-MM-dd");
 
@@ -67,29 +78,33 @@ const TodayProgress = () => {
     const taskList = (data || []) as DailyTask[];
     setTasks(taskList);
 
-    // Fetch subtopics from exam syllabus
     if (taskList.length > 0) {
       const examIds = [...new Set(taskList.map((t) => t.exam_id))];
       const { data: exams } = await supabase
         .from("exams")
-        .select("id, syllabus")
+        .select("id, syllabus, medium")
         .in("id", examIds);
 
       const map: Record<string, SubtopicInfo> = {};
+      const mediums: Record<string, string> = {};
       taskList.forEach((task) => {
         const exam = exams?.find((e) => e.id === task.exam_id);
-        if (exam?.syllabus) {
-          const syllabus = exam.syllabus as { subjects?: { name: string; topics: { name: string; subtopics?: string[] }[] }[] };
-          syllabus.subjects?.forEach((subject) => {
-            subject.topics.forEach((topic) => {
-              if (topic.name === task.topic && topic.subtopics?.length) {
-                map[task.id] = { subtopics: topic.subtopics };
-              }
+        if (exam) {
+          mediums[task.exam_id] = exam.medium || "english";
+          if (exam.syllabus) {
+            const syllabus = exam.syllabus as { subjects?: { name: string; topics: { name: string; subtopics?: string[] }[] }[] };
+            syllabus.subjects?.forEach((subject) => {
+              subject.topics.forEach((topic) => {
+                if (topic.name === task.topic && topic.subtopics?.length) {
+                  map[task.id] = { subtopics: topic.subtopics };
+                }
+              });
             });
-          });
+          }
         }
       });
       setSubtopicMap(map);
+      setExamMediums(mediums);
     }
 
     setLoading(false);
@@ -104,7 +119,6 @@ const TodayProgress = () => {
   };
 
   const handleMarkCompleted = (task: DailyTask) => {
-    // Instead of directly completing, launch the quiz
     setQuizTask(task);
   };
 
@@ -140,14 +154,120 @@ const TodayProgress = () => {
     fetchTodayTasks();
   };
 
+  const generateTopicPlan = async (task: DailyTask) => {
+    if (isSpecialDay(task.topic)) return;
+    
+    setPlanTopic(task.topic);
+    setPlanContent("");
+    setPlanOpen(true);
+    setPlanLoading(true);
+
+    try {
+      const subtopics = subtopicMap[task.id]?.subtopics || [];
+      const medium = examMediums[task.exam_id] || "english";
+
+      const resp = await fetch(PLAN_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({
+          topic: task.topic,
+          subject: task.subject,
+          subtopics,
+          medium,
+        }),
+      });
+
+      if (!resp.ok || !resp.body) {
+        const err = await resp.json().catch(() => ({ error: "Failed to generate plan" }));
+        toast({ title: err.error || "Failed to generate plan", variant: "destructive" });
+        setPlanLoading(false);
+        return;
+      }
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let content = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        let newlineIdx: number;
+        while ((newlineIdx = buffer.indexOf("\n")) !== -1) {
+          let line = buffer.slice(0, newlineIdx);
+          buffer = buffer.slice(newlineIdx + 1);
+
+          if (line.endsWith("\r")) line = line.slice(0, -1);
+          if (line.startsWith(":") || line.trim() === "") continue;
+          if (!line.startsWith("data: ")) continue;
+
+          const jsonStr = line.slice(6).trim();
+          if (jsonStr === "[DONE]") break;
+
+          try {
+            const parsed = JSON.parse(jsonStr);
+            const delta = parsed.choices?.[0]?.delta?.content;
+            if (delta) {
+              content += delta;
+              setPlanContent(content);
+            }
+          } catch {
+            buffer = line + "\n" + buffer;
+            break;
+          }
+        }
+      }
+
+      // Flush remaining
+      if (buffer.trim()) {
+        for (let raw of buffer.split("\n")) {
+          if (!raw) continue;
+          if (raw.endsWith("\r")) raw = raw.slice(0, -1);
+          if (!raw.startsWith("data: ")) continue;
+          const jsonStr = raw.slice(6).trim();
+          if (jsonStr === "[DONE]") continue;
+          try {
+            const parsed = JSON.parse(jsonStr);
+            const delta = parsed.choices?.[0]?.delta?.content;
+            if (delta) {
+              content += delta;
+              setPlanContent(content);
+            }
+          } catch { /* ignore */ }
+        }
+      }
+    } catch (e) {
+      console.error("Topic plan error:", e);
+      toast({ title: "Failed to generate study plan", variant: "destructive" });
+    } finally {
+      setPlanLoading(false);
+    }
+  };
+
   if (quizTask) {
-    return <DailyQuiz task={quizTask} onComplete={handleQuizComplete} onBack={() => setQuizTask(null)} />;
+    return (
+      <div className="p-4 md:p-6 max-w-2xl mx-auto pb-24">
+        <DailyQuiz
+          task={quizTask}
+          onComplete={handleQuizComplete}
+          onBack={() => setQuizTask(null)}
+        />
+      </div>
+    );
   }
 
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <div className="text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-3" />
+          <p className="text-sm text-muted-foreground">Loading today's tasks...</p>
+        </div>
       </div>
     );
   }
@@ -189,6 +309,7 @@ const TodayProgress = () => {
           const info = subtopicMap[task.id];
           const isExpanded = expandedTasks.has(task.id);
           const hasDetails = info && info.subtopics.length > 0;
+          const special = isSpecialDay(task.topic);
 
           return (
             <motion.div key={task.id} initial={{ opacity: 0, x: -15 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.08 }}>
@@ -204,9 +325,23 @@ const TodayProgress = () => {
                           <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold">{task.subject}</span>
                         )}
                       </div>
-                      <p className="font-medium text-sm leading-snug">{task.topic}</p>
-                      {!isSpecialDay(task.topic) && (
-                        <BookmarkButton examId={task.exam_id} subject={task.subject || "General"} topic={task.topic} />
+                      <p
+                        className={`font-medium text-sm leading-snug ${!special ? "cursor-pointer hover:text-primary transition-colors" : ""}`}
+                        onClick={() => !special && generateTopicPlan(task)}
+                      >
+                        {task.topic}
+                      </p>
+                      {!special && (
+                        <>
+                          <BookmarkButton examId={task.exam_id} subject={task.subject || "General"} topic={task.topic} />
+                          <button
+                            onClick={() => generateTopicPlan(task)}
+                            className="flex items-center gap-1 mt-1 text-[10px] text-accent hover:text-accent/80 transition-colors font-medium"
+                          >
+                            <Sparkles className="h-3 w-3" />
+                            <span>AI Study Plan</span>
+                          </button>
+                        </>
                       )}
                       {task.quiz_score !== null && (
                         <p className="text-xs text-muted-foreground mt-0.5">Quiz: {task.quiz_score}%</p>
@@ -282,6 +417,50 @@ const TodayProgress = () => {
           );
         })
       )}
+
+      {/* AI Study Plan Sheet */}
+      <Sheet open={planOpen} onOpenChange={setPlanOpen}>
+        <SheetContent side="bottom" className="h-[85vh] rounded-t-2xl overflow-hidden flex flex-col">
+          <SheetHeader className="flex-shrink-0 pb-2 border-b border-border">
+            <div className="flex items-center justify-between">
+              <SheetTitle className="text-base font-display flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-accent" />
+                AI Study Plan
+              </SheetTitle>
+            </div>
+            <p className="text-xs text-muted-foreground text-left">{planTopic}</p>
+          </SheetHeader>
+          <div className="flex-1 overflow-y-auto py-4">
+            {planLoading && !planContent && (
+              <div className="flex items-center justify-center py-12">
+                <div className="text-center">
+                  <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto mb-2" />
+                  <p className="text-sm text-muted-foreground">Generating your study plan...</p>
+                </div>
+              </div>
+            )}
+            {planContent && (
+              <div className="prose prose-sm dark:prose-invert max-w-none
+                prose-headings:font-display prose-headings:text-foreground
+                prose-h2:text-base prose-h2:mt-4 prose-h2:mb-2
+                prose-h3:text-sm prose-h3:mt-3 prose-h3:mb-1
+                prose-p:text-foreground/80 prose-p:text-sm prose-p:leading-relaxed
+                prose-li:text-foreground/80 prose-li:text-sm
+                prose-strong:text-foreground
+                prose-ul:my-1 prose-ol:my-1
+              ">
+                <ReactMarkdown>{planContent}</ReactMarkdown>
+              </div>
+            )}
+            {planLoading && planContent && (
+              <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
+                <Loader2 className="h-3 w-3 animate-spin" />
+                <span>Generating...</span>
+              </div>
+            )}
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 };
