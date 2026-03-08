@@ -9,8 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2, TrendingUp, TrendingDown, Minus, Brain, Target, Flame, AlertTriangle, CheckCircle2, BarChart3, Calendar } from "lucide-react";
 import { format, subDays, subWeeks, subMonths, parseISO, startOfWeek, endOfWeek, startOfMonth, endOfMonth, isWithinInterval } from "date-fns";
 
-const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
-const isRestDay = (topic: string) => REST_DAY_PATTERNS.test(topic.trim());
+const SPECIAL_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息|revision|review|revise|final\s*revision|recap|pre[\s-]*exam|exam\s*prep|last[\s-]*minute|mock\s*test|practice\s*test)/i;
+const isSpecialDay = (topic: string) => SPECIAL_DAY_PATTERNS.test(topic.trim());
 import { motion } from "framer-motion";
 
 interface DailyTask {
