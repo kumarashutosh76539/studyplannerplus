@@ -10,7 +10,18 @@ import { Loader2, TrendingUp, TrendingDown, Minus, Brain, Target, Flame, AlertTr
 import { format, subDays, subWeeks, subMonths, parseISO, startOfWeek, endOfWeek, startOfMonth, endOfMonth, isWithinInterval } from "date-fns";
 
 const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
-const isRestDay = (topic: string) => REST_DAY_PATTERNS.test(topic.trim());
+const REST_DAY_CONTAINS = /(विश्राम|आराम\s*दिन|छुट्टी|no\s*study)/i;
+const REVISION_CONTAINS = /(रिवीजन|पुनरीक्षण|revision|mock\s*test|मॉक\s*टेस्ट|समग्र\s*अभ्यास)/i;
+const REVISION_PATTERNS = /^(final\s*revision|revision|revise|review\s*all)/i;
+const PREEXAM_PATTERNS = /^(pre[- ]?exam|exam\s*prep|last[- ]?minute|exam\s*day)/i;
+const PREEXAM_CONTAINS = /(परीक्षा\s*पूर्व|परीक्षा\s*के\s*लिए\s*आवश्यक|परीक्षा\s*केंद्र|एडमिट\s*कार्ड|pre[- ]?exam|exam\s*prep)/i;
+
+const isNonStudyDay = (topic: string) => {
+  const t = topic.trim();
+  return REST_DAY_PATTERNS.test(t) || REST_DAY_CONTAINS.test(t) ||
+    REVISION_PATTERNS.test(t) || REVISION_CONTAINS.test(t) ||
+    PREEXAM_PATTERNS.test(t) || PREEXAM_CONTAINS.test(t);
+};
 import { motion } from "framer-motion";
 
 interface DailyTask {
