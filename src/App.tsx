@@ -18,6 +18,11 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Terms from "./pages/Terms";
 import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
+import AdminLayout from "./pages/admin/AdminLayout";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminSyllabi from "./pages/admin/AdminSyllabi";
+import AdminAnalytics from "./pages/admin/AdminAnalytics";
 
 const queryClient = new QueryClient();
 
@@ -32,6 +37,14 @@ const ProtectedWithLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <ProtectedRoute>
       <AppLayout>{children}</AppLayout>
+    </ProtectedRoute>
+  );
+};
+
+const AdminRoute = ({ children }: { children: React.ReactNode }) => {
+  return (
+    <ProtectedRoute>
+      <AdminLayout>{children}</AdminLayout>
     </ProtectedRoute>
   );
 };
@@ -55,6 +68,11 @@ const App = () => (
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/terms" element={<Terms />} />
+              {/* Admin Routes */}
+              <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+              <Route path="/admin/users" element={<AdminRoute><AdminUsers /></AdminRoute>} />
+              <Route path="/admin/syllabi" element={<AdminRoute><AdminSyllabi /></AdminRoute>} />
+              <Route path="/admin/analytics" element={<AdminRoute><AdminAnalytics /></AdminRoute>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
             <InstallPWA />

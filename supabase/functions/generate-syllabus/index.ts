@@ -18,6 +18,24 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
+    // Check for admin-uploaded official syllabus first
+    const { data: officialSyllabus } = await supabase
+      .from("official_syllabi")
+      .select("syllabus")
+      .eq("exam_name", examName)
+      .maybeSingle();
+
+    if (officialSyllabus?.syllabus) {
+      console.log("Using official syllabus for:", examName);
+      await supabase.from("exams").update({ syllabus: officialSyllabus.syllabus }).eq("id", examId);
+      return new Response(JSON.stringify({ syllabus: officialSyllabus.syllabus, source: "official" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Fallback to AI generation
+    console.log("No official syllabus found, generating via AI for:", examName);
+
     const langInstruction = medium === "hindi"
       ? "Generate the syllabus in Hindi (Devanagari script). Topic and subtopic names should be in Hindi."
       : "Generate the syllabus in English.";
@@ -128,7 +146,7 @@ Include ALL subjects and topics that are part of the official ${examName} syllab
 
     await supabase.from("exams").update({ syllabus }).eq("id", examId);
 
-    return new Response(JSON.stringify({ syllabus }), {
+    return new Response(JSON.stringify({ syllabus, source: "ai" }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
