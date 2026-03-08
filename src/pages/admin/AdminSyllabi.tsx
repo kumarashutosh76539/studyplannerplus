@@ -568,28 +568,28 @@ const AdminSyllabi = () => {
               {filteredOfficial.map((s) => {
                 const subjectCount = s.syllabus?.subjects?.length || 0;
                 return (
-                  <Card key={s.id} className="border-0 shadow-sm">
-                    <CardContent className="p-4 flex items-center justify-between">
-                      <div className="flex-1 min-w-0 cursor-pointer" onClick={() => handleViewSyllabus(s.exam_name, s.syllabus?.subjects || [])}>
-                        <div className="flex items-center gap-2 mb-1">
-                          <h3 className="font-display font-bold text-sm">{s.exam_name}</h3>
-                          <Badge variant="outline" className="text-[10px]">{s.medium}</Badge>
-                          <Badge className="text-[10px] bg-success/10 text-success border-success/20">Official</Badge>
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          {subjectCount} subjects · Updated {format(new Date(s.updated_at), "dd MMM yyyy")}
-                        </p>
-                      </div>
-                      <div className="flex gap-1">
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleOpenEdit(s)}>
-                          <Pencil className="h-3.5 w-3.5" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(s.id)}>
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
+                   <Card key={s.id} className="border-0 shadow-sm">
+                     <CardContent className="p-3 md:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                       <div className="flex-1 min-w-0 cursor-pointer" onClick={() => handleViewSyllabus(s.exam_name, s.syllabus?.subjects || [])}>
+                         <div className="flex items-center gap-1.5 md:gap-2 mb-1 flex-wrap">
+                           <h3 className="font-display font-bold text-xs md:text-sm">{s.exam_name}</h3>
+                           <Badge variant="outline" className="text-[9px] md:text-[10px]">{s.medium}</Badge>
+                           <Badge className="text-[9px] md:text-[10px] bg-success/10 text-success border-success/20">Official</Badge>
+                         </div>
+                         <p className="text-[11px] md:text-xs text-muted-foreground">
+                           {subjectCount} subjects · Updated {format(new Date(s.updated_at), "dd MMM yyyy")}
+                         </p>
+                       </div>
+                       <div className="flex gap-1 flex-shrink-0">
+                         <Button variant="ghost" size="icon" className="h-7 w-7 md:h-8 md:w-8" onClick={() => handleOpenEdit(s)}>
+                           <Pencil className="h-3 w-3 md:h-3.5 md:w-3.5" />
+                         </Button>
+                         <Button variant="ghost" size="icon" className="h-7 w-7 md:h-8 md:w-8 text-destructive" onClick={() => handleDelete(s.id)}>
+                           <Trash2 className="h-3 w-3 md:h-3.5 md:w-3.5" />
+                         </Button>
+                       </div>
+                     </CardContent>
+                   </Card>
                 );
               })}
             </div>

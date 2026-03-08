@@ -122,11 +122,11 @@ const AdminNotifications = () => {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-display font-bold">Notifications ({notifications.length})</h2>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <h2 className="text-lg md:text-xl font-display font-bold">Notifications ({notifications.length})</h2>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
-            <Button onClick={handleOpenSend} className="gradient-primary h-9 text-sm">
+            <Button onClick={handleOpenSend} className="gradient-primary h-9 text-xs md:text-sm w-full sm:w-auto">
               <Send className="h-4 w-4 mr-1" /> Send Notification
             </Button>
           </DialogTrigger>
