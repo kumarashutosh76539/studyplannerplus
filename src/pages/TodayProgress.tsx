@@ -7,7 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { format, differenceInHours } from "date-fns";
-import { CheckCircle2, XCircle, RefreshCw, BookCheck, Loader2, Trophy, ChevronDown, ChevronRight, Info, Sparkles, Save, Check } from "lucide-react";
+import { CheckCircle2, XCircle, RefreshCw, BookCheck, Loader2, Trophy, ChevronDown, ChevronRight, Info, Sparkles, Save, Check, Clock } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import DailyQuiz from "@/components/DailyQuiz";
 import MockTest from "@/components/MockTest";
@@ -144,17 +144,26 @@ const TodayProgress = () => {
 
   const canRetry = (task: DailyTask): boolean => {
     if (task.status !== "failed" || !task.failed_at) return false;
-    return differenceInHours(new Date(), new Date(task.failed_at)) >= 2;
+    return differenceInHours(new Date(), new Date(task.failed_at)) >= 1;
   };
 
   const getRetryTimeLeft = (task: DailyTask): string => {
     if (!task.failed_at) return "";
-    const minutesLeft = Math.max(0, Math.ceil((2 * 60) - ((Date.now() - new Date(task.failed_at).getTime()) / 60000)));
+    const minutesLeft = Math.max(0, Math.ceil((1 * 60) - ((Date.now() - new Date(task.failed_at).getTime()) / 60000)));
     if (minutesLeft <= 0) return "";
-    const h = Math.floor(minutesLeft / 60);
     const m = minutesLeft % 60;
+    const h = Math.floor(minutesLeft / 60);
     return h > 0 ? `${h}h ${m}m` : `${m}m`;
   };
+
+  // Live countdown ticker for failed tasks
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const hasFailed = tasks.some(t => t.status === "failed" && t.failed_at && !canRetry(t));
+    if (!hasFailed) return;
+    const interval = setInterval(() => setTick(t => t + 1), 30000);
+    return () => clearInterval(interval);
+  }, [tasks]);
 
   const isMockTestTakenToday = () => {
     const lastDate = localStorage.getItem("mock_test_date");
@@ -183,7 +192,7 @@ const TodayProgress = () => {
         status: "failed", quiz_score: score,
         failed_at: new Date().toISOString(),
       }).eq("id", taskId);
-      toast({ title: `Score: ${score}% ⚠️`, description: "Re-study this topic. Retry after 2 hours.", variant: "destructive" });
+      toast({ title: `Score: ${score}% ⚠️`, description: "Re-study this topic. Retry after 1 hour.", variant: "destructive" });
     }
     setQuizTask(null);
     fetchTodayTasks();
@@ -451,12 +460,17 @@ const TodayProgress = () => {
                             <RefreshCw className="h-3.5 w-3.5 mr-1" /> Retry
                           </Button>
                         ) : (
-                          <div className="text-center">
+                          <div className="text-center space-y-0.5">
                             <div className="flex items-center gap-1 text-destructive">
                               <XCircle className="h-4 w-4" />
-                              <span className="text-xs">{task.quiz_score}%</span>
+                              <span className="text-xs font-bold">{task.quiz_score}%</span>
                             </div>
-                            <span className="text-[10px] text-muted-foreground">{getRetryTimeLeft(task)}</span>
+                            {getRetryTimeLeft(task) && (
+                              <div className="flex items-center gap-1 bg-destructive/10 text-destructive rounded-md px-1.5 py-0.5">
+                                <Clock className="h-3 w-3" />
+                                <span className="text-[10px] font-semibold">Retry in {getRetryTimeLeft(task)}</span>
+                              </div>
+                            )}
                           </div>
                         )
                       ) : (
