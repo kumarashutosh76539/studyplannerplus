@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
-import { Play, Pause, RotateCcw, Coffee, Brain, Timer, Maximize2, X, Volume2, VolumeX, SkipForward } from "lucide-react";
+import { Play, Pause, RotateCcw, Coffee, Brain, Timer, Maximize2, X, Volume2, VolumeX, SkipForward, Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface StudyTimerProps {
