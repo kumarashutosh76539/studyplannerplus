@@ -265,6 +265,9 @@ const Profile = () => {
           </CardContent>
         </Card>
 
+        {/* Notifications & Reminders */}
+        <NotificationSettings />
+
         {/* Security */}
         <Card className="border-0 shadow-lg">
           <CardHeader className="pb-2">

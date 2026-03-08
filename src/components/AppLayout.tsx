@@ -23,6 +23,7 @@ const MobileHeader = () => {
 };
 
 const AppLayout = ({ children }: { children: React.ReactNode }) => {
+  useNotificationChecker();
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
