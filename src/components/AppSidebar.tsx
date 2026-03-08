@@ -1,6 +1,7 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAdminRole } from "@/hooks/useAdminRole";
+import { useAvatar } from "@/hooks/useAvatar";
 import {
   Home, BookOpen, CalendarCheck, User, Plus, LogOut, BarChart3, GraduationCap, Shield,
   Bookmark, FileText, Lock,
@@ -30,6 +31,7 @@ const moreNav = [
 const AppSidebar = () => {
   const { signOut } = useAuth();
   const { isAdmin } = useAdminRole();
+  const { avatarUrl } = useAvatar();
   const navigate = useNavigate();
   const { state, toggleSidebar, isMobile } = useSidebar();
   const collapsed = state === "collapsed";
@@ -61,7 +63,11 @@ const AppSidebar = () => {
               {mainNav.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton isActive={location.pathname === item.url} onClick={() => handleNav(item.url)}>
-                    <item.icon className="h-4 w-4" />
+                    {item.title === "Profile" && avatarUrl ? (
+                      <img src={avatarUrl} alt="Profile" className="h-4 w-4 rounded-full object-cover" />
+                    ) : (
+                      <item.icon className="h-4 w-4" />
+                    )}
                     <span>{item.title}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
