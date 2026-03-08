@@ -112,8 +112,9 @@ const Auth = () => {
     if (resendTimer > 0) return;
     setLoading(true);
     try {
+      const dobFormatted = dobYear && dobMonth && dobDay ? `${dobYear}-${dobMonth.padStart(2, '0')}-${dobDay.padStart(2, '0')}` : null;
       const res = await supabase.functions.invoke("send-otp", {
-        body: { email, password, fullName, phoneNumber: phoneNumber || null, dateOfBirth: dob ? format(dob, "yyyy-MM-dd") : null },
+        body: { email, password, fullName, phoneNumber: phoneNumber || null, dateOfBirth: dobFormatted },
       });
       if (res.error) throw new Error(res.error.message || "Failed to resend OTP");
       if (res.data?.error) throw new Error(res.data.error);
