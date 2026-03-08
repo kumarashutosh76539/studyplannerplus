@@ -1,7 +1,8 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useAdminRole } from "@/hooks/useAdminRole";
 import {
-  Home, BookOpen, CalendarCheck, User, Plus, LogOut, Settings, Moon, Sun, GraduationCap,
+  Home, BookOpen, CalendarCheck, User, Plus, LogOut, Settings, Moon, Sun, GraduationCap, Shield,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -21,6 +22,7 @@ const mainNav = [
 
 const AppSidebar = () => {
   const { signOut } = useAuth();
+  const { isAdmin } = useAdminRole();
   const navigate = useNavigate();
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
@@ -68,6 +70,14 @@ const AppSidebar = () => {
                   {!collapsed && <span>Add New Exam</span>}
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              {isAdmin && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton onClick={() => navigate("/admin")} className="text-primary">
+                    <Shield className="h-4 w-4" />
+                    {!collapsed && <span>Admin Panel</span>}
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
