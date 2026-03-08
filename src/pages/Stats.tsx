@@ -104,7 +104,7 @@ const Stats = () => {
       const filtered = (t || []).filter((task: any) => !isNonStudyDay(task.topic));
       setTasks(filtered as DailyTask[]);
       setQuizResults((q || []) as QuizResult[]);
-      setMockTestResults((m || []) as MockTestResult[]);
+      setMockTestResults((m || []) as unknown as MockTestResult[]);
       setLoading(false);
     };
     fetchData();
