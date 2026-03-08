@@ -60,6 +60,7 @@ const AdminRoute = ({ children }: { children: React.ReactNode }) => {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
+    <LanguageProvider>
     <ThemeProvider>
       <TooltipProvider>
         <Toaster />
