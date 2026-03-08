@@ -73,6 +73,7 @@ const App = () => (
               <Route path="/profile" element={<ProtectedWithLayout><Profile /></ProtectedWithLayout>} />
               <Route path="/bookmarks" element={<ProtectedWithLayout><Bookmarks /></ProtectedWithLayout>} />
               <Route path="/stats" element={<ProtectedWithLayout><Stats /></ProtectedWithLayout>} />
+              <Route path="/mock-test" element={<ProtectedWithLayout><MockTestPage /></ProtectedWithLayout>} />
               <Route path="/privacy-policy" element={<ProtectedWithLayout><PrivacyPolicy /></ProtectedWithLayout>} />
               <Route path="/terms" element={<ProtectedWithLayout><Terms /></ProtectedWithLayout>} />
               <Route path="/faq" element={<ProtectedWithLayout><FAQ /></ProtectedWithLayout>} />

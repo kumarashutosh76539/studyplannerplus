@@ -14,7 +14,7 @@ const BottomNav = () => {
     { icon: Home, label: "Home", path: "/dashboard" },
     { icon: CalendarCheck, label: "Today", path: "/today" },
     { icon: BarChart3, label: "Stats", path: "/stats" },
-    { icon: BookOpen, label: "Exams", path: "/my-exams" },
+    { icon: FileText, label: "Mock Test", path: "/mock-test" },
     { icon: User, label: "Profile", path: "/profile", isProfile: true },
     ...(isAdmin ? [{ icon: Shield, label: "Admin", path: "/admin" }] : []),
   ];
