@@ -70,7 +70,7 @@ serve(async (req) => {
     try {
       quote = JSON.parse(content);
     } catch {
-      quote = { text: content, author: "AI" };
+      quote = { text: content, author: "Unknown" };
     }
 
     // Save to DB
