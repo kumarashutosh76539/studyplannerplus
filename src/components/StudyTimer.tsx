@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
-import { Play, Pause, RotateCcw, Coffee, Brain, Timer, Maximize2, X, Volume2, VolumeX, SkipForward } from "lucide-react";
+import { Play, Pause, RotateCcw, Coffee, Brain, Timer, Maximize2, X, Volume2, VolumeX, SkipForward, Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface StudyTimerProps {
@@ -31,6 +31,7 @@ const StudyTimer = ({ examId, topic }: StudyTimerProps) => {
   const [totalMinutesToday, setTotalMinutes] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [focusDark, setFocusDark] = useState(false);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const sessionStartRef = useRef<Date | null>(null);
 
@@ -256,17 +257,28 @@ const StudyTimer = ({ examId, topic }: StudyTimerProps) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[9999] bg-background flex flex-col items-center justify-center p-6"
+            className={cn("fixed inset-0 z-[9999] flex flex-col items-center justify-center p-6", focusDark ? "dark bg-[hsl(222,22%,6%)]" : "bg-background")}
           >
-            {/* Exit button */}
-            <Button
-              variant="ghost"
-              size="icon"
-              className="absolute top-4 right-4 h-10 w-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
-              onClick={() => setIsFullscreen(false)}
-            >
-              <X className="h-5 w-5" />
-            </Button>
+            {/* Top-right buttons */}
+            <div className="absolute top-4 right-4 flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-10 w-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
+                onClick={() => setFocusDark(!focusDark)}
+                title={focusDark ? "Light mode" : "Dark mode"}
+              >
+                {focusDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-10 w-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
+                onClick={() => { setIsFullscreen(false); setFocusDark(false); }}
+              >
+                <X className="h-5 w-5" />
+              </Button>
+            </div>
 
             {/* Fullscreen header */}
             <div className="flex items-center gap-2 mb-2">
