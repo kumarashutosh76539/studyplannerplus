@@ -7,7 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { format, differenceInHours } from "date-fns";
-import { CheckCircle2, XCircle, RefreshCw, BookCheck, Loader2, Trophy, ChevronDown, ChevronRight, Info, Sparkles, Save, Check, FileText } from "lucide-react";
+import { CheckCircle2, XCircle, RefreshCw, BookCheck, Loader2, Trophy, ChevronDown, ChevronRight, Info, Sparkles, Save, Check } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import DailyQuiz from "@/components/DailyQuiz";
 import MockTest from "@/components/MockTest";
@@ -66,8 +66,11 @@ const TodayProgress = () => {
   const [expandedTasks, setExpandedTasks] = useState<Set<string>>(new Set());
   const [subtopicMap, setSubtopicMap] = useState<Record<string, SubtopicInfo>>({});
   const [examMediums, setExamMediums] = useState<Record<string, string>>({});
+  
+  // Mock test state - auto triggered after quiz pass
   const [showMockTest, setShowMockTest] = useState(false);
   const [mockTestExamInfo, setMockTestExamInfo] = useState<{ examId: string; examName: string } | null>(null);
+  const [pendingMockTestAfterQuiz, setPendingMockTestAfterQuiz] = useState(false);
 
   // Topic plan state
   const [planOpen, setPlanOpen] = useState(false);
@@ -153,6 +156,11 @@ const TodayProgress = () => {
     return h > 0 ? `${h}h ${m}m` : `${m}m`;
   };
 
+  const isMockTestTakenToday = () => {
+    const lastDate = localStorage.getItem("mock_test_date");
+    return lastDate === today;
+  };
+
   const handleQuizComplete = async (taskId: string, score: number, passed: boolean) => {
     if (passed) {
       await supabase.from("daily_tasks").update({
@@ -160,6 +168,16 @@ const TodayProgress = () => {
         completed_at: new Date().toISOString(), failed_at: null,
       }).eq("id", taskId);
       toast({ title: `Great job! 🎉`, description: `You scored ${score}%!` });
+      
+      // Auto-trigger mock test if not taken today
+      if (!isMockTestTakenToday()) {
+        const task = tasks.find(t => t.id === taskId);
+        if (task) {
+          const { data: exam } = await supabase.from("exams").select("exam_name").eq("id", task.exam_id).single();
+          setMockTestExamInfo({ examId: task.exam_id, examName: exam?.exam_name || "Exam" });
+          setPendingMockTestAfterQuiz(true);
+        }
+      }
     } else {
       await supabase.from("daily_tasks").update({
         status: "failed", quiz_score: score,
@@ -170,6 +188,18 @@ const TodayProgress = () => {
     setQuizTask(null);
     fetchTodayTasks();
   };
+
+  // When quiz completes and mock test should auto-start
+  useEffect(() => {
+    if (pendingMockTestAfterQuiz && mockTestExamInfo && !quizTask) {
+      setPendingMockTestAfterQuiz(false);
+      // Small delay so user sees the toast
+      const timer = setTimeout(() => {
+        setShowMockTest(true);
+      }, 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [pendingMockTestAfterQuiz, mockTestExamInfo, quizTask]);
 
   const generateTopicPlan = async (task: DailyTask) => {
     if (isSpecialDay(task.topic)) return;
@@ -287,24 +317,6 @@ const TodayProgress = () => {
     setPlanSaving(false);
   };
 
-  const isMockTestTakenToday = () => {
-    const lastDate = localStorage.getItem("mock_test_date");
-    return lastDate === today;
-  };
-
-  const startMockTest = async () => {
-    if (isMockTestTakenToday()) {
-      toast({ title: "Already taken today!", description: "You can take one mock test per day. Come back tomorrow! 📅", variant: "destructive" });
-      return;
-    }
-    if (tasks.length === 0) return;
-    // Get exam info
-    const examId = tasks[0].exam_id;
-    const { data: exam } = await supabase.from("exams").select("exam_name").eq("id", examId).single();
-    setMockTestExamInfo({ examId, examName: exam?.exam_name || "Exam" });
-    setShowMockTest(true);
-  };
-
   if (showMockTest && mockTestExamInfo) {
     const mockTopics = tasks.map((t) => t.topic);
     const mockSubjects = tasks.map((t) => t.subject || "General");
@@ -316,7 +328,7 @@ const TodayProgress = () => {
           topics={mockTopics}
           subjects={mockSubjects}
           onBack={() => setShowMockTest(false)}
-          onComplete={() => setShowMockTest(false)}
+          onComplete={() => { setShowMockTest(false); fetchTodayTasks(); }}
         />
       </div>
     );
@@ -368,38 +380,6 @@ const TodayProgress = () => {
         </CardContent>
       </Card>
 
-      {/* Mock Test Button */}
-      {tasks.length > 0 && (
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-          <Card className={`border-0 shadow-lg overflow-hidden ${isMockTestTakenToday() ? "opacity-60" : "ring-1 ring-accent/30"}`}>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-accent/15 flex items-center justify-center">
-                    <FileText className="h-5 w-5 text-accent" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold">Daily Mock Test</p>
-                    <p className="text-[10px] md:text-xs text-muted-foreground">
-                      {isMockTestTakenToday() ? "✅ Completed today" : "30 Qs • SSC/Railway format • Once per day"}
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  size="sm"
-                  className="h-9 text-xs gap-1.5"
-                  variant={isMockTestTakenToday() ? "secondary" : "default"}
-                  disabled={isMockTestTakenToday()}
-                  onClick={startMockTest}
-                >
-                  <FileText className="h-3.5 w-3.5" />
-                  {isMockTestTakenToday() ? "Done" : "Start"}
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
-      )}
       {tasks.length === 0 ? (
         <Card className="border-0 shadow-lg">
           <CardContent className="p-8 text-center">

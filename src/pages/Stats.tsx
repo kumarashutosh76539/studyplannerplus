@@ -6,7 +6,7 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, TrendingUp, TrendingDown, Minus, Brain, Target, Flame, AlertTriangle, CheckCircle2, BarChart3, Calendar } from "lucide-react";
+import { Loader2, TrendingUp, TrendingDown, Minus, Brain, Target, Flame, AlertTriangle, CheckCircle2, BarChart3, Calendar, FileText, Zap, Clock } from "lucide-react";
 import { format, subDays, subWeeks, subMonths, parseISO, startOfWeek, endOfWeek, startOfMonth, endOfMonth, isWithinInterval } from "date-fns";
 
 const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
@@ -43,6 +43,19 @@ interface QuizResult {
   created_at: string;
 }
 
+interface MockTestResult {
+  id: string;
+  score: number;
+  total: number;
+  accuracy: number;
+  learning_score: number;
+  speed_rating: string;
+  confidence: number;
+  avg_time_per_question: number;
+  total_time_taken: number;
+  created_at: string;
+}
+
 interface TopicStat {
   topic: string;
   subject: string;
@@ -58,6 +71,7 @@ const Stats = () => {
   const [selectedExamId, setSelectedExamId] = useState("");
   const [tasks, setTasks] = useState<DailyTask[]>([]);
   const [quizResults, setQuizResults] = useState<QuizResult[]>([]);
+  const [mockTestResults, setMockTestResults] = useState<MockTestResult[]>([]);
   const [loading, setLoading] = useState(true);
   const [period, setPeriod] = useState<"daily" | "weekly" | "monthly">("weekly");
 
@@ -79,15 +93,18 @@ const Stats = () => {
     if (!selectedExamId || !user) return;
     const fetchData = async () => {
       setLoading(true);
-      const [{ data: t }, { data: q }] = await Promise.all([
+      const [{ data: t }, { data: q }, { data: m }] = await Promise.all([
         supabase.from("daily_tasks").select("id, exam_id, task_date, topic, subject, status, quiz_score")
           .eq("exam_id", selectedExamId).order("task_date", { ascending: true }),
         supabase.from("quiz_results").select("id, task_id, score, total, passed, created_at")
           .eq("user_id", user.id).order("created_at", { ascending: true }),
+        supabase.from("mock_test_results" as any).select("id, score, total, accuracy, learning_score, speed_rating, confidence, avg_time_per_question, total_time_taken, created_at")
+          .eq("user_id", user.id).eq("exam_id", selectedExamId).order("created_at", { ascending: true }),
       ]);
       const filtered = (t || []).filter((task: any) => !isNonStudyDay(task.topic));
       setTasks(filtered as DailyTask[]);
       setQuizResults((q || []) as QuizResult[]);
+      setMockTestResults((m || []) as unknown as MockTestResult[]);
       setLoading(false);
     };
     fetchData();
@@ -131,7 +148,6 @@ const Stats = () => {
       if (t.status === "completed") entry.passed = true;
     });
 
-    // Enrich with quiz results
     relevantQuizzes.forEach(q => {
       const task = tasks.find(t => t.id === q.task_id);
       if (task) {
@@ -253,17 +269,17 @@ const Stats = () => {
         ))}
       </div>
 
-      {/* Tabs: Topic Analysis / Subject / Practice */}
+      {/* Tabs */}
       <Tabs defaultValue="topics">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="topics" className="text-xs">🎯 Topics</TabsTrigger>
           <TabsTrigger value="subjects" className="text-xs">📚 Subjects</TabsTrigger>
+          <TabsTrigger value="tests" className="text-xs">📝 Tests</TabsTrigger>
           <TabsTrigger value="practice" className="text-xs">🔥 Practice</TabsTrigger>
         </TabsList>
 
         {/* TOPICS TAB */}
         <TabsContent value="topics" className="mt-3 space-y-3">
-          {/* Strength distribution */}
           <Card className="border-0 shadow-sm">
             <CardContent className="p-3 space-y-2">
               <p className="text-xs font-display font-bold">Strength Distribution</p>
@@ -290,7 +306,6 @@ const Stats = () => {
             </CardContent>
           </Card>
 
-          {/* Weak topics */}
           {weakTopics.length > 0 && (
             <div className="space-y-1.5">
               <p className="text-xs font-display font-bold text-destructive flex items-center gap-1">
@@ -302,7 +317,6 @@ const Stats = () => {
             </div>
           )}
 
-          {/* Average topics */}
           {averageTopics.length > 0 && (
             <div className="space-y-1.5">
               <p className="text-xs font-display font-bold text-accent flex items-center gap-1">
@@ -314,7 +328,6 @@ const Stats = () => {
             </div>
           )}
 
-          {/* Strong topics */}
           {strongTopics.length > 0 && (
             <div className="space-y-1.5">
               <p className="text-xs font-display font-bold text-success flex items-center gap-1">
@@ -363,6 +376,122 @@ const Stats = () => {
           )}
         </TabsContent>
 
+        {/* TESTS TAB - Mock test trends */}
+        <TabsContent value="tests" className="mt-3 space-y-3">
+          {mockTestResults.length > 0 ? (
+            <>
+              {/* Latest test summary */}
+              <Card className="border-0 shadow-lg ring-1 ring-primary/10">
+                <CardContent className="p-4">
+                  <p className="text-xs font-display font-bold flex items-center gap-1.5 mb-3">
+                    <FileText className="h-3.5 w-3.5 text-primary" /> Latest Test Result
+                  </p>
+                  {(() => {
+                    const latest = mockTestResults[mockTestResults.length - 1];
+                    return (
+                      <div className="grid grid-cols-3 gap-2">
+                        <div className="text-center bg-muted/50 rounded-lg p-2.5">
+                          <p className="text-xl font-display font-black text-primary">{Math.round((latest.score / latest.total) * 100)}%</p>
+                          <p className="text-[10px] text-muted-foreground">Score</p>
+                        </div>
+                        <div className="text-center bg-muted/50 rounded-lg p-2.5">
+                          <p className="text-xl font-display font-black text-primary">{latest.learning_score}%</p>
+                          <p className="text-[10px] text-muted-foreground">Learning</p>
+                        </div>
+                        <div className="text-center bg-muted/50 rounded-lg p-2.5">
+                          <p className="text-xl font-display font-black text-primary">{latest.confidence}%</p>
+                          <p className="text-[10px] text-muted-foreground">Confidence</p>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </CardContent>
+              </Card>
+
+              {/* Trends over time */}
+              <Card className="border-0 shadow-sm">
+                <CardContent className="p-4 space-y-3">
+                  <p className="text-xs font-display font-bold flex items-center gap-1.5">
+                    <TrendingUp className="h-3.5 w-3.5 text-primary" /> Test History ({mockTestResults.length} tests)
+                  </p>
+                  <div className="space-y-2">
+                    {mockTestResults.slice().reverse().map((result, i) => {
+                      const scorePercent = Math.round((result.score / result.total) * 100);
+                      const trend = i < mockTestResults.length - 1
+                        ? scorePercent - Math.round((mockTestResults[mockTestResults.length - 2 - i]?.score / mockTestResults[mockTestResults.length - 2 - i]?.total) * 100)
+                        : 0;
+                      return (
+                        <motion.div key={result.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 * i }}>
+                          <div className="flex items-center justify-between p-2.5 rounded-lg bg-muted/40">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-1">
+                                <span className="text-xs font-bold">{format(parseISO(result.created_at), "dd MMM yyyy")}</span>
+                                {i === 0 && <Badge variant="outline" className="text-[9px] h-4 bg-primary/10 text-primary border-primary/20">Latest</Badge>}
+                              </div>
+                              <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+                                <span className="flex items-center gap-0.5"><Brain className="h-3 w-3" /> {result.learning_score}%</span>
+                                <span className="flex items-center gap-0.5"><Zap className="h-3 w-3" /> {result.confidence}%</span>
+                                <span className="flex items-center gap-0.5"><Clock className="h-3 w-3" /> {Math.round(result.avg_time_per_question)}s/Q</span>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <p className={`text-lg font-display font-black ${scorePercent >= 60 ? "text-success" : scorePercent >= 40 ? "text-accent" : "text-destructive"}`}>
+                                {scorePercent}%
+                              </p>
+                              <p className="text-[10px] text-muted-foreground">{result.score}/{result.total}</p>
+                            </div>
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Averages */}
+              <Card className="border-0 shadow-sm">
+                <CardContent className="p-3 space-y-2">
+                  <p className="text-xs font-display font-bold">📊 Test Averages</p>
+                  {(() => {
+                    const avgScore = Math.round(mockTestResults.reduce((s, r) => s + (r.score / r.total) * 100, 0) / mockTestResults.length);
+                    const avgLearning = Math.round(mockTestResults.reduce((s, r) => s + r.learning_score, 0) / mockTestResults.length);
+                    const avgConfidence = Math.round(mockTestResults.reduce((s, r) => s + r.confidence, 0) / mockTestResults.length);
+                    const avgTime = Math.round(mockTestResults.reduce((s, r) => s + r.avg_time_per_question, 0) / mockTestResults.length);
+                    return (
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="bg-muted/50 rounded-lg p-2.5 text-center">
+                          <p className="text-lg font-display font-black text-primary">{avgScore}%</p>
+                          <p className="text-[10px] text-muted-foreground">Avg Score</p>
+                        </div>
+                        <div className="bg-muted/50 rounded-lg p-2.5 text-center">
+                          <p className="text-lg font-display font-black text-primary">{avgLearning}%</p>
+                          <p className="text-[10px] text-muted-foreground">Avg Learning</p>
+                        </div>
+                        <div className="bg-muted/50 rounded-lg p-2.5 text-center">
+                          <p className="text-lg font-display font-black text-primary">{avgConfidence}%</p>
+                          <p className="text-[10px] text-muted-foreground">Avg Confidence</p>
+                        </div>
+                        <div className="bg-muted/50 rounded-lg p-2.5 text-center">
+                          <p className="text-lg font-display font-black text-primary">{avgTime}s</p>
+                          <p className="text-[10px] text-muted-foreground">Avg Time/Q</p>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </CardContent>
+              </Card>
+            </>
+          ) : (
+            <Card className="border-0 shadow-sm">
+              <CardContent className="p-8 text-center">
+                <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+                <p className="text-sm text-muted-foreground">No test results yet.</p>
+                <p className="text-xs text-muted-foreground mt-1">Complete a topic to automatically start a test!</p>
+              </CardContent>
+            </Card>
+          )}
+        </TabsContent>
+
         {/* PRACTICE TAB */}
         <TabsContent value="practice" className="mt-3 space-y-2">
           <Card className="border-0 shadow-sm">
@@ -395,7 +524,6 @@ const Stats = () => {
             </CardContent>
           </Card>
 
-          {/* Quick summary */}
           <Card className="border-0 shadow-sm">
             <CardContent className="p-3 space-y-2">
               <p className="text-xs font-display font-bold">📊 Quick Summary</p>
@@ -408,6 +536,9 @@ const Stats = () => {
                   <p>• Quiz pass rate: <span className="text-primary font-medium">
                     {Math.round((relevantQuizzes.filter(q => q.passed).length / relevantQuizzes.length) * 100)}%
                   </span></p>
+                )}
+                {mockTestResults.length > 0 && (
+                  <p>• <span className="text-primary font-medium">{mockTestResults.length}</span> tests completed</p>
                 )}
               </div>
             </CardContent>
