@@ -255,7 +255,7 @@ const TodayProgress = () => {
         <DailyQuiz
           task={quizTask}
           onComplete={handleQuizComplete}
-          onCancel={() => setQuizTask(null)}
+          onBack={() => setQuizTask(null)}
         />
       </div>
     );
