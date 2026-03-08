@@ -417,10 +417,15 @@ const TodayProgress = () => {
           const isExpanded = expandedTasks.has(task.id);
           const hasDetails = info && info.subtopics.length > 0;
           const special = isSpecialDay(task.topic);
+          const rest = isRestDay(task.topic);
 
           return (
             <motion.div key={task.id} initial={{ opacity: 0, x: -15 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.08 }}>
-              <Card className={`border-0 shadow-lg overflow-hidden ${task.is_pending_redo ? "ring-2 ring-accent" : ""}`}>
+              <Card className={cn(
+                "border-0 shadow-lg overflow-hidden",
+                rest ? "bg-[hsl(var(--rest-day)/0.12)] border-l-4 border-l-[hsl(var(--rest-day))]" : "",
+                task.is_pending_redo && !rest ? "ring-2 ring-accent" : ""
+              )}>
                 <CardContent className="p-4">
                   <div className="flex items-start gap-3">
                     <div className="flex-1 min-w-0">
