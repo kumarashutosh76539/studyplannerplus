@@ -47,9 +47,17 @@ const MyExams = () => {
   };
 
   const handleDelete = async (examId: string) => {
+    // Delete all related data first
+    const { data: taskIds } = await supabase.from("daily_tasks").select("id").eq("exam_id", examId);
+    if (taskIds && taskIds.length > 0) {
+      await supabase.from("quiz_results").delete().in("task_id", taskIds.map(t => t.id));
+    }
     await supabase.from("daily_tasks").delete().eq("exam_id", examId);
+    await supabase.from("bookmarked_topics").delete().eq("exam_id", examId);
+    await supabase.from("study_sessions").delete().eq("exam_id", examId);
+    await supabase.from("saved_topic_plans" as any).delete().eq("exam_id", examId);
     await supabase.from("exams").delete().eq("id", examId);
-    toast({ title: "Exam removed 🗑️" });
+    toast({ title: "Exam and all related data removed 🗑️" });
     setExams((prev) => prev.filter((e) => e.id !== examId));
   };
 
@@ -124,9 +132,16 @@ const MyExams = () => {
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Delete {exam.exam_name}?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            This will permanently delete this exam and all associated data.
+                          <AlertDialogTitle>Delete "{exam.exam_name}"?</AlertDialogTitle>
+                          <AlertDialogDescription className="space-y-2">
+                            <p>This action <strong>cannot be undone</strong>. Deleting this exam will permanently remove:</p>
+                            <ul className="list-disc pl-5 text-sm space-y-0.5">
+                              <li>Your entire study schedule & daily tasks</li>
+                              <li>All quiz scores & progress stats</li>
+                              <li>Bookmarked topics for this exam</li>
+                              <li>Saved AI study plans</li>
+                              <li>Study session history</li>
+                            </ul>
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
