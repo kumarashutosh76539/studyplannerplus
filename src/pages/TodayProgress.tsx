@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { format, differenceInHours } from "date-fns";
 import { CheckCircle2, XCircle, RefreshCw, BookCheck, Loader2, Trophy, ChevronDown, ChevronRight, Info } from "lucide-react";
 import DailyQuiz from "@/components/DailyQuiz";
+import BookmarkButton from "@/components/BookmarkButton";
 
 interface DailyTask {
   id: string;
