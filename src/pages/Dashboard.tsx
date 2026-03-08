@@ -158,64 +158,59 @@ const Dashboard = () => {
     });
     const dates = Object.keys(tasksByDateLocal).sort();
 
-    const doc = new jsPDF();
-    const pageWidth = doc.internal.pageSize.getWidth();
-
-    // Title
-    doc.setFontSize(18);
-    doc.setFont("helvetica", "bold");
-    doc.text(exam.exam_name, pageWidth / 2, 18, { align: "center" });
-
-    doc.setFontSize(10);
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(100);
-    doc.text(`Exam: ${format(parseISO(exam.exam_date), "MMMM d, yyyy")}  |  ${dates.length} days  |  ${exam.hours_per_day}h/day`, pageWidth / 2, 26, { align: "center" });
-
-    doc.setTextColor(0);
-
-    // Build table rows
-    const rows: (string | number)[][] = [];
+    // Build table rows HTML
+    let rowsHtml = "";
     dates.forEach((date) => {
       const dayTasks = tasksByDateLocal[date];
       dayTasks.forEach((t, i) => {
         const status = t.status === "completed" ? "Done" : t.status === "failed" ? "Failed" : "Pending";
+        const statusColor = status === "Done" ? "#16a34a" : status === "Failed" ? "#dc2626" : "#999";
         const score = t.quiz_score !== null ? `${t.quiz_score}%` : "-";
-        rows.push([
-          i === 0 ? format(parseISO(date), "EEE, MMM d") : "",
-          t.topic,
-          t.subject || "-",
-          status,
-          score,
-        ]);
+        rowsHtml += `<tr>
+          <td style="font-weight:${i === 0 ? "bold" : "normal"}">${i === 0 ? format(parseISO(date), "EEE, MMM d") : ""}</td>
+          <td>${t.topic}</td>
+          <td>${t.subject || "-"}</td>
+          <td style="color:${statusColor};font-weight:bold">${status}</td>
+          <td>${score}</td>
+        </tr>`;
       });
     });
 
-    autoTable(doc, {
-      startY: 32,
-      head: [["Date", "Topic", "Subject", "Status", "Quiz"]],
-      body: rows,
-      theme: "grid",
-      headStyles: { fillColor: [79, 70, 229], fontSize: 9, fontStyle: "bold" },
-      bodyStyles: { fontSize: 8 },
-      columnStyles: {
-        0: { cellWidth: 30, fontStyle: "bold" },
-        1: { cellWidth: "auto" },
-        2: { cellWidth: 30 },
-        3: { cellWidth: 20 },
-        4: { cellWidth: 15 },
-      },
-      didParseCell: (data: any) => {
-        if (data.section === "body" && data.column.index === 3) {
-          if (data.cell.raw === "Done") data.cell.styles.textColor = [22, 163, 74];
-          else if (data.cell.raw === "Failed") data.cell.styles.textColor = [220, 38, 38];
-          else data.cell.styles.textColor = [150, 150, 150];
-        }
-      },
-      margin: { left: 10, right: 10 },
-    });
+    const html = `<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<title>${exam.exam_name} - Schedule</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&family=Inter:wght@400;600;700&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', 'Noto Sans Devanagari', sans-serif; padding: 24px; color: #1a1a1a; }
+  h1 { text-align: center; font-size: 20px; margin-bottom: 4px; }
+  .subtitle { text-align: center; font-size: 12px; color: #666; margin-bottom: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th { background: #4f46e5; color: white; padding: 8px 6px; text-align: left; font-size: 10px; }
+  td { padding: 6px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  tr:nth-child(even) td { background: #f9fafb; }
+  @media print { body { padding: 12px; } }
+</style>
+</head><body>
+<h1>${exam.exam_name}</h1>
+<p class="subtitle">Exam: ${format(parseISO(exam.exam_date), "MMMM d, yyyy")} &nbsp;|&nbsp; ${dates.length} days &nbsp;|&nbsp; ${exam.hours_per_day}h/day</p>
+<table><thead><tr><th>Date</th><th>Topic</th><th>Subject</th><th>Status</th><th>Quiz</th></tr></thead>
+<tbody>${rowsHtml}</tbody></table>
+<script>window.onload=()=>{window.print();}</script>
+</body></html>`;
 
-    doc.save(`${exam.exam_name.replace(/\s+/g, "_")}_Schedule.pdf`);
-    toast({ title: "Schedule PDF downloaded! 📥" });
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const win = window.open(url, "_blank");
+    if (!win) {
+      // Fallback: download as HTML
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${exam.exam_name.replace(/\s+/g, "_")}_Schedule.html`;
+      a.click();
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    toast({ title: "Schedule ready! Use Print → Save as PDF 📥" });
   };
 
   if (loading) {
