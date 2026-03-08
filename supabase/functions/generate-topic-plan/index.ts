@@ -16,7 +16,7 @@ serve(async (req) => {
     const lang = medium === "hindi" ? "Hindi" : "English";
     const subtopicList = subtopics?.length ? `\nSubtopics to cover:\n${subtopics.map((s: string) => `- ${s}`).join("\n")}` : "";
 
-    const systemPrompt = `You are an expert study coach for Indian competitive exams. You create detailed, actionable study plans for specific topics. Always respond in ${lang}. Use markdown formatting with headers, bullet points, and numbered lists.`;
+    const systemPrompt = `You are an expert study coach for Indian competitive exams. You create detailed, actionable study plans for specific topics. Always respond in ${lang}. Use markdown formatting with headers, bullet points, and numbered lists. IMPORTANT: Never use markdown tables. For time allocation, schedules, or any structured data, always use bullet points or numbered lists instead of tables.`;
 
     const userPrompt = `Create a comprehensive study plan for the following topic:
 
