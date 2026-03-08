@@ -337,7 +337,7 @@ const Dashboard = () => {
         <TabsContent value="schedule" className="mt-3 space-y-2">
           {allDates.length > 0 && (
             <Button onClick={downloadSchedule} variant="outline" size="sm" className="w-full gap-2">
-              <Download className="h-4 w-4" /> Download Full Schedule
+              <Download className="h-4 w-4" /> Download Schedule PDF
             </Button>
           )}
           {allDates.map((date) => {
