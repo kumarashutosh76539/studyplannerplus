@@ -35,7 +35,7 @@ const Index = () => {
             StudyPilot
           </h1>
           <p className="text-xl md:text-2xl text-primary-foreground/80 mb-8 max-w-xl mx-auto">
-            AI-powered study plans for Indian competitive exams. Ace JEE, NEET, UPSC & more! 🚀
+            Smart study plans for Indian competitive exams. Ace JEE, NEET, UPSC & more! 🚀
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center mb-16">
