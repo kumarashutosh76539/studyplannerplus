@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
-import { CalendarIcon, Clock, Loader2, BookOpen, Target, Languages } from "lucide-react";
+import { CalendarIcon, Clock, Loader2, BookOpen, Target, Languages, Home } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -155,7 +155,7 @@ const ExamSetup = () => {
               You're already preparing for 3 exams. Remove one to add a new one.
             </p>
             <Button onClick={() => navigate("/dashboard")} className="gradient-primary h-11 w-full">
-              Go to Dashboard
+              Go to Home
             </Button>
           </CardContent>
         </Card>
@@ -179,7 +179,12 @@ const ExamSetup = () => {
     <div className="min-h-screen bg-background p-4">
       <div className="max-w-lg mx-auto pt-4">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-2xl font-display font-black gradient-text mb-1">Set Up Your Exam 🎯</h1>
+          <div className="flex items-center justify-between mb-1">
+            <h1 className="text-2xl font-display font-black gradient-text">Set Up Your Exam 🎯</h1>
+            <Button variant="ghost" size="icon" onClick={() => navigate("/dashboard")} className="text-muted-foreground">
+              <Home className="h-5 w-5" />
+            </Button>
+          </div>
           <p className="text-sm text-muted-foreground mb-6">Personalized study plan ({examCount}/3 exams)</p>
 
           {/* Progress */}
@@ -260,7 +265,7 @@ const ExamSetup = () => {
               <Card className="border-0 shadow-md">
                 <CardHeader className="pb-2">
                   <CardTitle className="flex items-center gap-2 text-base">
-                    <CalendarIcon className="h-5 w-5 text-secondary" /> Exam Date
+                    <CalendarIcon className="h-5 w-5 text-secondary" /> Exam Date / Expected Exam Date
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
@@ -268,7 +273,7 @@ const ExamSetup = () => {
                     <PopoverTrigger asChild>
                       <Button variant="outline" className={cn("w-full h-11 justify-start text-left text-sm", !examDate && "text-muted-foreground")}>
                         <CalendarIcon className="mr-2 h-4 w-4" />
-                        {examDate ? format(examDate, "PPP") : "Pick your exam date"}
+                        {examDate ? format(examDate, "PPP") : "Pick your exam / expected exam date"}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0" align="start">
