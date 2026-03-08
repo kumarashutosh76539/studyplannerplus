@@ -271,6 +271,25 @@ const Dashboard = () => {
     } else if (i > 0) break;
   }
 
+  // Missed days warning: count recent past days with pending tasks
+  const missedDays = (() => {
+    const todayStr = format(today, "yyyy-MM-dd");
+    let count = 0;
+    for (let i = 1; i <= 7; i++) {
+      const d = new Date(today);
+      d.setDate(d.getDate() - i);
+      const dateStr = format(d, "yyyy-MM-dd");
+      const dayTasks = tasks.filter((t) => t.task_date === dateStr);
+      if (dayTasks.length > 0 && dayTasks.some((t) => t.status === "pending")) {
+        count++;
+      }
+    }
+    // Also check today
+    const todayTasks = tasks.filter((t) => t.task_date === todayStr);
+    const todayHasPending = todayTasks.length > 0 && todayTasks.every((t) => t.status === "pending");
+    return { count, todayHasPending };
+  })();
+
   const syllabus = exam?.syllabus as { subjects?: { name: string; topics: { name: string; subtopics: string[] }[] }[] } | null;
 
   const tasksByDate: Record<string, DailyTask[]> = {};
@@ -289,6 +308,45 @@ const Dashboard = () => {
         </h1>
         <p className="text-sm text-muted-foreground">Let's keep the momentum going</p>
       </div>
+
+      {/* Missed progress warning */}
+      {missedDays.count > 0 && (
+        <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
+          <Card className="border border-destructive/30 bg-destructive/5 shadow-sm">
+            <CardContent className="p-3 flex items-start gap-2.5">
+              <div className="h-8 w-8 rounded-lg bg-destructive/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <XCircle className="h-4 w-4 text-destructive" />
+              </div>
+              <div>
+                <p className="text-xs font-display font-bold text-destructive">
+                  {missedDays.count} day{missedDays.count > 1 ? "s" : ""} missed this week!
+                </p>
+                <p className="text-[11px] text-destructive/80 mt-0.5">
+                  You have unfinished topics from the past {missedDays.count} day{missedDays.count > 1 ? "s" : ""}. Staying consistent is key to success — update your progress daily!
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      )}
+
+      {missedDays.count === 0 && missedDays.todayHasPending && (
+        <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
+          <Card className="border border-accent/30 bg-accent/5 shadow-sm">
+            <CardContent className="p-3 flex items-start gap-2.5">
+              <div className="h-8 w-8 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <Clock className="h-4 w-4 text-accent" />
+              </div>
+              <div>
+                <p className="text-xs font-display font-bold text-accent">Today's tasks are pending</p>
+                <p className="text-[11px] text-accent/80 mt-0.5">
+                  Don't forget to complete today's topics and mark them done!
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      )}
 
       {/* Exam selector */}
       {exams.length > 1 && (
