@@ -10,9 +10,9 @@ const BottomNav = () => {
 
   const navItems = [
     { icon: Home, label: "Home", path: "/dashboard" },
-    { icon: BookOpen, label: "My Exams", path: "/my-exams" },
     { icon: CalendarCheck, label: "Today", path: "/today" },
-    { icon: User, label: "Profile", path: "/profile" },
+    { icon: Bookmark, label: "Revise", path: "/bookmarks" },
+    { icon: BookOpen, label: "Exams", path: "/my-exams" },
     ...(isAdmin ? [{ icon: Shield, label: "Admin", path: "/admin" }] : []),
   ];
 

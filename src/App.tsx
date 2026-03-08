@@ -67,6 +67,7 @@ const App = () => (
               <Route path="/my-exams" element={<ProtectedWithLayout><MyExams /></ProtectedWithLayout>} />
               <Route path="/today" element={<ProtectedWithLayout><TodayProgress /></ProtectedWithLayout>} />
               <Route path="/profile" element={<ProtectedWithLayout><Profile /></ProtectedWithLayout>} />
+              <Route path="/bookmarks" element={<ProtectedWithLayout><Bookmarks /></ProtectedWithLayout>} />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/terms" element={<Terms />} />
