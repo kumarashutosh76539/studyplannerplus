@@ -268,7 +268,7 @@ const ExamSetup = () => {
                     <PopoverTrigger asChild>
                       <Button variant="outline" className={cn("w-full h-11 justify-start text-left text-sm", !examDate && "text-muted-foreground")}>
                         <CalendarIcon className="mr-2 h-4 w-4" />
-                        {examDate ? format(examDate, "PPP") : "Pick your exam date"}
+                        {examDate ? format(examDate, "PPP") : "Pick your exam / expected exam date"}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0" align="start">
