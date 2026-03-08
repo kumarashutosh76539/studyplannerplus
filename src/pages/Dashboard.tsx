@@ -144,6 +144,49 @@ const Dashboard = () => {
     toast({ title: "Syllabus downloaded! 📥" });
   };
 
+  const downloadSchedule = () => {
+    const exam = exams.find((e) => e.id === selectedExamId);
+    if (!exam || allDates.length === 0) {
+      toast({ title: "No schedule available", variant: "destructive" });
+      return;
+    }
+
+    const tasksByDateLocal: Record<string, DailyTask[]> = {};
+    allTasks.forEach((t) => {
+      if (!tasksByDateLocal[t.task_date]) tasksByDateLocal[t.task_date] = [];
+      tasksByDateLocal[t.task_date].push(t);
+    });
+    const dates = Object.keys(tasksByDateLocal).sort();
+
+    let text = `${exam.exam_name} — Full Date-wise Study Schedule\n${"=".repeat(55)}\n`;
+    text += `Exam Date: ${format(parseISO(exam.exam_date), "MMMM d, yyyy")}\n`;
+    text += `Total Days: ${dates.length} | Study Hours/Day: ${exam.hours_per_day}h\n${"=".repeat(55)}\n\n`;
+
+    dates.forEach((date) => {
+      const dayTasks = tasksByDateLocal[date];
+      const completed = dayTasks.filter((t) => t.status === "completed").length;
+      const statusTag = completed === dayTasks.length && dayTasks.length > 0 ? " ✅" : "";
+      text += `📅 ${format(parseISO(date), "EEEE, MMMM d, yyyy")}${statusTag}\n`;
+      text += `${"-".repeat(40)}\n`;
+      dayTasks.forEach((t, i) => {
+        const status = t.status === "completed" ? "✅" : t.status === "failed" ? "❌" : "⬜";
+        const subject = t.subject ? ` [${t.subject}]` : "";
+        const score = t.quiz_score !== null ? ` (Quiz: ${t.quiz_score}%)` : "";
+        text += `  ${i + 1}. ${status} ${t.topic}${subject}${score}\n`;
+      });
+      text += "\n";
+    });
+
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${exam.exam_name.replace(/\s+/g, "_")}_Schedule.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast({ title: "Schedule downloaded! 📥" });
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
@@ -259,6 +302,11 @@ const Dashboard = () => {
         </TabsList>
 
         <TabsContent value="schedule" className="mt-3 space-y-2">
+          {allDates.length > 0 && (
+            <Button onClick={downloadSchedule} variant="outline" size="sm" className="w-full gap-2">
+              <Download className="h-4 w-4" /> Download Full Schedule
+            </Button>
+          )}
           {allDates.map((date) => {
             const dateTasks = tasksByDate[date];
             const isPast = date < format(new Date(), "yyyy-MM-dd");
