@@ -48,9 +48,7 @@ const AppSidebar = () => {
     <Sidebar collapsible="offcanvas">
       <SidebarHeader className="p-4">
         <div className="flex items-center gap-2.5">
-          <div className="h-9 w-9 rounded-xl gradient-primary flex items-center justify-center flex-shrink-0 shadow-sm">
-            <GraduationCap className="h-5 w-5 text-primary-foreground" />
-          </div>
+          <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-9 w-9 rounded-xl flex-shrink-0 shadow-sm" />
           {!collapsed && (
             <span className="text-base font-display font-extrabold gradient-text tracking-tight">StudyPlanner+</span>
           )}
