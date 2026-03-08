@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Plus, Pencil, Trash2, BookOpen, Search, X, ChevronDown, ChevronUp } from "lucide-react";
+import { Loader2, Plus, Pencil, Trash2, BookOpen, Search, X, ChevronDown, ChevronUp, RefreshCw } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -245,6 +245,7 @@ const AdminSyllabi = () => {
   const [saving, setSaving] = useState(false);
   const [viewSyllabusDialog, setViewSyllabusDialog] = useState(false);
   const [viewingSyllabus, setViewingSyllabus] = useState<{ exam_name: string; subjects: Subject[] } | null>(null);
+  const [regenerating, setRegenerating] = useState<string | null>(null);
 
   const fetchAll = async () => {
     const [officialRes, examsRes] = await Promise.all([
@@ -390,6 +391,41 @@ const AdminSyllabi = () => {
     setTextInput("");
     setInputMode("form");
     setDialogOpen(true);
+  };
+
+  const handleRegenerateAiSyllabus = async (ai: AiExamSyllabus) => {
+    if (!confirm(`Regenerate AI syllabus for "${ai.exam_name}"? This will update the syllabus for all users studying this exam.`)) return;
+    setRegenerating(ai.exam_name);
+    try {
+      // Find one exam id for this exam_name to update
+      const { data: exams } = await supabase
+        .from("exams")
+        .select("id")
+        .eq("exam_name", ai.exam_name)
+        .limit(1);
+      if (!exams || exams.length === 0) throw new Error("No exam found");
+
+      const { data, error } = await supabase.functions.invoke("generate-syllabus", {
+        body: { examName: ai.exam_name, examId: exams[0].id, medium: ai.medium },
+      });
+      if (error) throw error;
+
+      // Update all exams with this name to use the new syllabus
+      const newSyllabus = data?.syllabus;
+      if (newSyllabus) {
+        await supabase
+          .from("exams")
+          .update({ syllabus: newSyllabus })
+          .eq("exam_name", ai.exam_name);
+      }
+
+      toast({ title: "Syllabus regenerated ✅", description: `Updated for all ${ai.user_count} user(s) studying ${ai.exam_name}` });
+      fetchAll();
+    } catch (error: any) {
+      toast({ title: "Regeneration failed", description: error.message, variant: "destructive" });
+    } finally {
+      setRegenerating(null);
+    }
   };
 
   if (loading) {
@@ -591,6 +627,16 @@ const AdminSyllabi = () => {
                         <div className="flex gap-1 flex-shrink-0">
                           <Button variant="outline" size="sm" className="text-xs h-8" onClick={() => handleViewSyllabus(ai.exam_name, ai.syllabus?.subjects || [])}>
                             View
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="text-xs h-8"
+                            disabled={regenerating === ai.exam_name}
+                            onClick={() => handleRegenerateAiSyllabus(ai)}
+                          >
+                            {regenerating === ai.exam_name ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <RefreshCw className="h-3 w-3 mr-1" />}
+                            Regenerate
                           </Button>
                           <Button
                             size="sm"
