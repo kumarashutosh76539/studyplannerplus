@@ -353,6 +353,14 @@ const TodayProgress = () => {
                   <div className="flex items-start gap-3">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
+                        {(() => {
+                          const diff = getDifficulty(task);
+                          return (
+                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${diff.color}`}>
+                              {diff.label}
+                            </span>
+                          );
+                        })()}
                         {task.is_pending_redo && (
                           <span className="text-[10px] bg-accent/20 text-accent-foreground px-2 py-0.5 rounded-full font-bold">🔄 Redo</span>
                         )}
