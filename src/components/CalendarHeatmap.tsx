@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, subMonths, addMonths, isBefore, isAfter } from "date-fns";
+import { format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, subMonths, addMonths, isAfter } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Flame, X, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { ChevronLeft, ChevronRight, Flame, X, CheckCircle2, XCircle, Clock, GraduationCap } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
@@ -14,7 +14,7 @@ const REVISION_CONTAINS = /(रिवीजन|पुनरीक्षण|revis
 const PREEXAM_PATTERNS = /^(pre[- ]?exam|exam\s*prep|last[- ]?minute|exam\s*day)/i;
 const PREEXAM_CONTAINS = /(परीक्षा\s*पूर्व|परीक्षा\s*के\s*लिए\s*आवश्यक|परीक्षा\s*केंद्र|एडमिट\s*कार्ड|pre[- ]?exam|exam\s*prep)/i;
 
-type DayType = "rest" | "revision" | "preexam" | "normal";
+type DayType = "rest" | "revision" | "preexam" | "exam" | "normal";
 
 const getDayType = (topic: string): DayType => {
   const t = topic.trim();
@@ -28,6 +28,7 @@ const DAY_TYPE_LABELS: Record<DayType, string> = {
   rest: "😴 Rest Day",
   revision: "📖 Final Revision",
   preexam: "🎯 Pre-Exam Prep",
+  exam: "🎓 Exam Day",
   normal: "",
 };
 
@@ -38,20 +39,41 @@ interface DailyTask {
   status: string;
 }
 
-interface CalendarHeatmapProps {
-  tasks: DailyTask[];
+interface Syllabus {
+  subjects?: {
+    name: string;
+    topics: { name: string; subtopics: string[] }[];
+  }[];
 }
 
-const CalendarHeatmap = ({ tasks }: CalendarHeatmapProps) => {
+interface CalendarHeatmapProps {
+  tasks: DailyTask[];
+  examDate?: string;
+  syllabus?: Syllabus | null;
+}
+
+const CalendarHeatmap = ({ tasks, examDate, syllabus }: CalendarHeatmapProps) => {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
-  // Find the last task date to allow navigating to future months with tasks
   const lastTaskDate = useMemo(() => {
-    if (tasks.length === 0) return new Date();
     const dates = tasks.map(t => new Date(t.task_date + "T00:00:00"));
+    if (examDate) dates.push(new Date(examDate + "T00:00:00"));
+    if (dates.length === 0) return new Date();
     return dates.reduce((max, d) => d > max ? d : max, dates[0]);
-  }, [tasks]);
+  }, [tasks, examDate]);
+
+  // Build a lookup: topic name → subtopics from syllabus
+  const subtopicMap = useMemo(() => {
+    const map: Record<string, { subject: string; subtopics: string[] }> = {};
+    if (!syllabus?.subjects) return map;
+    syllabus.subjects.forEach((subj) => {
+      subj.topics.forEach((topic) => {
+        map[topic.name] = { subject: subj.name, subtopics: topic.subtopics || [] };
+      });
+    });
+    return map;
+  }, [syllabus]);
 
   const { days, taskMap, specialDays, tasksByDate } = useMemo(() => {
     const start = startOfMonth(currentMonth);
@@ -62,9 +84,14 @@ const CalendarHeatmap = ({ tasks }: CalendarHeatmapProps) => {
     const taskMap: Record<string, { total: number; completed: number }> = {};
     const tasksByDate: Record<string, DailyTask[]> = {};
 
+    // Mark exam date
+    if (examDate) specialDays[examDate] = "exam";
+
     tasks.forEach((t) => {
       if (!tasksByDate[t.task_date]) tasksByDate[t.task_date] = [];
       tasksByDate[t.task_date].push(t);
+
+      if (t.task_date === examDate) return; // exam date already marked
 
       const type = getDayType(t.topic);
       if (type !== "normal") {
@@ -77,10 +104,11 @@ const CalendarHeatmap = ({ tasks }: CalendarHeatmapProps) => {
     });
 
     return { days, taskMap, specialDays, tasksByDate };
-  }, [tasks, currentMonth]);
+  }, [tasks, currentMonth, examDate]);
 
   const getIntensityClass = (dateStr: string): string => {
     const special = specialDays[dateStr];
+    if (special === "exam") return "bg-[hsl(var(--exam-day))]";
     if (special === "rest") return "bg-[hsl(var(--rest-day))]";
     if (special === "revision") return "bg-[hsl(var(--revision-day))]";
     if (special === "preexam") return "bg-[hsl(var(--preexam-day))]";
@@ -93,14 +121,34 @@ const CalendarHeatmap = ({ tasks }: CalendarHeatmapProps) => {
     return "bg-success";
   };
 
+  const getTextClass = (dateStr: string): string => {
+    const special = specialDays[dateStr];
+    if (special === "exam") return "text-destructive-foreground font-bold";
+    if (special) return "text-primary-foreground";
+    if (taskMap[dateStr]?.completed) return "text-success-foreground";
+    return "text-muted-foreground";
+  };
+
   const getTooltip = (dateStr: string): string => {
     const special = specialDays[dateStr];
+    if (special === "exam") return "🎓 Exam Day!";
     if (special === "rest") return "Rest Day 😴";
     if (special === "revision") return "Final Revision 📖";
     if (special === "preexam") return "Pre-Exam Prep 🎯";
     const data = taskMap[dateStr];
     if (!data) return "No tasks";
     return `${data.completed}/${data.total} completed`;
+  };
+
+  // Find matching subtopics for a task topic
+  const findSubtopics = (topic: string): { subject: string; subtopics: string[] } | null => {
+    // Direct match
+    if (subtopicMap[topic]) return subtopicMap[topic];
+    // Fuzzy: find a syllabus topic whose name is contained in the task topic or vice versa
+    for (const [key, val] of Object.entries(subtopicMap)) {
+      if (topic.includes(key) || key.includes(topic)) return val;
+    }
+    return null;
   };
 
   const firstDayOffset = getDay(startOfMonth(currentMonth));
@@ -114,6 +162,7 @@ const CalendarHeatmap = ({ tasks }: CalendarHeatmapProps) => {
 
   const selectedTasks = selectedDate ? (tasksByDate[selectedDate] || []) : [];
   const selectedSpecial = selectedDate ? specialDays[selectedDate] : undefined;
+  const isExamDateSelected = selectedDate === examDate;
 
   return (
     <Card className="border-0 shadow-md">
@@ -155,7 +204,7 @@ const CalendarHeatmap = ({ tasks }: CalendarHeatmapProps) => {
             const dateStr = format(day, "yyyy-MM-dd");
             const isToday = dateStr === format(new Date(), "yyyy-MM-dd");
             const isSelected = dateStr === selectedDate;
-            const hasTasks = tasksByDate[dateStr]?.length > 0;
+            const hasTasks = (tasksByDate[dateStr]?.length ?? 0) > 0 || dateStr === examDate;
             return (
               <motion.div
                 key={dateStr}
@@ -164,12 +213,12 @@ const CalendarHeatmap = ({ tasks }: CalendarHeatmapProps) => {
                 transition={{ delay: day.getDate() * 0.01 }}
                 title={`${format(day, "MMM d")} — ${getTooltip(dateStr)}`}
                 onClick={() => hasTasks && setSelectedDate(isSelected ? null : dateStr)}
-                className={`aspect-square rounded-md flex items-center justify-center text-[11px] font-medium transition-colors
+                className={`aspect-square rounded-md flex items-center justify-center text-[11px] transition-colors
                   ${hasTasks ? "cursor-pointer hover:ring-2 hover:ring-primary/50" : "cursor-default"}
                   ${getIntensityClass(dateStr)}
+                  ${getTextClass(dateStr)}
                   ${isToday ? "ring-2 ring-primary ring-offset-1 ring-offset-background" : ""}
                   ${isSelected ? "ring-2 ring-foreground ring-offset-1 ring-offset-background" : ""}
-                  ${taskMap[dateStr]?.completed ? "text-success-foreground" : "text-muted-foreground"}
                 `}
               >
                 {day.getDate()}
@@ -180,7 +229,7 @@ const CalendarHeatmap = ({ tasks }: CalendarHeatmapProps) => {
 
         {/* Selected date detail */}
         <AnimatePresence>
-          {selectedDate && selectedTasks.length > 0 && (
+          {selectedDate && (selectedTasks.length > 0 || isExamDateSelected) && (
             <motion.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
@@ -198,29 +247,50 @@ const CalendarHeatmap = ({ tasks }: CalendarHeatmapProps) => {
                   </Button>
                 </div>
 
-                {selectedSpecial ? (
+                {isExamDateSelected ? (
+                  <div className="flex items-center gap-2 text-sm">
+                    <GraduationCap className="h-4 w-4 text-destructive" />
+                    <span className="font-bold text-destructive">🎓 Exam Day!</span>
+                  </div>
+                ) : selectedSpecial ? (
                   <p className="text-sm text-muted-foreground">{DAY_TYPE_LABELS[selectedSpecial]}</p>
                 ) : (
-                  <div className="space-y-1.5">
-                    {selectedTasks.filter(t => getDayType(t.topic) === "normal").map((t, i) => (
-                      <div key={i} className="flex items-start gap-2 text-xs py-1 px-2 rounded-md bg-background">
-                        {t.status === "completed" ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-success flex-shrink-0 mt-0.5" />
-                        ) : t.status === "failed" ? (
-                          <XCircle className="h-3.5 w-3.5 text-destructive flex-shrink-0 mt-0.5" />
-                        ) : (
-                          <Clock className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0 mt-0.5" />
-                        )}
-                        <div className="min-w-0">
-                          <p className={`font-medium ${t.status === "completed" ? "line-through text-muted-foreground" : "text-foreground"}`}>
-                            {t.topic}
-                          </p>
-                          {t.subject && (
-                            <p className="text-[10px] text-muted-foreground">{t.subject}</p>
+                  <div className="space-y-2">
+                    {selectedTasks.filter(t => getDayType(t.topic) === "normal").map((t, i) => {
+                      const matched = findSubtopics(t.topic);
+                      return (
+                        <div key={i} className="rounded-md bg-background border border-border/50 overflow-hidden">
+                          <div className="flex items-start gap-2 text-xs py-1.5 px-2">
+                            {t.status === "completed" ? (
+                              <CheckCircle2 className="h-3.5 w-3.5 text-success flex-shrink-0 mt-0.5" />
+                            ) : t.status === "failed" ? (
+                              <XCircle className="h-3.5 w-3.5 text-destructive flex-shrink-0 mt-0.5" />
+                            ) : (
+                              <Clock className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0 mt-0.5" />
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <p className={`font-medium ${t.status === "completed" ? "line-through text-muted-foreground" : "text-foreground"}`}>
+                                {t.topic}
+                              </p>
+                              {t.subject && (
+                                <p className="text-[10px] text-primary/70 font-medium mt-0.5">{t.subject}</p>
+                              )}
+                            </div>
+                          </div>
+                          {matched && matched.subtopics.length > 0 && (
+                            <div className="px-2 pb-1.5 pt-0 ml-6 border-t border-border/30">
+                              <ul className="space-y-0.5 mt-1">
+                                {matched.subtopics.map((st, si) => (
+                                  <li key={si} className="text-[10px] text-muted-foreground pl-2.5 relative before:content-['•'] before:absolute before:left-0 before:text-primary/50">
+                                    {st}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
                           )}
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -244,7 +314,7 @@ const CalendarHeatmap = ({ tasks }: CalendarHeatmapProps) => {
               {monthCompleted}/{monthTotal} topics this month
             </span>
           </div>
-          <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+          <div className="flex items-center gap-2.5 text-[10px] text-muted-foreground flex-wrap">
             <div className="flex items-center gap-1">
               <div className="w-3 h-3 rounded-sm bg-[hsl(var(--rest-day))]" />
               <span>Rest</span>
@@ -256,6 +326,10 @@ const CalendarHeatmap = ({ tasks }: CalendarHeatmapProps) => {
             <div className="flex items-center gap-1">
               <div className="w-3 h-3 rounded-sm bg-[hsl(var(--preexam-day))]" />
               <span>Pre-Exam</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <div className="w-3 h-3 rounded-sm bg-[hsl(var(--exam-day))]" />
+              <span>Exam</span>
             </div>
           </div>
         </div>
