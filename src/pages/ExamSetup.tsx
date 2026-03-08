@@ -15,9 +15,30 @@ import { format, differenceInDays } from "date-fns";
 import { cn } from "@/lib/utils";
 
 const EXAMS = [
-  "JEE Main", "JEE Advanced", "NEET", "UPSC CSE", "UPSC IES",
-  "SSC CGL", "SSC CHSL", "GATE", "CAT", "CLAT",
-  "NDA", "IBPS PO", "SBI PO", "RRB NTPC", "UGC NET",
+  // Engineering & Medical
+  "JEE Main", "JEE Advanced", "NEET", "GATE",
+  // Civil Services & State PCS
+  "UPSC CSE", "UPSC IES", "UPPSC PCS", "BPSC", "MPPSC", "RPSC RAS",
+  // SSC Exams
+  "SSC CGL", "SSC CHSL", "SSC MTS", "SSC GD Constable", "SSC CPO", "SSC Stenographer",
+  // Banking & Insurance
+  "IBPS PO", "IBPS Clerk", "IBPS SO", "SBI PO", "SBI Clerk", "RBI Grade B", "LIC AAO", "NIACL AO",
+  // Railway
+  "RRB NTPC", "RRB Group D", "RRB ALP", "RRB JE",
+  // Teaching
+  "UPTET", "CTET", "SUPER TET", "KVS PGT/TGT", "NVS PGT/TGT", "DSSSB TGT/PGT",
+  // UP State Exams
+  "UP Police Constable (UPP)", "UP SI", "UP Lekhpal", "UP VDO", "UP RO/ARO", "UP Junior Assistant",
+  // Other State Police
+  "Bihar Police SI", "MP Police Constable", "Rajasthan Police Constable", "Delhi Police Constable",
+  // Defence
+  "NDA", "CDS", "AFCAT",
+  // Law & Management
+  "CAT", "CLAT", "MAT", "XAT",
+  // Research & Academic
+  "UGC NET", "CSIR NET",
+  // Other Central Exams
+  "DRDO MTS", "FCI Manager", "EPFO Assistant", "ESIC UDC",
 ];
 
 const ExamSetup = () => {
