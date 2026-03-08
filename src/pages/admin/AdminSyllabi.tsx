@@ -219,13 +219,22 @@ General Knowledge
   Geography
     Indian Rivers, Climate`;
 
+interface AiExamSyllabus {
+  exam_name: string;
+  medium: string;
+  syllabus: { subjects: Subject[] };
+  user_count: number;
+}
+
 // ─── Main Component ───
 const AdminSyllabi = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const [syllabi, setSyllabi] = useState<OfficialSyllabus[]>([]);
+  const [aiSyllabi, setAiSyllabi] = useState<AiExamSyllabus[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [viewTab, setViewTab] = useState<string>("official");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<OfficialSyllabus | null>(null);
   const [formExam, setFormExam] = useState("");
@@ -234,17 +243,38 @@ const AdminSyllabi = () => {
   const [textInput, setTextInput] = useState("");
   const [inputMode, setInputMode] = useState<string>("form");
   const [saving, setSaving] = useState(false);
+  const [viewSyllabusDialog, setViewSyllabusDialog] = useState(false);
+  const [viewingSyllabus, setViewingSyllabus] = useState<{ exam_name: string; subjects: Subject[] } | null>(null);
 
-  const fetchSyllabi = async () => {
-    const { data } = await supabase
-      .from("official_syllabi")
-      .select("*")
-      .order("updated_at", { ascending: false });
-    setSyllabi((data as unknown as OfficialSyllabus[]) || []);
+  const fetchAll = async () => {
+    const [officialRes, examsRes] = await Promise.all([
+      supabase.from("official_syllabi").select("*").order("updated_at", { ascending: false }),
+      supabase.from("exams").select("exam_name, medium, syllabus"),
+    ]);
+    setSyllabi((officialRes.data as unknown as OfficialSyllabus[]) || []);
+
+    // Group AI syllabi by exam_name, pick first syllabus per exam
+    const examsData = examsRes.data || [];
+    const examMap = new Map<string, AiExamSyllabus>();
+    for (const e of examsData) {
+      if (!e.syllabus || !(e.syllabus as any)?.subjects) continue;
+      const existing = examMap.get(e.exam_name);
+      if (existing) {
+        existing.user_count++;
+      } else {
+        examMap.set(e.exam_name, {
+          exam_name: e.exam_name,
+          medium: e.medium,
+          syllabus: e.syllabus as unknown as { subjects: Subject[] },
+          user_count: 1,
+        });
+      }
+    }
+    setAiSyllabi(Array.from(examMap.values()).sort((a, b) => b.user_count - a.user_count));
     setLoading(false);
   };
 
-  useEffect(() => { fetchSyllabi(); }, []);
+  useEffect(() => { fetchAll(); }, []);
 
   const handleOpenAdd = () => {
     setEditing(null);
