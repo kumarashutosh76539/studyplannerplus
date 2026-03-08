@@ -228,8 +228,17 @@ const Dashboard = () => {
         </CardContent>
       </Card>
 
+      {/* Motivational Quote */}
+      <MotivationalQuote />
+
       {/* Heatmap */}
       <CalendarHeatmap tasks={tasks} />
+
+      {/* Weekly Stats */}
+      <WeeklyStats examId={selectedExamId} />
+
+      {/* Study Timer */}
+      <StudyTimer examId={selectedExamId} />
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
