@@ -16,6 +16,7 @@ import { format } from "date-fns";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
+import NotificationSettings from "@/components/NotificationSettings";
 
 const Profile = () => {
   const { user, signOut } = useAuth();
@@ -263,6 +264,9 @@ const Profile = () => {
             <p className="text-[10px] text-muted-foreground mt-2">This changes the language for generated content like quizzes, flashcards, and study plans.</p>
           </CardContent>
         </Card>
+
+        {/* Notifications & Reminders */}
+        <NotificationSettings />
 
         {/* Security */}
         <Card className="border-0 shadow-lg">

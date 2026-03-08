@@ -4,6 +4,7 @@ import BottomNav from "@/components/BottomNav";
 import NotificationBell from "@/components/NotificationBell";
 import { Menu } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
+import { useNotificationChecker } from "@/hooks/useNotifications";
 
 const MobileHeader = () => {
   const { toggleSidebar } = useSidebar();
@@ -22,6 +23,7 @@ const MobileHeader = () => {
 };
 
 const AppLayout = ({ children }: { children: React.ReactNode }) => {
+  useNotificationChecker();
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">

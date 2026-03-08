@@ -1,7 +1,7 @@
 {
-  "name": "StudyPilot - AI Exam Prep",
-  "short_name": "StudyPilot",
-  "description": "AI-powered study plans for Indian competitive exams",
+  "name": "StudyPlanner+ - Smart Exam Prep",
+  "short_name": "StudyPlanner+",
+  "description": "Smart study plans for Indian competitive exams",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f5f0ff",
