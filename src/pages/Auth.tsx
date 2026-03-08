@@ -94,7 +94,12 @@ const Auth = () => {
       if (signInError) throw signInError;
       navigate("/setup");
     } catch (error: any) {
-      toast({ title: "Verification Failed", description: error.message, variant: "destructive" });
+      const msg = error.message || "";
+      if (msg.toLowerCase().includes("invalid") || msg.toLowerCase().includes("expired")) {
+        toast({ title: "Incorrect Code", description: "The code you entered doesn't match. Please check your email and try again." });
+      } else {
+        toast({ title: "Something went wrong", description: msg, variant: "destructive" });
+      }
       setOtpValue("");
     } finally {
       setLoading(false);
