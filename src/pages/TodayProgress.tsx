@@ -592,14 +592,14 @@ const TodayProgress = () => {
         })
       )}
 
-      {/* AI Study Plan Sheet */}
+      {/* Study Plan Sheet */}
       <Sheet open={planOpen} onOpenChange={setPlanOpen}>
         <SheetContent side="bottom" className="h-[85vh] rounded-t-2xl overflow-hidden flex flex-col">
           <SheetHeader className="flex-shrink-0 pb-2 border-b border-border">
             <div className="flex items-center justify-between">
               <SheetTitle className="text-base font-display flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-accent" />
-                AI Study Plan
+                Study Plan
               </SheetTitle>
               {planContent && !planLoading && (
                 <Button

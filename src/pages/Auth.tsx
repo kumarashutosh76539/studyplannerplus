@@ -221,7 +221,7 @@ const Auth = () => {
             <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-16 w-16 rounded-2xl shadow-lg" />
           </motion.div>
           <h1 className="text-2xl font-display font-black tracking-tight text-foreground">StudyPlanner+</h1>
-          <p className="text-sm text-muted-foreground mt-1">Smart exam preparation, powered by AI</p>
+          <p className="text-sm text-muted-foreground mt-1">Smart exam preparation, your way</p>
         </div>
 
         <Card className="border border-border/50 shadow-xl bg-card/80 backdrop-blur-sm">

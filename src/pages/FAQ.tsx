@@ -27,8 +27,8 @@ const faqs = [
     a: "The app focuses on today's scheduled topics to keep you on track. However, you can view your complete study plan in 'My Exams' to see upcoming topics."
   },
   {
-    q: "How does the AI Study Plan work?",
-    a: "Click on any topic or the 'AI Study Plan' button to get a detailed, structured study guide generated specifically for that topic. You can save these plans for later reference."
+    q: "How does the Study Plan work?",
+    a: "Click on any topic or the 'Study Plan' button to get a detailed, structured study guide generated specifically for that topic. You can save these plans for later reference."
   },
   {
     q: "Can I add multiple exams?",
