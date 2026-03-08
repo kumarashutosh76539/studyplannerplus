@@ -10,6 +10,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { format, differenceInDays, parseISO } from "date-fns";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
 const REST_DAY_CONTAINS = /(विश्राम|आराम\s*दिन|छुट्टी|no\s*study)/i;
@@ -158,33 +160,64 @@ const Dashboard = () => {
     });
     const dates = Object.keys(tasksByDateLocal).sort();
 
-    let text = `${exam.exam_name} — Full Date-wise Study Schedule\n${"=".repeat(55)}\n`;
-    text += `Exam Date: ${format(parseISO(exam.exam_date), "MMMM d, yyyy")}\n`;
-    text += `Total Days: ${dates.length} | Study Hours/Day: ${exam.hours_per_day}h\n${"=".repeat(55)}\n\n`;
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
 
+    // Title
+    doc.setFontSize(18);
+    doc.setFont("helvetica", "bold");
+    doc.text(exam.exam_name, pageWidth / 2, 18, { align: "center" });
+
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(100);
+    doc.text(`Exam: ${format(parseISO(exam.exam_date), "MMMM d, yyyy")}  |  ${dates.length} days  |  ${exam.hours_per_day}h/day`, pageWidth / 2, 26, { align: "center" });
+
+    doc.setTextColor(0);
+
+    // Build table rows
+    const rows: (string | number)[][] = [];
     dates.forEach((date) => {
       const dayTasks = tasksByDateLocal[date];
-      const completed = dayTasks.filter((t) => t.status === "completed").length;
-      const statusTag = completed === dayTasks.length && dayTasks.length > 0 ? " ✅" : "";
-      text += `📅 ${format(parseISO(date), "EEEE, MMMM d, yyyy")}${statusTag}\n`;
-      text += `${"-".repeat(40)}\n`;
       dayTasks.forEach((t, i) => {
-        const status = t.status === "completed" ? "✅" : t.status === "failed" ? "❌" : "⬜";
-        const subject = t.subject ? ` [${t.subject}]` : "";
-        const score = t.quiz_score !== null ? ` (Quiz: ${t.quiz_score}%)` : "";
-        text += `  ${i + 1}. ${status} ${t.topic}${subject}${score}\n`;
+        const status = t.status === "completed" ? "Done" : t.status === "failed" ? "Failed" : "Pending";
+        const score = t.quiz_score !== null ? `${t.quiz_score}%` : "-";
+        rows.push([
+          i === 0 ? format(parseISO(date), "EEE, MMM d") : "",
+          t.topic,
+          t.subject || "-",
+          status,
+          score,
+        ]);
       });
-      text += "\n";
     });
 
-    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${exam.exam_name.replace(/\s+/g, "_")}_Schedule.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast({ title: "Schedule downloaded! 📥" });
+    autoTable(doc, {
+      startY: 32,
+      head: [["Date", "Topic", "Subject", "Status", "Quiz"]],
+      body: rows,
+      theme: "grid",
+      headStyles: { fillColor: [79, 70, 229], fontSize: 9, fontStyle: "bold" },
+      bodyStyles: { fontSize: 8 },
+      columnStyles: {
+        0: { cellWidth: 30, fontStyle: "bold" },
+        1: { cellWidth: "auto" },
+        2: { cellWidth: 30 },
+        3: { cellWidth: 20 },
+        4: { cellWidth: 15 },
+      },
+      didParseCell: (data: any) => {
+        if (data.section === "body" && data.column.index === 3) {
+          if (data.cell.raw === "Done") data.cell.styles.textColor = [22, 163, 74];
+          else if (data.cell.raw === "Failed") data.cell.styles.textColor = [220, 38, 38];
+          else data.cell.styles.textColor = [150, 150, 150];
+        }
+      },
+      margin: { left: 10, right: 10 },
+    });
+
+    doc.save(`${exam.exam_name.replace(/\s+/g, "_")}_Schedule.pdf`);
+    toast({ title: "Schedule PDF downloaded! 📥" });
   };
 
   if (loading) {
@@ -304,7 +337,7 @@ const Dashboard = () => {
         <TabsContent value="schedule" className="mt-3 space-y-2">
           {allDates.length > 0 && (
             <Button onClick={downloadSchedule} variant="outline" size="sm" className="w-full gap-2">
-              <Download className="h-4 w-4" /> Download Full Schedule
+              <Download className="h-4 w-4" /> Download Schedule PDF
             </Button>
           )}
           {allDates.map((date) => {
