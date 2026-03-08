@@ -47,19 +47,19 @@ const AppSidebar = () => {
   return (
     <Sidebar collapsible="offcanvas">
       <SidebarHeader className="p-4">
-        <div className="flex items-center gap-2">
-          <div className="h-9 w-9 rounded-xl gradient-primary flex items-center justify-center flex-shrink-0">
+        <div className="flex items-center gap-2.5">
+          <div className="h-9 w-9 rounded-xl gradient-primary flex items-center justify-center flex-shrink-0 shadow-sm">
             <GraduationCap className="h-5 w-5 text-primary-foreground" />
           </div>
           {!collapsed && (
-            <span className="text-lg font-display font-black gradient-text">StudyPlanner+</span>
+            <span className="text-base font-display font-extrabold gradient-text tracking-tight">StudyPlanner+</span>
           )}
         </div>
       </SidebarHeader>
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Menu</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">Menu</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {mainNav.map((item) => (
@@ -69,12 +69,12 @@ const AppSidebar = () => {
                       avatarUrl ? (
                         <img src={avatarUrl} alt="Profile" className="h-4 w-4 rounded-full object-cover" />
                       ) : (
-                        <div className="h-4 w-4 rounded-full bg-primary/10 flex items-center justify-center text-[8px] font-bold text-primary">{initials}</div>
+                        <div className="h-4 w-4 rounded-full bg-primary/10 flex items-center justify-center text-[8px] font-semibold text-primary">{initials}</div>
                       )
                     ) : (
-                      <item.icon className="h-4 w-4" />
+                      <item.icon className="h-4 w-4 stroke-[1.8]" />
                     )}
-                    <span>{item.title}</span>
+                    <span className="text-[13px] font-medium">{item.title}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -83,20 +83,20 @@ const AppSidebar = () => {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>Actions</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">Actions</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton onClick={() => handleNav("/setup")}>
-                  <Plus className="h-4 w-4" />
-                  <span>Add New Exam</span>
+                  <Plus className="h-4 w-4 stroke-[1.8]" />
+                  <span className="text-[13px] font-medium">Add New Exam</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               {isAdmin && (
                 <SidebarMenuItem>
                   <SidebarMenuButton onClick={() => handleNav("/admin")} className="text-primary">
-                    <Shield className="h-4 w-4" />
-                    <span>Admin Panel</span>
+                    <Shield className="h-4 w-4 stroke-[1.8]" />
+                    <span className="text-[13px] font-medium">Admin Panel</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}
@@ -105,14 +105,14 @@ const AppSidebar = () => {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>More</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">More</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {moreNav.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton isActive={location.pathname === item.url} onClick={() => handleNav(item.url)}>
-                    <item.icon className="h-4 w-4" />
-                    <span>{item.title}</span>
+                    <item.icon className="h-4 w-4 stroke-[1.8]" />
+                    <span className="text-[13px] font-medium">{item.title}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -126,8 +126,8 @@ const AppSidebar = () => {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton onClick={signOut} className="text-destructive hover:text-destructive">
-              <LogOut className="h-4 w-4" />
-              <span>Sign Out</span>
+              <LogOut className="h-4 w-4 stroke-[1.8]" />
+              <span className="text-[13px] font-medium">Sign Out</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
