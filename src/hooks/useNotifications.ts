@@ -43,8 +43,19 @@ export const requestPermission = async (): Promise<boolean> => {
   return result === "granted";
 };
 
+const playNotificationSound = () => {
+  try {
+    const audio = new Audio("/notification-sound.mp3");
+    audio.volume = 0.5;
+    audio.play().catch(() => {});
+  } catch {}
+};
+
 export const sendNotification = (title: string, body: string, tag?: string) => {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
+
+  playNotificationSound();
+
   try {
     const options: any = {
       body,
@@ -52,7 +63,7 @@ export const sendNotification = (title: string, body: string, tag?: string) => {
       badge: "/pwa-192x192.png",
       tag: tag || "studyplanner",
       renotify: true,
-      silent: false,
+      silent: true, // we play our own sound
     };
     const notif = new Notification(title, options);
     notif.onclick = () => {
@@ -60,7 +71,6 @@ export const sendNotification = (title: string, body: string, tag?: string) => {
       notif.close();
     };
   } catch {
-    // Service worker notification fallback
     if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
       navigator.serviceWorker.ready.then((reg) => {
         reg.showNotification(title, {
