@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import PasswordStrength from "@/components/PasswordStrength";
 import { motion, AnimatePresence } from "framer-motion";
 import { LogIn, UserPlus, Phone, ArrowLeft, Mail, Lock, User, ShieldCheck, Loader2, KeyRound, CheckCircle2 } from "lucide-react";
-import { format } from "date-fns";
+
 import { cn } from "@/lib/utils";
 
 type AuthView = "login" | "signup" | "forgot" | "otp" | "reset-otp" | "new-password";
