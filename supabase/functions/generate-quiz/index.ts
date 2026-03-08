@@ -59,7 +59,7 @@ ${langInstruction}`
           type: "function",
           function: {
             name: "return_questions",
-            description: "Return 10 MCQ questions",
+            description: "Return 15 MCQ questions",
             parameters: {
               type: "object",
               properties: {
