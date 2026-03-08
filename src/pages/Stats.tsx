@@ -53,6 +53,8 @@ interface MockTestResult {
   confidence: number;
   avg_time_per_question: number;
   total_time_taken: number;
+  timed_out: number;
+  topic_stats: Record<string, { correct: number; total: number }> | null;
   created_at: string;
 }
 
