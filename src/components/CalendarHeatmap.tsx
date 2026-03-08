@@ -46,6 +46,13 @@ const CalendarHeatmap = ({ tasks }: CalendarHeatmapProps) => {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
+  // Find the last task date to allow navigating to future months with tasks
+  const lastTaskDate = useMemo(() => {
+    if (tasks.length === 0) return new Date();
+    const dates = tasks.map(t => new Date(t.task_date + "T00:00:00"));
+    return dates.reduce((max, d) => d > max ? d : max, dates[0]);
+  }, [tasks]);
+
   const { days, taskMap, specialDays, tasksByDate } = useMemo(() => {
     const start = startOfMonth(currentMonth);
     const end = endOfMonth(currentMonth);
