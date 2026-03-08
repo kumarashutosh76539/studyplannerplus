@@ -47,9 +47,17 @@ const MyExams = () => {
   };
 
   const handleDelete = async (examId: string) => {
+    // Delete all related data first
+    const { data: taskIds } = await supabase.from("daily_tasks").select("id").eq("exam_id", examId);
+    if (taskIds && taskIds.length > 0) {
+      await supabase.from("quiz_results").delete().in("task_id", taskIds.map(t => t.id));
+    }
     await supabase.from("daily_tasks").delete().eq("exam_id", examId);
+    await supabase.from("bookmarked_topics").delete().eq("exam_id", examId);
+    await supabase.from("study_sessions").delete().eq("exam_id", examId);
+    await supabase.from("saved_topic_plans" as any).delete().eq("exam_id", examId);
     await supabase.from("exams").delete().eq("id", examId);
-    toast({ title: "Exam removed 🗑️" });
+    toast({ title: "Exam and all related data removed 🗑️" });
     setExams((prev) => prev.filter((e) => e.id !== examId));
   };
 
