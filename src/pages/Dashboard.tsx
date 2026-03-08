@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
@@ -11,7 +12,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { format, differenceInDays, parseISO } from "date-fns";
 import {
   Target, Trophy, CheckCircle2, Clock, XCircle, Loader2,
-  ChevronDown, ChevronRight, BookMarked,
+  ChevronDown, ChevronRight, BookMarked, Download,
 } from "lucide-react";
 import CalendarHeatmap from "@/components/CalendarHeatmap";
 
@@ -99,6 +100,35 @@ const Dashboard = () => {
     });
   };
 
+  const downloadSyllabus = () => {
+    const exam = exams.find((e) => e.id === selectedExamId);
+    if (!exam?.syllabus) {
+      toast({ title: "No syllabus available", variant: "destructive" });
+      return;
+    }
+    const syllabus = exam.syllabus as { subjects?: { name: string; topics: { name: string; subtopics: string[] }[] }[] };
+    let text = `${exam.exam_name} — Complete Syllabus\n${"=".repeat(50)}\n\n`;
+    syllabus.subjects?.forEach((subject, si) => {
+      text += `${si + 1}. ${subject.name}\n${"-".repeat(40)}\n`;
+      subject.topics.forEach((topic, ti) => {
+        text += `   ${si + 1}.${ti + 1} ${topic.name}\n`;
+        topic.subtopics?.forEach((st) => {
+          text += `      • ${st}\n`;
+        });
+      });
+      text += "\n";
+    });
+
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${exam.exam_name.replace(/\s+/g, "_")}_Syllabus.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast({ title: "Syllabus downloaded! 📥" });
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
@@ -138,7 +168,7 @@ const Dashboard = () => {
   const allDates = Object.keys(tasksByDate).sort();
 
   return (
-    <div className="p-4 md:p-6 max-w-4xl mx-auto space-y-4">
+    <div className="p-4 md:p-6 max-w-4xl mx-auto space-y-4 pb-24">
       {/* Greeting */}
       <div>
         <h1 className="text-xl font-display font-black">
@@ -251,54 +281,60 @@ const Dashboard = () => {
         </TabsContent>
 
         <TabsContent value="syllabus" className="mt-3 space-y-2">
+          {/* Download button */}
           {syllabus?.subjects?.length ? (
-            syllabus.subjects.map((subject, si) => (
-              <Card key={si} className="border-0 shadow-sm overflow-hidden">
-                <button
-                  onClick={() => toggleSubject(subject.name)}
-                  className="w-full text-left p-3 flex items-center justify-between hover:bg-muted/50 transition-colors"
-                >
-                  <div className="flex items-center gap-2">
-                    <BookMarked className="h-4 w-4 text-primary" />
-                    <span className="font-display font-bold text-sm">{subject.name}</span>
-                    <span className="text-[10px] text-muted-foreground">({subject.topics.length})</span>
-                  </div>
-                  {expandedSubjects.has(subject.name) ? (
-                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                  ) : (
-                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                  )}
-                </button>
-                <AnimatePresence>
-                  {expandedSubjects.has(subject.name) && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="overflow-hidden"
-                    >
-                      <div className="px-3 pb-3 space-y-1.5">
-                        {subject.topics.map((topic, ti) => (
-                          <div key={ti} className="pl-3 border-l-2 border-primary/20">
-                            <p className="font-medium text-xs">{topic.name}</p>
-                            {topic.subtopics?.length > 0 && (
-                              <ul className="mt-0.5 space-y-0.5">
-                                {topic.subtopics.map((st, sti) => (
-                                  <li key={sti} className="text-[10px] text-muted-foreground pl-2.5 relative before:content-['•'] before:absolute before:left-0 before:text-primary">
-                                    {st}
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </Card>
-            ))
+            <>
+              <Button onClick={downloadSyllabus} variant="outline" size="sm" className="w-full gap-2">
+                <Download className="h-4 w-4" /> Download Syllabus
+              </Button>
+              {syllabus.subjects.map((subject, si) => (
+                <Card key={si} className="border-0 shadow-sm overflow-hidden">
+                  <button
+                    onClick={() => toggleSubject(subject.name)}
+                    className="w-full text-left p-3 flex items-center justify-between hover:bg-muted/50 transition-colors"
+                  >
+                    <div className="flex items-center gap-2">
+                      <BookMarked className="h-4 w-4 text-primary" />
+                      <span className="font-display font-bold text-sm">{subject.name}</span>
+                      <span className="text-[10px] text-muted-foreground">({subject.topics.length})</span>
+                    </div>
+                    {expandedSubjects.has(subject.name) ? (
+                      <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                    ) : (
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                    )}
+                  </button>
+                  <AnimatePresence>
+                    {expandedSubjects.has(subject.name) && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-3 pb-3 space-y-1.5">
+                          {subject.topics.map((topic, ti) => (
+                            <div key={ti} className="pl-3 border-l-2 border-primary/20">
+                              <p className="font-medium text-xs">{topic.name}</p>
+                              {topic.subtopics?.length > 0 && (
+                                <ul className="mt-0.5 space-y-0.5">
+                                  {topic.subtopics.map((st, sti) => (
+                                    <li key={sti} className="text-[10px] text-muted-foreground pl-2.5 relative before:content-['•'] before:absolute before:left-0 before:text-primary">
+                                      {st}
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </Card>
+              ))}
+            </>
           ) : (
             <Card className="border-0 shadow-sm">
               <CardContent className="p-6 text-center text-sm text-muted-foreground">

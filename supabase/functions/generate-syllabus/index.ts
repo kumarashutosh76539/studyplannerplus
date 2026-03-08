@@ -29,15 +29,28 @@ serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: "google/gemini-2.5-flash",
         messages: [
           {
             role: "system",
-            content: `You are an expert on Indian competitive exam syllabi. Return a JSON object with the full syllabus. ${langInstruction}`
+            content: `You are an expert on Indian competitive exam syllabi. You have up-to-date knowledge of the LATEST official syllabus for all Indian government exams as of 2025-2026.
+IMPORTANT: Generate the COMPLETE and LATEST official syllabus. Do NOT skip any subject. For exams like UP Lekhpal, UPSC, SSC, Banking etc., include ALL subjects such as:
+- Mathematics/Quantitative Aptitude/गणित
+- General Knowledge/सामान्य ज्ञान
+- Hindi/हिंदी
+- Reasoning/तर्कशक्ति
+- General Science/सामान्य विज्ञान
+- Computer Knowledge (if applicable)
+- Revenue/Village related knowledge (if applicable for Lekhpal/Patwari)
+- Any other subject that is part of the official exam pattern.
+${langInstruction}`
           },
           {
             role: "user",
-            content: `Generate the complete syllabus for the ${examName} exam. ${langInstruction}
+            content: `Generate the COMPLETE and UP-TO-DATE syllabus for the "${examName}" exam as per the LATEST notification/pattern (2025-2026). ${langInstruction}
+
+CRITICAL: Include ALL subjects. Do not miss Mathematics/Quantitative Aptitude or any other subject. Cover every subject mentioned in the official exam pattern.
+
 Return ONLY a valid JSON object with this structure:
 {
   "subjects": [
@@ -52,14 +65,14 @@ Return ONLY a valid JSON object with this structure:
     }
   ]
 }
-Include ALL subjects and topics that are part of the official ${examName} syllabus. Be comprehensive.`
+Include ALL subjects and topics that are part of the official ${examName} syllabus. Be comprehensive and accurate.`
           }
         ],
         tools: [{
           type: "function",
           function: {
             name: "return_syllabus",
-            description: "Return the complete exam syllabus",
+            description: "Return the complete exam syllabus with ALL subjects including Mathematics",
             parameters: {
               type: "object",
               properties: {
