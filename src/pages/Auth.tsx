@@ -9,6 +9,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { useToast } from "@/hooks/use-toast";
+import PasswordStrength from "@/components/PasswordStrength";
 import { motion, AnimatePresence } from "framer-motion";
 import { LogIn, UserPlus, CalendarIcon, Phone, ArrowLeft, Mail, Lock, User, ShieldCheck, Loader2, KeyRound, CheckCircle2 } from "lucide-react";
 import { format } from "date-fns";
@@ -350,7 +351,8 @@ const Auth = () => {
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} required className="h-11 pl-10" />
                     </div>
-                    <PasswordInput placeholder="Password (min 6 characters)" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} className="h-11" />
+                    <PasswordInput placeholder="Password (min 8 characters)" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} className="h-11" />
+                    {view === "signup" && <PasswordStrength password={password} />}
                     {view === "login" && (
                       <div className="text-right -mt-1">
                         <button type="button" onClick={() => setView("forgot")} className="text-xs text-primary hover:text-primary/80 transition-colors font-medium">Forgot password?</button>
