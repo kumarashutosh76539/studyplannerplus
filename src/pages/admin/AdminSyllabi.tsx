@@ -552,7 +552,7 @@ const AdminSyllabi = () => {
       <Tabs value={viewTab} onValueChange={setViewTab} className="mb-4">
         <TabsList className="w-full">
           <TabsTrigger value="official" className="flex-1 text-xs">✅ Official ({syllabi.length})</TabsTrigger>
-          <TabsTrigger value="ai" className="flex-1 text-xs">🤖 AI-Generated ({aiSyllabi.length})</TabsTrigger>
+          <TabsTrigger value="ai" className="flex-1 text-xs">📝 Auto-Generated ({aiSyllabi.length})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="official" className="mt-4">
