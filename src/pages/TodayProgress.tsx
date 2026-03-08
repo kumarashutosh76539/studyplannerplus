@@ -395,7 +395,7 @@ const TodayProgress = () => {
             <span className="text-sm font-bold text-primary">{completed}/{activeTasks.length}</span>
           </div>
           <Progress value={percent} className="h-3 mb-2" />
-          {percent === 100 && tasks.length > 0 && (
+          {percent === 100 && activeTasks.length > 0 && (
             <div className="flex items-center gap-2 text-success text-sm font-medium mt-2">
               <Trophy className="h-4 w-4" /> All tasks completed for today! 🎉
             </div>
