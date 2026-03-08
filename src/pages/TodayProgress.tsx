@@ -89,23 +89,19 @@ const TodayProgress = () => {
     });
   };
 
-  const handleMarkCompleted = async (task: DailyTask) => {
-    await supabase.from("daily_tasks").update({
-      status: "completed",
-      completed_at: new Date().toISOString(),
-    }).eq("id", task.id);
-    toast({ title: "Topic completed! ✅", description: `"${task.topic}" marked as done.` });
-    fetchTodayTasks();
+  const handleMarkCompleted = (task: DailyTask) => {
+    // Instead of directly completing, launch the quiz
+    setQuizTask(task);
   };
 
   const canRetry = (task: DailyTask): boolean => {
     if (task.status !== "failed" || !task.failed_at) return false;
-    return differenceInHours(new Date(), new Date(task.failed_at)) >= 3;
+    return differenceInHours(new Date(), new Date(task.failed_at)) >= 2;
   };
 
   const getRetryTimeLeft = (task: DailyTask): string => {
     if (!task.failed_at) return "";
-    const minutesLeft = Math.max(0, Math.ceil((3 * 60) - ((Date.now() - new Date(task.failed_at).getTime()) / 60000)));
+    const minutesLeft = Math.max(0, Math.ceil((2 * 60) - ((Date.now() - new Date(task.failed_at).getTime()) / 60000)));
     if (minutesLeft <= 0) return "";
     const h = Math.floor(minutesLeft / 60);
     const m = minutesLeft % 60;
@@ -124,7 +120,7 @@ const TodayProgress = () => {
         status: "failed", quiz_score: score,
         failed_at: new Date().toISOString(),
       }).eq("id", taskId);
-      toast({ title: `Score: ${score}% ⚠️`, description: "Retry after 3 hours.", variant: "destructive" });
+      toast({ title: `Score: ${score}% ⚠️`, description: "Re-study this topic. Retry after 2 hours.", variant: "destructive" });
     }
     setQuizTask(null);
     fetchTodayTasks();

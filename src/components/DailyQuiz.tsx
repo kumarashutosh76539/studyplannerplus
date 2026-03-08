@@ -81,7 +81,7 @@ const DailyQuiz = ({ task, onComplete, onBack }: DailyQuizProps) => {
       // Calculate score
       const correct = newAnswers.filter((a, i) => a === questions[i].correct).length;
       const scorePercent = Math.round((correct / questions.length) * 100);
-      const passed = scorePercent >= 50;
+      const passed = correct >= 10;
 
       // Save to DB
       if (user) {
@@ -129,7 +129,7 @@ const DailyQuiz = ({ task, onComplete, onBack }: DailyQuizProps) => {
   if (showResult) {
     const correct = answers.filter((a, i) => a === questions[i].correct).length;
     const scorePercent = Math.round((correct / questions.length) * 100);
-    const passed = scorePercent >= 50;
+    const passed = correct >= 10;
 
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
@@ -146,7 +146,7 @@ const DailyQuiz = ({ task, onComplete, onBack }: DailyQuizProps) => {
               </p>
               {!passed && (
                 <p className="mt-4 text-sm text-destructive font-medium">
-                  ⚠️ Re-study this topic. You can retry the quiz after 3 hours.
+                  ⚠️ You need at least 10/15 correct. Re-study this topic and retry after 2 hours.
                 </p>
               )}
             </CardContent>
