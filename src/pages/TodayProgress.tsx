@@ -451,6 +451,24 @@ const TodayProgress = () => {
                 <Sparkles className="h-4 w-4 text-accent" />
                 AI Study Plan
               </SheetTitle>
+              {planContent && !planLoading && (
+                <Button
+                  size="sm"
+                  variant={planSaved ? "secondary" : "default"}
+                  className="h-8 text-xs gap-1.5"
+                  onClick={savePlan}
+                  disabled={planSaved || planSaving}
+                >
+                  {planSaving ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : planSaved ? (
+                    <Check className="h-3 w-3" />
+                  ) : (
+                    <Save className="h-3 w-3" />
+                  )}
+                  {planSaved ? "Saved" : "Save"}
+                </Button>
+              )}
             </div>
             <p className="text-xs text-muted-foreground text-left">{planTopic}</p>
           </SheetHeader>
