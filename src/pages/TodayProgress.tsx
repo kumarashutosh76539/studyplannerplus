@@ -7,7 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { format, differenceInHours } from "date-fns";
-import { CheckCircle2, XCircle, RefreshCw, BookCheck, Loader2, Trophy, ChevronDown, ChevronRight, Info, Sparkles, X } from "lucide-react";
+import { CheckCircle2, XCircle, RefreshCw, BookCheck, Loader2, Trophy, ChevronDown, ChevronRight, Info, Sparkles, Save, Check } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import DailyQuiz from "@/components/DailyQuiz";
 import BookmarkButton from "@/components/BookmarkButton";
@@ -60,6 +60,9 @@ const TodayProgress = () => {
   const [planTopic, setPlanTopic] = useState("");
   const [planContent, setPlanContent] = useState("");
   const [planLoading, setPlanLoading] = useState(false);
+  const [planTask, setPlanTask] = useState<DailyTask | null>(null);
+  const [planSaved, setPlanSaved] = useState(false);
+  const [planSaving, setPlanSaving] = useState(false);
 
   const today = format(new Date(), "yyyy-MM-dd");
 
@@ -157,10 +160,12 @@ const TodayProgress = () => {
   const generateTopicPlan = async (task: DailyTask) => {
     if (isSpecialDay(task.topic)) return;
     
+    setPlanTask(task);
     setPlanTopic(task.topic);
     setPlanContent("");
     setPlanOpen(true);
     setPlanLoading(true);
+    setPlanSaved(false);
 
     try {
       const subtopics = subtopicMap[task.id]?.subtopics || [];
@@ -247,6 +252,25 @@ const TodayProgress = () => {
     } finally {
       setPlanLoading(false);
     }
+  };
+
+  const savePlan = async () => {
+    if (!user || !planTask || !planContent || planSaving) return;
+    setPlanSaving(true);
+    const { error } = await supabase.from("saved_topic_plans" as any).insert({
+      user_id: user.id,
+      exam_id: planTask.exam_id,
+      topic: planTask.topic,
+      subject: planTask.subject,
+      plan_content: planContent,
+    } as any);
+    if (error) {
+      toast({ title: "Failed to save plan", variant: "destructive" });
+    } else {
+      setPlanSaved(true);
+      toast({ title: "Study plan saved! 📌" });
+    }
+    setPlanSaving(false);
   };
 
   if (quizTask) {
@@ -427,6 +451,24 @@ const TodayProgress = () => {
                 <Sparkles className="h-4 w-4 text-accent" />
                 AI Study Plan
               </SheetTitle>
+              {planContent && !planLoading && (
+                <Button
+                  size="sm"
+                  variant={planSaved ? "secondary" : "default"}
+                  className="h-8 text-xs gap-1.5"
+                  onClick={savePlan}
+                  disabled={planSaved || planSaving}
+                >
+                  {planSaving ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : planSaved ? (
+                    <Check className="h-3 w-3" />
+                  ) : (
+                    <Save className="h-3 w-3" />
+                  )}
+                  {planSaved ? "Saved" : "Save"}
+                </Button>
+              )}
             </div>
             <p className="text-xs text-muted-foreground text-left">{planTopic}</p>
           </SheetHeader>
