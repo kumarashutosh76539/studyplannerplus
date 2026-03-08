@@ -601,7 +601,7 @@ const AdminSyllabi = () => {
             <Card className="border-0 shadow-sm">
               <CardContent className="py-12 text-center">
                 <BookOpen className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
-                <p className="text-sm text-muted-foreground">No AI-generated syllabi found from user exams.</p>
+                <p className="text-sm text-muted-foreground">No auto-generated syllabi found from user exams.</p>
               </CardContent>
             </Card>
           ) : (
