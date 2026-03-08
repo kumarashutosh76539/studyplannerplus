@@ -11,8 +11,8 @@ import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { format, differenceInDays, parseISO } from "date-fns";
 
-const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
-const isRestDay = (topic: string) => REST_DAY_PATTERNS.test(topic.trim());
+const SPECIAL_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息|revision|review|revise|final\s*revision|recap|pre[\s-]*exam|exam\s*prep|last[\s-]*minute|mock\s*test|practice\s*test)/i;
+const isSpecialDay = (topic: string) => SPECIAL_DAY_PATTERNS.test(topic.trim());
 import {
   Target, Trophy, CheckCircle2, Clock, XCircle, Loader2,
   ChevronDown, ChevronRight, BookMarked, Download,
@@ -53,6 +53,7 @@ const Dashboard = () => {
   const [exams, setExams] = useState<Exam[]>([]);
   const [selectedExamId, setSelectedExamId] = useState<string>("");
   const [tasks, setTasks] = useState<DailyTask[]>([]);
+  const [allTasks, setAllTasks] = useState<DailyTask[]>([]);
   const [loading, setLoading] = useState(true);
   const [expandedSubjects, setExpandedSubjects] = useState<Set<string>>(new Set());
   const [activeTab, setActiveTab] = useState("schedule");
@@ -89,7 +90,8 @@ const Dashboard = () => {
     const { data: allTasks } = await supabase
       .from("daily_tasks").select("*").eq("exam_id", examId)
       .order("task_date", { ascending: true });
-    setTasks(((allTasks || []) as DailyTask[]).filter(t => !isRestDay(t.topic)));
+    setAllTasks((allTasks || []) as DailyTask[]);
+    setTasks(((allTasks || []) as DailyTask[]).filter(t => !isSpecialDay(t.topic)));
   };
 
   const handleExamSwitch = async (examId: string) => {
@@ -235,7 +237,7 @@ const Dashboard = () => {
       <MotivationalQuote />
 
       {/* Heatmap */}
-      <CalendarHeatmap tasks={tasks} />
+      <CalendarHeatmap tasks={allTasks} />
 
       {/* Weekly Stats */}
       <WeeklyStats examId={selectedExamId} />
