@@ -32,14 +32,14 @@ const Auth = () => {
           password,
           options: {
             data: { full_name: fullName },
-            emailRedirectTo: window.location.origin,
           },
         });
         if (error) throw error;
         toast({
-          title: "Check your email! 📧",
-          description: "We sent you a verification link. Please verify to continue.",
+          title: "Account created! 🎉",
+          description: "Welcome to StudyPilot! Let's set up your exam.",
         });
+        navigate("/setup");
       }
     } catch (error: any) {
       toast({
