@@ -15,6 +15,10 @@ import {
   ChevronDown, ChevronRight, BookMarked, Download,
 } from "lucide-react";
 import CalendarHeatmap from "@/components/CalendarHeatmap";
+import MotivationalQuote from "@/components/MotivationalQuote";
+import WeeklyStats from "@/components/WeeklyStats";
+import StudyTimer from "@/components/StudyTimer";
+import BookmarkButton from "@/components/BookmarkButton";
 
 interface DailyTask {
   id: string;
