@@ -66,6 +66,8 @@ const TodayProgress = () => {
   const [expandedTasks, setExpandedTasks] = useState<Set<string>>(new Set());
   const [subtopicMap, setSubtopicMap] = useState<Record<string, SubtopicInfo>>({});
   const [examMediums, setExamMediums] = useState<Record<string, string>>({});
+  const [showMockTest, setShowMockTest] = useState(false);
+  const [mockTestExamInfo, setMockTestExamInfo] = useState<{ examId: string; examName: string } | null>(null);
 
   // Topic plan state
   const [planOpen, setPlanOpen] = useState(false);
