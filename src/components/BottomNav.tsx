@@ -44,9 +44,9 @@ const BottomNav = () => {
                   </div>
                 )
               ) : (
-                <item.icon className={cn("h-[20px] w-[20px]", isActive ? "stroke-[2.5]" : "stroke-[1.8]")} />
+                <item.icon className={cn("h-[22px] w-[22px]", isActive ? "stroke-[3]" : "stroke-[2.5]")} />
               )}
-              <span className={cn("text-[10px] leading-tight", isActive ? "font-semibold" : "font-medium")}>
+              <span className={cn("text-[10px] leading-tight", isActive ? "font-extrabold" : "font-bold")}>
                 {item.label}
               </span>
             </button>
