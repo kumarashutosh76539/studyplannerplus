@@ -1,21 +1,26 @@
 import { useMemo, useState } from "react";
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, subMonths, addMonths, isSameMonth, isAfter } from "date-fns";
+import { format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, subMonths, addMonths, isBefore, isAfter } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Flame, X, CheckCircle2, XCircle, Clock } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
+const REST_DAY_CONTAINS = /(विश्राम|आराम\s*दिन|छुट्टी|no\s*study)/i;
+
 const REVISION_PATTERNS = /^(final\s*revision|revision|revise|review\s*all)/i;
+const REVISION_CONTAINS = /(रिवीजन|पुनरीक्षण|revision|mock\s*test|मॉक\s*टेस्ट|समग्र\s*अभ्यास)/i;
+
 const PREEXAM_PATTERNS = /^(pre[- ]?exam|exam\s*prep|last[- ]?minute|exam\s*day)/i;
+const PREEXAM_CONTAINS = /(परीक्षा\s*पूर्व|परीक्षा\s*के\s*लिए\s*आवश्यक|परीक्षा\s*केंद्र|एडमिट\s*कार्ड|pre[- ]?exam|exam\s*prep)/i;
 
 type DayType = "rest" | "revision" | "preexam" | "normal";
 
 const getDayType = (topic: string): DayType => {
   const t = topic.trim();
-  if (REST_DAY_PATTERNS.test(t)) return "rest";
-  if (REVISION_PATTERNS.test(t)) return "revision";
-  if (PREEXAM_PATTERNS.test(t)) return "preexam";
+  if (REST_DAY_PATTERNS.test(t) || REST_DAY_CONTAINS.test(t)) return "rest";
+  if (PREEXAM_PATTERNS.test(t) || PREEXAM_CONTAINS.test(t)) return "preexam";
+  if (REVISION_PATTERNS.test(t) || REVISION_CONTAINS.test(t)) return "revision";
   return "normal";
 };
 
