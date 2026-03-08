@@ -80,11 +80,11 @@ const ResetPassword = () => {
               <form onSubmit={handleReset} className="space-y-3">
                 <div>
                   <label className="text-xs font-medium mb-1 block text-muted-foreground">New Password</label>
-                  <Input type="password" placeholder="Min 6 characters" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} className="h-11" />
+                  <PasswordInput placeholder="Min 6 characters" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} className="h-11" />
                 </div>
                 <div>
                   <label className="text-xs font-medium mb-1 block text-muted-foreground">Confirm Password</label>
-                  <Input type="password" placeholder="Re-enter password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={6} className="h-11" />
+                  <PasswordInput placeholder="Re-enter password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={6} className="h-11" />
                 </div>
                 <Button type="submit" className="w-full h-12 gradient-primary" disabled={loading}>
                   {loading ? "Updating..." : "Update Password"}

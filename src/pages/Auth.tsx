@@ -165,7 +165,7 @@ const Auth = () => {
                   </div>
                   <div>
                     <label className="text-xs font-medium mb-1 block text-muted-foreground">Password</label>
-                    <Input type="password" placeholder="Min 6 characters" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} className="h-11" />
+                    <PasswordInput placeholder="Min 6 characters" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} className="h-11" />
                   </div>
                   {view === "login" && (
                     <div className="text-right">
