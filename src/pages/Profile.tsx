@@ -61,6 +61,10 @@ const Profile = () => {
   };
 
   const handleChangePassword = async () => {
+    if (!oldPassword) {
+      toast({ title: "Enter current password", variant: "destructive" });
+      return;
+    }
     if (newPassword.length < 6) {
       toast({ title: "Password too short", description: "Minimum 6 characters required.", variant: "destructive" });
       return;
@@ -70,11 +74,24 @@ const Profile = () => {
       return;
     }
     setPasswordLoading(true);
+
+    // Verify old password by re-signing in
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email: user?.email || "",
+      password: oldPassword,
+    });
+    if (signInError) {
+      toast({ title: "Current password is incorrect", variant: "destructive" });
+      setPasswordLoading(false);
+      return;
+    }
+
     const { error } = await supabase.auth.updateUser({ password: newPassword });
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } else {
       toast({ title: "Password changed! 🔒" });
+      setOldPassword("");
       setNewPassword("");
       setConfirmPassword("");
       setPasswordDialogOpen(false);
