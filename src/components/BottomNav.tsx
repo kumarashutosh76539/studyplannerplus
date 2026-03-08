@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { Home, CalendarCheck, BarChart3, BookOpen, User, Shield } from "lucide-react";
+import { Home, CalendarCheck, BarChart3, FileText, User, Shield } from "lucide-react";
 import { useAdminRole } from "@/hooks/useAdminRole";
 import { useAvatar } from "@/hooks/useAvatar";
 import { cn } from "@/lib/utils";
