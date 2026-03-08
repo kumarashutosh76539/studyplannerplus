@@ -629,6 +629,16 @@ const AdminSyllabi = () => {
                             View
                           </Button>
                           <Button
+                            variant="outline"
+                            size="sm"
+                            className="text-xs h-8"
+                            disabled={regenerating === ai.exam_name}
+                            onClick={() => handleRegenerateAiSyllabus(ai)}
+                          >
+                            {regenerating === ai.exam_name ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <RefreshCw className="h-3 w-3 mr-1" />}
+                            Regenerate
+                          </Button>
+                          <Button
                             size="sm"
                             className="text-xs h-8 gradient-primary"
                             onClick={() => handleAdoptAiSyllabus(ai)}
