@@ -8,7 +8,7 @@ const BottomNav = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { isAdmin } = useAdminRole();
-  const { avatarUrl } = useAvatar();
+  const { avatarUrl, initials } = useAvatar();
 
   const navItems = [
     { icon: Home, label: "Home", path: "/dashboard" },
