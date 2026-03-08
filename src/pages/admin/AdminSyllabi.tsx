@@ -245,6 +245,7 @@ const AdminSyllabi = () => {
   const [saving, setSaving] = useState(false);
   const [viewSyllabusDialog, setViewSyllabusDialog] = useState(false);
   const [viewingSyllabus, setViewingSyllabus] = useState<{ exam_name: string; subjects: Subject[] } | null>(null);
+  const [regenerating, setRegenerating] = useState<string | null>(null);
 
   const fetchAll = async () => {
     const [officialRes, examsRes] = await Promise.all([
