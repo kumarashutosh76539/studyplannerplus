@@ -12,17 +12,10 @@ serve(async (req) => {
   }
 
   try {
-    const { email, otp, newPassword } = await req.json();
+    const { email, otp, newPassword, action } = await req.json();
 
-    if (!email || !otp || !newPassword) {
-      return new Response(JSON.stringify({ error: "Email, OTP, and new password are required" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    if (newPassword.length < 6) {
-      return new Response(JSON.stringify({ error: "Password must be at least 6 characters" }), {
+    if (!email || !otp) {
+      return new Response(JSON.stringify({ error: "Email and OTP are required" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -51,6 +44,28 @@ serve(async (req) => {
     if (new Date(otpRecord.expires_at) < new Date()) {
       await supabase.from("email_otps").delete().eq("id", otpRecord.id);
       return new Response(JSON.stringify({ error: "OTP has expired. Please request a new one." }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // If verify-only, just confirm the OTP is valid without consuming it
+    if (action === "verify-only") {
+      return new Response(JSON.stringify({ success: true, message: "OTP verified" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Full reset: require newPassword
+    if (!newPassword) {
+      return new Response(JSON.stringify({ error: "New password is required" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (newPassword.length < 6) {
+      return new Response(JSON.stringify({ error: "Password must be at least 6 characters" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
