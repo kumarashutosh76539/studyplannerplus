@@ -329,7 +329,10 @@ const Dashboard = () => {
                         <div className="px-3 pb-3 space-y-1.5">
                           {subject.topics.map((topic, ti) => (
                             <div key={ti} className="pl-3 border-l-2 border-primary/20">
-                              <p className="font-medium text-xs">{topic.name}</p>
+                              <div className="flex items-center justify-between">
+                                <p className="font-medium text-xs">{topic.name}</p>
+                                <BookmarkButton examId={selectedExamId} subject={subject.name} topic={topic.name} />
+                              </div>
                               {topic.subtopics?.length > 0 && (
                                 <ul className="mt-0.5 space-y-0.5">
                                   {topic.subtopics.map((st, sti) => (
