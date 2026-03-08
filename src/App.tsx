@@ -14,6 +14,7 @@ import Dashboard from "./pages/Dashboard";
 import MyExams from "./pages/MyExams";
 import TodayProgress from "./pages/TodayProgress";
 import Profile from "./pages/Profile";
+import Bookmarks from "./pages/Bookmarks";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Terms from "./pages/Terms";
 import ResetPassword from "./pages/ResetPassword";
@@ -66,6 +67,7 @@ const App = () => (
               <Route path="/my-exams" element={<ProtectedWithLayout><MyExams /></ProtectedWithLayout>} />
               <Route path="/today" element={<ProtectedWithLayout><TodayProgress /></ProtectedWithLayout>} />
               <Route path="/profile" element={<ProtectedWithLayout><Profile /></ProtectedWithLayout>} />
+              <Route path="/bookmarks" element={<ProtectedWithLayout><Bookmarks /></ProtectedWithLayout>} />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/terms" element={<Terms />} />

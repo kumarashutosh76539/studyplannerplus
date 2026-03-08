@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { format, differenceInHours } from "date-fns";
 import { CheckCircle2, XCircle, RefreshCw, BookCheck, Loader2, Trophy, ChevronDown, ChevronRight, Info } from "lucide-react";
 import DailyQuiz from "@/components/DailyQuiz";
+import BookmarkButton from "@/components/BookmarkButton";
 
 interface DailyTask {
   id: string;
@@ -194,6 +195,7 @@ const TodayProgress = () => {
                         )}
                       </div>
                       <p className="font-medium text-sm leading-snug">{task.topic}</p>
+                      <BookmarkButton examId={task.exam_id} subject={task.subject || "General"} topic={task.topic} />
                       {task.quiz_score !== null && (
                         <p className="text-xs text-muted-foreground mt-0.5">Quiz: {task.quiz_score}%</p>
                       )}
