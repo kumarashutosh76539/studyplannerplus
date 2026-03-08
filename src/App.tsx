@@ -13,6 +13,8 @@ import Dashboard from "./pages/Dashboard";
 import MyExams from "./pages/MyExams";
 import TodayProgress from "./pages/TodayProgress";
 import Profile from "./pages/Profile";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import Terms from "./pages/Terms";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
