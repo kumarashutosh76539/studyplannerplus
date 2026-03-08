@@ -509,6 +509,7 @@ const TodayProgress = () => {
                 prose-li:text-foreground/80 prose-li:text-sm
                 prose-strong:text-foreground
                 prose-ul:my-1 prose-ol:my-1
+                prose-blockquote:border-l-4 prose-blockquote:border-accent prose-blockquote:bg-accent/10 prose-blockquote:rounded-r-lg prose-blockquote:py-2 prose-blockquote:px-4 prose-blockquote:not-italic prose-blockquote:text-accent-foreground
               ">
                 <ReactMarkdown>{planContent}</ReactMarkdown>
               </div>
