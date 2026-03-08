@@ -181,9 +181,14 @@ const ExamSetup = () => {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="flex items-center justify-between mb-1">
             <h1 className="text-2xl font-display font-black gradient-text">Set Up Your Exam 🎯</h1>
-            <Button variant="ghost" size="icon" onClick={() => navigate("/dashboard")} className="text-muted-foreground">
-              <Home className="h-5 w-5" />
-            </Button>
+            <div className="flex items-center gap-1">
+              <Button variant="ghost" size="icon" onClick={() => navigate("/dashboard")} className="text-muted-foreground">
+                <Home className="h-5 w-5" />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={async () => { await supabase.auth.signOut(); navigate("/auth"); }} className="text-muted-foreground hover:text-destructive">
+                <LogOut className="h-5 w-5" />
+              </Button>
+            </div>
           </div>
           <p className="text-sm text-muted-foreground mb-6">Personalized study plan ({examCount}/3 exams)</p>
 
