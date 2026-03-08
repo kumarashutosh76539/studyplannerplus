@@ -1,23 +1,26 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { Home, BookOpen, CalendarCheck, User } from "lucide-react";
+import { Home, BookOpen, CalendarCheck, User, Shield } from "lucide-react";
+import { useAdminRole } from "@/hooks/useAdminRole";
 import { cn } from "@/lib/utils";
-
-const navItems = [
-  { icon: Home, label: "Home", path: "/dashboard" },
-  { icon: BookOpen, label: "My Exams", path: "/my-exams" },
-  { icon: CalendarCheck, label: "Today", path: "/today" },
-  { icon: User, label: "Profile", path: "/profile" },
-];
 
 const BottomNav = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { isAdmin } = useAdminRole();
+
+  const navItems = [
+    { icon: Home, label: "Home", path: "/dashboard" },
+    { icon: BookOpen, label: "My Exams", path: "/my-exams" },
+    { icon: CalendarCheck, label: "Today", path: "/today" },
+    { icon: User, label: "Profile", path: "/profile" },
+    ...(isAdmin ? [{ icon: Shield, label: "Admin", path: "/admin" }] : []),
+  ];
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border shadow-lg md:hidden">
       <div className="flex items-center justify-around h-16 px-2 safe-area-bottom">
         {navItems.map((item) => {
-          const isActive = location.pathname === item.path;
+          const isActive = location.pathname === item.path || (item.path === "/admin" && location.pathname.startsWith("/admin"));
           return (
             <button
               key={item.path}
