@@ -16,7 +16,7 @@ const faqs = [
   },
   {
     q: "What happens if I fail the quiz?",
-    a: "Don't worry! If you score below 60%, the topic is marked for re-study. You can retry the quiz after 2 hours. Use this time to review the topic using the AI Study Plan feature."
+    a: "Don't worry! If you score below 60%, the topic is marked for re-study. You can retry the quiz after 2 hours. Use this time to review the topic using the Study Plan feature."
   },
   {
     q: "What is the Daily Test?",
