@@ -611,39 +611,39 @@ const AdminSyllabi = () => {
                 const hasOfficial = officialExamNames.includes(ai.exam_name);
                 return (
                   <Card key={ai.exam_name} className="border-0 shadow-sm">
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between">
+                    <CardContent className="p-3 md:p-4">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="flex-1 min-w-0 cursor-pointer" onClick={() => handleViewSyllabus(ai.exam_name, ai.syllabus?.subjects || [])}>
-                          <div className="flex items-center gap-2 mb-1 flex-wrap">
-                            <h3 className="font-display font-bold text-sm">{ai.exam_name}</h3>
-                            <Badge variant="outline" className="text-[10px]">{ai.medium}</Badge>
-                            <Badge variant="secondary" className="text-[10px]">🤖 AI</Badge>
-                            {hasOfficial && <Badge className="text-[10px] bg-success/10 text-success border-success/20">Has Official</Badge>}
+                          <div className="flex items-center gap-1.5 md:gap-2 mb-1 flex-wrap">
+                            <h3 className="font-display font-bold text-xs md:text-sm">{ai.exam_name}</h3>
+                            <Badge variant="outline" className="text-[9px] md:text-[10px]">{ai.medium}</Badge>
+                            <Badge variant="secondary" className="text-[9px] md:text-[10px]">🤖 AI</Badge>
+                            {hasOfficial && <Badge className="text-[9px] md:text-[10px] bg-success/10 text-success border-success/20">Has Official</Badge>}
                           </div>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-[11px] md:text-xs text-muted-foreground">
                             {subjectCount} subjects · {ai.user_count} user{ai.user_count > 1 ? "s" : ""} studying
                           </p>
                         </div>
-                        <div className="flex gap-1 flex-shrink-0">
-                          <Button variant="outline" size="sm" className="text-xs h-8" onClick={() => handleViewSyllabus(ai.exam_name, ai.syllabus?.subjects || [])}>
+                        <div className="flex gap-1 flex-shrink-0 flex-wrap">
+                          <Button variant="outline" size="sm" className="text-[10px] md:text-xs h-7 md:h-8" onClick={() => handleViewSyllabus(ai.exam_name, ai.syllabus?.subjects || [])}>
                             View
                           </Button>
                           <Button
                             variant="outline"
                             size="sm"
-                            className="text-xs h-8"
+                            className="text-[10px] md:text-xs h-7 md:h-8"
                             disabled={regenerating === ai.exam_name}
                             onClick={() => handleRegenerateAiSyllabus(ai)}
                           >
                             {regenerating === ai.exam_name ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <RefreshCw className="h-3 w-3 mr-1" />}
-                            Regenerate
+                            Regen
                           </Button>
                           <Button
                             size="sm"
-                            className="text-xs h-8 gradient-primary"
+                            className="text-[10px] md:text-xs h-7 md:h-8 gradient-primary"
                             onClick={() => handleAdoptAiSyllabus(ai)}
                           >
-                            {hasOfficial ? "Update Official" : "Make Official"}
+                            {hasOfficial ? "Update" : "Official"}
                           </Button>
                         </div>
                       </div>
