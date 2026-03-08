@@ -21,11 +21,23 @@ const REVISION_PATTERNS = /^(final\s*revision|revision|revise|review\s*all)/i;
 const PREEXAM_PATTERNS = /^(pre[- ]?exam|exam\s*prep|last[- ]?minute|exam\s*day)/i;
 const PREEXAM_CONTAINS = /(परीक्षा\s*पूर्व|परीक्षा\s*के\s*लिए\s*आवश्यक|परीक्षा\s*केंद्र|एडमिट\s*कार्ड|pre[- ]?exam|exam\s*prep)/i;
 
-const isSpecialDay = (topic: string) => {
+const isRestDay = (topic: string) => {
   const t = topic.trim();
-  return REST_DAY_PATTERNS.test(t) || REST_DAY_CONTAINS.test(t) ||
-    REVISION_PATTERNS.test(t) || REVISION_CONTAINS.test(t) ||
-    PREEXAM_PATTERNS.test(t) || PREEXAM_CONTAINS.test(t);
+  return REST_DAY_PATTERNS.test(t) || REST_DAY_CONTAINS.test(t);
+};
+
+const isRevisionDay = (topic: string) => {
+  const t = topic.trim();
+  return REVISION_PATTERNS.test(t) || REVISION_CONTAINS.test(t);
+};
+
+const isPreExamDay = (topic: string) => {
+  const t = topic.trim();
+  return PREEXAM_PATTERNS.test(t) || PREEXAM_CONTAINS.test(t);
+};
+
+const isSpecialDay = (topic: string) => {
+  return isRestDay(topic) || isRevisionDay(topic) || isPreExamDay(topic);
 };
 
 const getDifficulty = (task: DailyTask): { label: string; color: string } => {
