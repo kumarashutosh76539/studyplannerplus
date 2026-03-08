@@ -11,6 +11,20 @@ import { CheckCircle2, XCircle, RefreshCw, BookCheck, Loader2, Trophy, ChevronDo
 import DailyQuiz from "@/components/DailyQuiz";
 import BookmarkButton from "@/components/BookmarkButton";
 
+const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
+const REST_DAY_CONTAINS = /(विश्राम|आराम\s*दिन|छुट्टी|no\s*study)/i;
+const REVISION_CONTAINS = /(रिवीजन|पुनरीक्षण|revision|mock\s*test|मॉक\s*टेस्ट|समग्र\s*अभ्यास)/i;
+const REVISION_PATTERNS = /^(final\s*revision|revision|revise|review\s*all)/i;
+const PREEXAM_PATTERNS = /^(pre[- ]?exam|exam\s*prep|last[- ]?minute|exam\s*day)/i;
+const PREEXAM_CONTAINS = /(परीक्षा\s*पूर्व|परीक्षा\s*के\s*लिए\s*आवश्यक|परीक्षा\s*केंद्र|एडमिट\s*कार्ड|pre[- ]?exam|exam\s*prep)/i;
+
+const isSpecialDay = (topic: string) => {
+  const t = topic.trim();
+  return REST_DAY_PATTERNS.test(t) || REST_DAY_CONTAINS.test(t) ||
+    REVISION_PATTERNS.test(t) || REVISION_CONTAINS.test(t) ||
+    PREEXAM_PATTERNS.test(t) || PREEXAM_CONTAINS.test(t);
+};
+
 interface DailyTask {
   id: string;
   exam_id: string;
