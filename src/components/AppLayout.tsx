@@ -14,8 +14,12 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
             <SidebarTrigger />
             <NotificationBell />
           </header>
-          {/* Mobile header - notification bell */}
-          <header className="flex md:hidden h-11 items-center justify-end border-b border-border px-3">
+          {/* Mobile header */}
+          <header className="flex md:hidden h-12 items-center justify-between border-b border-border px-3">
+            <div className="flex items-center gap-2">
+              <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-7 w-7 rounded-lg" />
+              <span className="font-display font-black text-sm gradient-text">StudyPlanner+</span>
+            </div>
             <NotificationBell />
           </header>
           <main className="flex-1 pb-20 md:pb-0">
