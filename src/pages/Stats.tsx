@@ -195,6 +195,75 @@ const Stats = () => {
     })).sort((a, b) => b.rate - a.rate);
   }, [tasks]);
 
+  // Overall efficiency score
+  const efficiencyData = useMemo(() => {
+    const completionRate = overviewStats.completionRate;
+    const quizScore = overviewStats.avgQuizScore;
+    const mockAvgScore = mockTestResults.length > 0
+      ? Math.round(mockTestResults.reduce((s, r) => s + (r.score / r.total) * 100, 0) / mockTestResults.length)
+      : 0;
+    const mockAvgConfidence = mockTestResults.length > 0
+      ? Math.round(mockTestResults.reduce((s, r) => s + r.confidence, 0) / mockTestResults.length)
+      : 0;
+    const consistencyScore = mockTestResults.length >= 2
+      ? Math.max(0, 100 - Math.round(
+          mockTestResults.map(r => (r.score / r.total) * 100)
+            .reduce((acc, v, _, arr) => acc + Math.abs(v - arr.reduce((a, b) => a + b, 0) / arr.length), 0) / mockTestResults.length
+        ))
+      : 0;
+
+    // Weighted efficiency: 30% completion, 25% quiz, 25% mock, 10% confidence, 10% consistency
+    const hasQuiz = relevantQuizzes.length > 0;
+    const hasMock = mockTestResults.length > 0;
+    let efficiency = 0;
+    let divisor = 0;
+    if (tasks.length > 0) { efficiency += completionRate * 0.3; divisor += 0.3; }
+    if (hasQuiz) { efficiency += quizScore * 0.25; divisor += 0.25; }
+    if (hasMock) { efficiency += mockAvgScore * 0.25 + mockAvgConfidence * 0.1 + consistencyScore * 0.1; divisor += 0.45; }
+    const overallEfficiency = divisor > 0 ? Math.round(efficiency / divisor) : 0;
+
+    // Trend from last 3 mock tests vs first 3
+    let trend: "improving" | "declining" | "stable" = "stable";
+    if (mockTestResults.length >= 4) {
+      const first3 = mockTestResults.slice(0, 3).reduce((s, r) => s + (r.score / r.total) * 100, 0) / 3;
+      const last3 = mockTestResults.slice(-3).reduce((s, r) => s + (r.score / r.total) * 100, 0) / 3;
+      if (last3 - first3 > 5) trend = "improving";
+      else if (first3 - last3 > 5) trend = "declining";
+    }
+
+    return { overallEfficiency, mockAvgScore, mockAvgConfidence, consistencyScore, trend, completionRate, quizScore };
+  }, [overviewStats, mockTestResults, relevantQuizzes, tasks]);
+
+  // Mock test topic/subject strength from topic_stats
+  const mockSubjectStrength = useMemo(() => {
+    const map = new Map<string, { correct: number; total: number }>();
+    mockTestResults.forEach(r => {
+      if (r.topic_stats && typeof r.topic_stats === "object") {
+        Object.entries(r.topic_stats).forEach(([topic, stats]) => {
+          const s = stats as { correct: number; total: number };
+          if (!s || typeof s.correct !== "number") return;
+          const existing = map.get(topic) || { correct: 0, total: 0 };
+          existing.correct += s.correct;
+          existing.total += s.total;
+          map.set(topic, existing);
+        });
+      }
+    });
+    return Array.from(map.entries())
+      .map(([name, v]) => {
+        const accuracy = v.total > 0 ? Math.round((v.correct / v.total) * 100) : 0;
+        let strength: "weak" | "average" | "strong" = "average";
+        if (accuracy >= 75) strength = "strong";
+        else if (accuracy < 50) strength = "weak";
+        return { name, correct: v.correct, total: v.total, accuracy, strength };
+      })
+      .sort((a, b) => a.accuracy - b.accuracy);
+  }, [mockTestResults]);
+
+  const mockWeak = mockSubjectStrength.filter(s => s.strength === "weak");
+  const mockAverage = mockSubjectStrength.filter(s => s.strength === "average");
+  const mockStrong = mockSubjectStrength.filter(s => s.strength === "strong");
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
