@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
-import { CalendarIcon, Clock, Loader2, BookOpen, Target, Languages } from "lucide-react";
+import { CalendarIcon, Clock, Loader2, BookOpen, Target, Languages, Home } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { cn } from "@/lib/utils";
 
