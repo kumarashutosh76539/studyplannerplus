@@ -7,8 +7,9 @@ import { Input } from "@/components/ui/input";
 import PasswordInput from "@/components/PasswordInput";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "@/components/ThemeProvider";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useAvatar } from "@/hooks/useAvatar";
-import { User, Mail, Save, LogOut, Phone, KeyRound, Shield, FileText, Sun, Moon, Monitor, Calendar, Camera, Loader2 } from "lucide-react";
+import { User, Mail, Save, LogOut, Phone, KeyRound, Shield, FileText, Sun, Moon, Monitor, Calendar, Camera, Loader2, Globe } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
@@ -20,6 +21,7 @@ const Profile = () => {
   const { user, signOut } = useAuth();
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
+  const { language, setLanguage } = useLanguage();
   const { avatarUrl, initials, uploadAvatar } = useAvatar();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [avatarLoading, setAvatarLoading] = useState(false);
@@ -228,6 +230,37 @@ const Profile = () => {
                 </button>
               ))}
             </div>
+          </CardContent>
+        </Card>
+
+        {/* Language */}
+        <Card className="border-0 shadow-lg">
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Globe className="h-5 w-5 text-primary" /> App Language
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-2">
+              {([
+                { value: "english" as const, label: "English", flag: "🇬🇧" },
+                { value: "hindi" as const, label: "हिन्दी", flag: "🇮🇳" },
+              ]).map((opt) => (
+                <button
+                  key={opt.value}
+                  onClick={() => setLanguage(opt.value)}
+                  className={`flex items-center gap-2 p-3 rounded-xl border-2 transition-all ${
+                    language === opt.value
+                      ? "border-primary bg-primary/10"
+                      : "border-border hover:border-primary/40"
+                  }`}
+                >
+                  <span className="text-lg">{opt.flag}</span>
+                  <span className={`text-sm font-semibold ${language === opt.value ? "text-primary" : "text-muted-foreground"}`}>{opt.label}</span>
+                </button>
+              ))}
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-2">This changes the language for AI-generated content like quizzes, flashcards, and study plans.</p>
           </CardContent>
         </Card>
 
