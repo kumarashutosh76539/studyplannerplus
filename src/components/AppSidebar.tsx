@@ -74,7 +74,7 @@ const AppSidebar = () => {
                     ) : (
                       <item.icon className="h-4 w-4 stroke-[1.8]" />
                     )}
-                    <span className="text-[13px] font-medium">{item.title}</span>
+                    <span className="text-[13px] font-semibold">{item.title}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -89,14 +89,14 @@ const AppSidebar = () => {
               <SidebarMenuItem>
                 <SidebarMenuButton onClick={() => handleNav("/setup")}>
                   <Plus className="h-4 w-4 stroke-[1.8]" />
-                  <span className="text-[13px] font-medium">Add New Exam</span>
+                  <span className="text-[13px] font-semibold">Add New Exam</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               {isAdmin && (
                 <SidebarMenuItem>
                   <SidebarMenuButton onClick={() => handleNav("/admin")} className="text-primary">
                     <Shield className="h-4 w-4 stroke-[1.8]" />
-                    <span className="text-[13px] font-medium">Admin Panel</span>
+                    <span className="text-[13px] font-semibold">Admin Panel</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}
@@ -112,7 +112,7 @@ const AppSidebar = () => {
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton isActive={location.pathname === item.url} onClick={() => handleNav(item.url)}>
                     <item.icon className="h-4 w-4 stroke-[1.8]" />
-                    <span className="text-[13px] font-medium">{item.title}</span>
+                    <span className="text-[13px] font-semibold">{item.title}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -127,7 +127,7 @@ const AppSidebar = () => {
           <SidebarMenuItem>
             <SidebarMenuButton onClick={signOut} className="text-destructive hover:text-destructive">
               <LogOut className="h-4 w-4 stroke-[1.8]" />
-              <span className="text-[13px] font-medium">Sign Out</span>
+              <span className="text-[13px] font-semibold">Sign Out</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
