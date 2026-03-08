@@ -1,0 +1,151 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
+import { motion } from "framer-motion";
+import { format, parseISO, differenceInDays } from "date-fns";
+import { Plus, Trash2, Calendar, Clock, BookOpen, Loader2 } from "lucide-react";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+
+interface Exam {
+  id: string;
+  exam_name: string;
+  exam_date: string;
+  hours_per_day: number;
+  days_per_week: number;
+  medium: string;
+  status: string;
+}
+
+const MyExams = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [exams, setExams] = useState<Exam[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchExams();
+  }, [user]);
+
+  const fetchExams = async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from("exams")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
+    setExams((data || []) as Exam[]);
+    setLoading(false);
+  };
+
+  const handleDelete = async (examId: string) => {
+    await supabase.from("daily_tasks").delete().eq("exam_id", examId);
+    await supabase.from("exams").delete().eq("id", examId);
+    toast({ title: "Exam removed 🗑️" });
+    setExams((prev) => prev.filter((e) => e.id !== examId));
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[50vh]">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-4">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-display font-black gradient-text">My Exams</h1>
+        {exams.length < 3 && (
+          <Button onClick={() => navigate("/setup")} size="sm" className="gradient-primary h-10 px-4">
+            <Plus className="h-4 w-4 mr-1" /> Add Exam
+          </Button>
+        )}
+      </div>
+      <p className="text-sm text-muted-foreground">{exams.length}/3 exams</p>
+
+      {exams.length === 0 ? (
+        <Card className="border-0 shadow-md">
+          <CardContent className="p-8 text-center">
+            <BookOpen className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+            <p className="text-muted-foreground mb-4">No exams yet. Set up your first exam!</p>
+            <Button onClick={() => navigate("/setup")} className="gradient-primary h-12 px-6">
+              <Plus className="h-4 w-4 mr-2" /> Create Exam Plan
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        exams.map((exam, i) => {
+          const daysLeft = differenceInDays(parseISO(exam.exam_date), new Date());
+          return (
+            <motion.div key={exam.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
+              <Card className="border-0 shadow-md">
+                <CardContent className="p-4">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1" onClick={() => navigate("/dashboard")} role="button">
+                      <h3 className="font-display font-bold text-lg">{exam.exam_name}</h3>
+                      <div className="flex flex-wrap items-center gap-2 mt-1.5 text-sm text-muted-foreground">
+                        <span className="flex items-center gap-1">
+                          <Calendar className="h-3.5 w-3.5" />
+                          {format(parseISO(exam.exam_date), "MMM d, yyyy")}
+                        </span>
+                        <span>•</span>
+                        <span className="flex items-center gap-1">
+                          <Clock className="h-3.5 w-3.5" />
+                          {exam.hours_per_day}h/day
+                        </span>
+                        <span>•</span>
+                        <span>{exam.medium === "hindi" ? "हिंदी" : "English"}</span>
+                      </div>
+                      <div className="mt-2">
+                        <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${
+                          daysLeft <= 7 ? "bg-destructive/10 text-destructive" :
+                          daysLeft <= 30 ? "bg-accent/20 text-accent-foreground" :
+                          "bg-primary/10 text-primary"
+                        }`}>
+                          {daysLeft > 0 ? `${daysLeft} days left` : "Exam passed"}
+                        </span>
+                      </div>
+                    </div>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10 flex-shrink-0">
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete {exam.exam_name}?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This will permanently delete this exam and all associated data.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction className="bg-destructive text-destructive-foreground" onClick={() => handleDelete(exam.id)}>
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          );
+        })
+      )}
+    </div>
+  );
+};
+
+export default MyExams;

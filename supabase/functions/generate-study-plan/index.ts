@@ -10,7 +10,7 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { examId, examName, examDate, hoursPerDay, daysPerWeek, medium = "english" } = await req.json();
+    const { examId, examName, examDate, hoursPerDay, daysPerWeek, medium = "english", restDays = [] } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
@@ -47,7 +47,8 @@ serve(async (req) => {
 Start date: ${today}
 Exam date: ${examDate}
 Hours per day: ${hoursPerDay}
-Study days per week: ${daysPerWeek} (student may rest on remaining days)
+Study days per week: ${daysPerWeek}
+${restDays.length > 0 ? `Rest days (DO NOT schedule any tasks on these weekdays): ${restDays.join(", ")}` : "Student studies every day."}
 
 Syllabus: ${JSON.stringify(syllabus)}
 
