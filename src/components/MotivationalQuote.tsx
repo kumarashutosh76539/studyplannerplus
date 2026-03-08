@@ -23,7 +23,7 @@ const MotivationalQuote = () => {
 
   const fetchDailyQuote = async () => {
     try {
-      // Try to get today's AI-generated quote
+      // Try to get today's quote
       const today = new Date().toISOString().split("T")[0];
       const { data: existing } = await supabase
         .from("daily_quotes" as any)
@@ -73,7 +73,7 @@ const MotivationalQuote = () => {
             <div>
               <p className="text-xs italic text-foreground/80 leading-relaxed">"{quote.text}"</p>
               <p className="text-[10px] text-muted-foreground mt-1 font-medium">— {quote.author}</p>
-              <p className="text-[9px] text-muted-foreground/60 mt-0.5">✨ AI-generated daily at midnight</p>
+              <p className="text-[9px] text-muted-foreground/60 mt-0.5">✨ Fresh quote every day</p>
             </div>
           </div>
         </CardContent>
