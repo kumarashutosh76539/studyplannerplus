@@ -194,7 +194,7 @@ const Profile = () => {
               </div>
             </div>
             <div>
-              <label className="text-xs font-medium mb-1 block text-muted-foreground">Phone Number</label>
+              <label className="text-xs font-semibold mb-1 block text-muted-foreground">Phone Number</label>
               <div className="relative">
                 <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="+91 9876543210" className="h-11 pl-10" type="tel" />
