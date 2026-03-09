@@ -6,22 +6,6 @@ import { Menu } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useNotificationChecker } from "@/hooks/useNotifications";
 
-const MobileHeader = () => {
-  const { toggleSidebar } = useSidebar();
-  return (
-    <header className="sticky top-0 z-40 flex md:hidden h-14 items-center justify-between border-b border-border bg-card/95 backdrop-blur-lg supports-[backdrop-filter]:bg-card/80 px-4">
-      <div className="flex items-center gap-2.5">
-        <button onClick={toggleSidebar} className="p-2 rounded-lg hover:bg-muted active:scale-95 transition-all">
-          <Menu className="h-5 w-5 text-foreground stroke-[2.5]" />
-        </button>
-        <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-8 w-8 rounded-lg" />
-        <span className="font-display font-extrabold text-[17px] gradient-text tracking-tight">StudyPlanner+</span>
-      </div>
-      <NotificationBell />
-    </header>
-  );
-};
-
 const AppLayout = ({ children }: { children: React.ReactNode }) => {
   useNotificationChecker();
   return (
