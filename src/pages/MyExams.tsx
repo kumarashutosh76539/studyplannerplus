@@ -85,7 +85,7 @@ const MyExams = () => {
         <Card className="border-0 shadow-md">
           <CardContent className="p-8 text-center">
             <BookOpen className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
-            <p className="text-muted-foreground mb-4">No exams yet. Set up your first exam!</p>
+            <p className="text-muted-foreground mb-4 font-medium">No exams yet. Set up your first exam!</p>
             <Button onClick={() => navigate("/setup")} className="gradient-primary h-12 px-6">
               <Plus className="h-4 w-4 mr-2" /> Create Exam Plan
             </Button>
