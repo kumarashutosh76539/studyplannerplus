@@ -171,18 +171,18 @@ const Profile = () => {
           </CardHeader>
           <CardContent className="space-y-3">
             <div>
-              <label className="text-xs font-medium mb-1 block text-muted-foreground">Full Name</label>
+              <label className="text-xs font-semibold mb-1 block text-muted-foreground">Full Name</label>
               <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Enter your name" className="h-11" />
             </div>
             <div>
-              <label className="text-xs font-medium mb-1 block text-muted-foreground">Email</label>
+              <label className="text-xs font-semibold mb-1 block text-muted-foreground">Email</label>
               <div className="flex items-center gap-2 h-11 px-3 rounded-lg bg-muted text-muted-foreground text-sm">
                 <Mail className="h-4 w-4 flex-shrink-0" />
                 <span className="truncate">{user?.email}</span>
               </div>
             </div>
             <div>
-              <label className="text-xs font-medium mb-1 block text-muted-foreground">Date of Birth</label>
+              <label className="text-xs font-semibold mb-1 block text-muted-foreground">Date of Birth</label>
               <div className="relative">
                 <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -194,13 +194,13 @@ const Profile = () => {
               </div>
             </div>
             <div>
-              <label className="text-xs font-medium mb-1 block text-muted-foreground">Phone Number</label>
+              <label className="text-xs font-semibold mb-1 block text-muted-foreground">Phone Number</label>
               <div className="relative">
                 <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="+91 9876543210" className="h-11 pl-10" type="tel" />
               </div>
             </div>
-            <Button onClick={handleSave} disabled={loading} className="w-full h-11 gradient-primary">
+            <Button onClick={handleSave} disabled={loading} className="w-full h-11 gradient-primary font-bold">
               <Save className="h-4 w-4 mr-2" />
               {loading ? "Saving..." : "Save Changes"}
             </Button>
@@ -288,18 +288,18 @@ const Profile = () => {
                 </DialogHeader>
                 <div className="space-y-3 pt-2">
                   <div>
-                    <label className="text-xs font-medium mb-1 block">Current Password</label>
+                    <label className="text-xs font-semibold mb-1 block">Current Password</label>
                     <PasswordInput value={oldPassword} onChange={(e) => setOldPassword(e.target.value)} placeholder="Enter current password" className="h-11" />
                   </div>
                   <div>
-                    <label className="text-xs font-medium mb-1 block">New Password</label>
+                    <label className="text-xs font-semibold mb-1 block">New Password</label>
                     <PasswordInput value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Min 6 characters" className="h-11" />
                   </div>
                   <div>
-                    <label className="text-xs font-medium mb-1 block">Confirm Password</label>
+                    <label className="text-xs font-semibold mb-1 block">Confirm Password</label>
                     <PasswordInput value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Re-enter password" className="h-11" />
                   </div>
-                  <Button onClick={handleChangePassword} disabled={passwordLoading} className="w-full h-11 gradient-primary">
+                  <Button onClick={handleChangePassword} disabled={passwordLoading} className="w-full h-11 gradient-primary font-bold">
                     {passwordLoading ? "Updating..." : "Update Password"}
                   </Button>
                 </div>

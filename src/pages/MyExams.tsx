@@ -74,19 +74,19 @@ const MyExams = () => {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-display font-black gradient-text">My Exams</h1>
         {exams.length < 3 && (
-          <Button onClick={() => navigate("/setup")} size="sm" className="gradient-primary h-10 px-4">
+          <Button onClick={() => navigate("/setup")} size="sm" className="gradient-primary h-10 px-4 font-bold">
             <Plus className="h-4 w-4 mr-1" /> Add Exam
           </Button>
         )}
       </div>
-      <p className="text-sm text-muted-foreground">{exams.length}/3 exams</p>
+      <p className="text-sm text-muted-foreground font-medium">{exams.length}/3 exams</p>
 
       {exams.length === 0 ? (
         <Card className="border-0 shadow-md">
           <CardContent className="p-8 text-center">
             <BookOpen className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
-            <p className="text-muted-foreground mb-4">No exams yet. Set up your first exam!</p>
-            <Button onClick={() => navigate("/setup")} className="gradient-primary h-12 px-6">
+            <p className="text-muted-foreground mb-4 font-medium">No exams yet. Set up your first exam!</p>
+            <Button onClick={() => navigate("/setup")} className="gradient-primary h-12 px-6 font-bold">
               <Plus className="h-4 w-4 mr-2" /> Create Exam Plan
             </Button>
           </CardContent>
@@ -101,7 +101,7 @@ const MyExams = () => {
                   <div className="flex items-start justify-between">
                     <div className="flex-1" onClick={() => navigate("/dashboard")} role="button">
                       <h3 className="font-display font-bold text-lg">{exam.exam_name}</h3>
-                      <div className="flex flex-wrap items-center gap-2 mt-1.5 text-sm text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-2 mt-1.5 text-sm text-muted-foreground font-medium">
                         <span className="flex items-center gap-1">
                           <Calendar className="h-3.5 w-3.5" />
                           {format(parseISO(exam.exam_date), "MMM d, yyyy")}
