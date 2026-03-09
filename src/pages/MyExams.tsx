@@ -101,7 +101,7 @@ const MyExams = () => {
                   <div className="flex items-start justify-between">
                     <div className="flex-1" onClick={() => navigate("/dashboard")} role="button">
                       <h3 className="font-display font-bold text-lg">{exam.exam_name}</h3>
-                      <div className="flex flex-wrap items-center gap-2 mt-1.5 text-sm text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-2 mt-1.5 text-sm text-muted-foreground font-medium">
                         <span className="flex items-center gap-1">
                           <Calendar className="h-3.5 w-3.5" />
                           {format(parseISO(exam.exam_date), "MMM d, yyyy")}

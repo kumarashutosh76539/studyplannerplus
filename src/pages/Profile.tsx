@@ -299,7 +299,7 @@ const Profile = () => {
                     <label className="text-xs font-semibold mb-1 block">Confirm Password</label>
                     <PasswordInput value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Re-enter password" className="h-11" />
                   </div>
-                  <Button onClick={handleChangePassword} disabled={passwordLoading} className="w-full h-11 gradient-primary">
+                  <Button onClick={handleChangePassword} disabled={passwordLoading} className="w-full h-11 gradient-primary font-bold">
                     {passwordLoading ? "Updating..." : "Update Password"}
                   </Button>
                 </div>
