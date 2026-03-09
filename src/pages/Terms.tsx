@@ -41,7 +41,7 @@ const Terms = () => {
         <p>We aim to provide uninterrupted service but do not guarantee 100% uptime. We may perform maintenance or updates that temporarily affect availability.</p>
 
         <h2 className="text-base font-bold mt-6">7. Limitation of Liability</h2>
-        <p>StudyPilot is a study aid tool. We are not responsible for exam outcomes. Success depends on your dedication and effort in following the study plan.</p>
+        <p>StudyPlanner+ is a study aid tool. We are not responsible for exam outcomes. Success depends on your dedication and effort in following the study plan.</p>
 
         <h2 className="text-base font-bold mt-6">8. Changes to Terms</h2>
         <p>We reserve the right to update these terms at any time. Continued use of the app after changes constitutes acceptance of the new terms.</p>
