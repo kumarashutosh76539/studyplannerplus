@@ -32,7 +32,7 @@ const Terms = () => {
         </ul>
 
         <h2 className="text-base font-bold mt-6">4. Generated Content</h2>
-        <p>StudyPilot generates syllabi, study plans, and quizzes. While we strive for accuracy, generated content may contain errors. Always verify important information with official sources.</p>
+        <p>StudyPlanner+ generates syllabi, study plans, and quizzes. While we strive for accuracy, generated content may contain errors. Always verify important information with official sources.</p>
 
         <h2 className="text-base font-bold mt-6">5. Exam Limit</h2>
         <p>Each user account is limited to a maximum of 3 active exams at any time. You can delete an existing exam to add a new one.</p>
