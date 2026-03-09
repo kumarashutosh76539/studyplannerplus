@@ -288,7 +288,7 @@ const Profile = () => {
                 </DialogHeader>
                 <div className="space-y-3 pt-2">
                   <div>
-                    <label className="text-xs font-medium mb-1 block">Current Password</label>
+                    <label className="text-xs font-semibold mb-1 block">Current Password</label>
                     <PasswordInput value={oldPassword} onChange={(e) => setOldPassword(e.target.value)} placeholder="Enter current password" className="h-11" />
                   </div>
                   <div>
