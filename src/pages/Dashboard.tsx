@@ -301,13 +301,13 @@ const Dashboard = () => {
   const allDates = Object.keys(tasksByDate).sort();
 
   return (
-    <div className="p-4 md:p-6 max-w-4xl mx-auto space-y-4 pb-24">
+    <div className="p-4 md:p-6 max-w-4xl mx-auto space-y-5 pb-24">
       {/* Greeting */}
       <div>
-        <h1 className="text-xl font-display font-black">
+        <h1 className="text-2xl font-display font-black">
           Hello, {profileName}! 👋
         </h1>
-        <p className="text-sm text-muted-foreground">Let's keep the momentum going</p>
+        <p className="text-base text-muted-foreground">Let's keep the momentum going</p>
       </div>
 
       {/* Missed progress warning */}
@@ -366,7 +366,7 @@ const Dashboard = () => {
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-4 gap-2.5">
         {[
           { icon: Target, label: "Days", value: `${daysRemaining}`, color: "text-primary" },
           { icon: Trophy, label: "Streak", value: `${streak}🔥`, color: "text-accent" },
@@ -375,10 +375,10 @@ const Dashboard = () => {
         ].map((stat, i) => (
           <motion.div key={stat.label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * (i + 1) }}>
             <Card className="border-0 shadow-sm">
-              <CardContent className="p-3 text-center">
-                <stat.icon className={`h-4 w-4 mx-auto mb-0.5 ${stat.color}`} />
-                <p className="text-lg font-display font-black text-foreground leading-tight">{stat.value}</p>
-                <p className="text-[10px] text-muted-foreground">{stat.label}</p>
+              <CardContent className="p-3.5 text-center">
+                <stat.icon className={`h-5 w-5 mx-auto mb-1 ${stat.color}`} />
+                <p className="text-xl font-display font-black text-foreground leading-tight">{stat.value}</p>
+                <p className="text-xs text-muted-foreground">{stat.label}</p>
               </CardContent>
             </Card>
           </motion.div>
@@ -387,12 +387,12 @@ const Dashboard = () => {
 
       {/* Progress */}
       <Card className="border-0 shadow-sm">
-        <CardContent className="p-3">
-          <div className="flex justify-between text-xs mb-1.5">
-            <span className="font-medium">Progress</span>
+        <CardContent className="p-4">
+          <div className="flex justify-between text-sm mb-2">
+            <span className="font-semibold">Progress</span>
             <span className="font-bold text-primary">{completedTasks}/{totalTasks}</span>
           </div>
-          <Progress value={progressPercent} className="h-2.5" />
+          <Progress value={progressPercent} className="h-3" />
         </CardContent>
       </Card>
 

@@ -9,13 +9,13 @@ import { useNotificationChecker } from "@/hooks/useNotifications";
 const MobileHeader = () => {
   const { toggleSidebar } = useSidebar();
   return (
-    <header className="sticky top-0 z-40 flex md:hidden h-11 items-center justify-between border-b border-border bg-card/95 backdrop-blur-lg supports-[backdrop-filter]:bg-card/80 px-3">
-      <div className="flex items-center gap-2">
-        <button onClick={toggleSidebar} className="p-1.5 rounded-lg hover:bg-muted active:scale-95 transition-all">
-          <Menu className="h-[18px] w-[18px] text-foreground stroke-[2]" />
+    <header className="sticky top-0 z-40 flex md:hidden h-14 items-center justify-between border-b border-border bg-card/95 backdrop-blur-lg supports-[backdrop-filter]:bg-card/80 px-4">
+      <div className="flex items-center gap-2.5">
+        <button onClick={toggleSidebar} className="p-2 rounded-lg hover:bg-muted active:scale-95 transition-all">
+          <Menu className="h-5 w-5 text-foreground stroke-[2.5]" />
         </button>
-        <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-6 w-6 rounded-lg" />
-        <span className="font-display font-extrabold text-[13px] gradient-text tracking-tight">StudyPlanner+</span>
+        <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-7 w-7 rounded-lg" />
+        <span className="font-display font-extrabold text-[15px] gradient-text tracking-tight">StudyPlanner+</span>
       </div>
       <NotificationBell />
     </header>
