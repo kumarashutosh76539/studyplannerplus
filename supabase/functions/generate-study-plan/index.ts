@@ -24,6 +24,11 @@ serve(async (req) => {
     const syllabus = exam.syllabus as any;
     const today = new Date().toISOString().split("T")[0];
 
+    // Calculate total available days
+    const startDate = new Date(today);
+    const endDate = new Date(examDate);
+    const totalDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+
     const langInstruction = medium === "hindi"
       ? "Topic names should be in Hindi (Devanagari script)."
       : "Topic names should be in English.";
@@ -44,28 +49,29 @@ serve(async (req) => {
           {
             role: "user",
             content: `Create a COMPLETE day-by-day study plan for ${examName} exam that covers the ENTIRE syllabus.
-Start date: ${today}
-Exam date: ${examDate}
-Hours per day: ${hoursPerDay}
-Study days per week: ${daysPerWeek}
+
+IMPORTANT DATES:
+- TODAY / START DATE: ${today} (you MUST start from this date, NOT any other date)
+- EXAM DATE: ${examDate}
+- TOTAL DAYS AVAILABLE: ${totalDays} days
+- Hours per day: ${hoursPerDay}
+- Study days per week: ${daysPerWeek}
 ${restDays.length > 0 ? `Rest days (DO NOT schedule any tasks on these weekdays): ${restDays.join(", ")}` : "Student studies every day."}
 
 Syllabus: ${JSON.stringify(syllabus)}
 
 CRITICAL INSTRUCTIONS:
-1. You MUST cover EVERY SINGLE topic and subtopic from the syllabus. Do not skip any.
-2. Create tasks for ALL days from start to exam date (respecting rest days).
-3. If there are more topics than days, combine related subtopics into a single day's task.
-4. If there are more days than topics, allocate revision days for harder subjects.
-5. Each task should have a clear, specific topic name.
-
-Return a JSON array of daily tasks. Each task should have:
-- date (YYYY-MM-DD format)
-- topic (specific topic name from syllabus - be detailed, include subtopics in the name)
-- subject (which subject it belongs to)
+1. The FIRST task date MUST be ${today}. Do NOT start from any later date.
+2. You MUST cover EVERY SINGLE topic and subtopic from the syllabus. Do not skip any.
+3. Distribute ALL topics evenly across ALL ${totalDays} available days from ${today} to ${examDate}.
+4. Create tasks for ALL days from ${today} to exam date (respecting rest days and days_per_week).
+5. If there are more topics than days, combine related subtopics into a single day's task.
+6. If there are more days than topics, allocate revision days for harder subjects.
+7. Each task should have a clear, specific topic name.
+8. The last few days before exam should be revision/mock test days.
 
 ${langInstruction}
-Distribute topics evenly across available days. Skip rest days based on days_per_week.`
+Skip rest days based on days_per_week setting.`
           }
         ],
         tools: [{
@@ -116,7 +122,18 @@ Distribute topics evenly across available days. Skip rest days based on days_per
       planData = jsonMatch ? JSON.parse(jsonMatch[0]) : { tasks: [] };
     }
 
-    const dailyTasks = (planData.tasks || []).map((t: any) => ({
+    // Filter out any tasks before today (AI safety net)
+    const validTasks = (planData.tasks || []).filter((t: any) => t.date >= today && t.date <= examDate);
+    
+    // If AI started too late, log a warning
+    if (validTasks.length > 0) {
+      const firstDate = validTasks[0].date;
+      if (firstDate > today) {
+        console.warn(`AI started plan from ${firstDate} instead of ${today}. Total tasks: ${validTasks.length}`);
+      }
+    }
+
+    const dailyTasks = validTasks.map((t: any) => ({
       exam_id: examId,
       user_id: exam.user_id,
       task_date: t.date,
