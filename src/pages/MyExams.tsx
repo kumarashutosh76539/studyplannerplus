@@ -79,7 +79,7 @@ const MyExams = () => {
           </Button>
         )}
       </div>
-      <p className="text-sm text-muted-foreground">{exams.length}/3 exams</p>
+      <p className="text-sm text-muted-foreground font-medium">{exams.length}/3 exams</p>
 
       {exams.length === 0 ? (
         <Card className="border-0 shadow-md">
