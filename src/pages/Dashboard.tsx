@@ -304,10 +304,10 @@ const Dashboard = () => {
     <div className="p-4 md:p-6 max-w-4xl mx-auto space-y-4 pb-24">
       {/* Greeting */}
       <div>
-        <h1 className="text-xl font-display font-black">
+        <h1 className="text-2xl font-display font-black">
           Hello, {profileName}! 👋
         </h1>
-        <p className="text-sm text-muted-foreground">Let's keep the momentum going</p>
+        <p className="text-base text-muted-foreground">Let's keep the momentum going</p>
       </div>
 
       {/* Missed progress warning */}
