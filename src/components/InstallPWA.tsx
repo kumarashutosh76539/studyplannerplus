@@ -51,7 +51,7 @@ const InstallPWA = () => {
               <Download className="h-5 w-5 text-primary-foreground" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold text-primary-foreground">Install StudyPilot</p>
+              <p className="text-sm font-bold text-primary-foreground">Install StudyPlanner+</p>
               <p className="text-xs text-primary-foreground/70">Quick access from your home screen</p>
             </div>
             <Button

@@ -63,7 +63,7 @@ const ResetPassword = () => {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm mb-4">
             <GraduationCap className="w-8 h-8 text-primary-foreground" />
           </div>
-          <h1 className="text-3xl font-display font-black text-primary-foreground">StudyPilot</h1>
+          <h1 className="text-3xl font-display font-black text-primary-foreground">StudyPlanner+</h1>
         </div>
 
         <Card className="shadow-2xl border-0">
