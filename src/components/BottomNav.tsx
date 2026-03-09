@@ -21,7 +21,7 @@ const BottomNav = () => {
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-lg border-t border-border shadow-[0_-2px_10px_rgba(0,0,0,0.05)] dark:shadow-[0_-2px_10px_rgba(0,0,0,0.3)] md:hidden">
-      <div className="flex items-center justify-around h-[56px] px-1 safe-area-bottom">
+      <div className="flex items-center justify-around h-[64px] px-1 safe-area-bottom">
         {navItems.map((item: any) => {
           const isActive = location.pathname === item.path || (item.path === "/admin" && location.pathname.startsWith("/admin"));
           return (
