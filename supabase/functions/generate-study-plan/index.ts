@@ -122,7 +122,18 @@ Skip rest days based on days_per_week setting.`
       planData = jsonMatch ? JSON.parse(jsonMatch[0]) : { tasks: [] };
     }
 
-    const dailyTasks = (planData.tasks || []).map((t: any) => ({
+    // Filter out any tasks before today (AI safety net)
+    const validTasks = (planData.tasks || []).filter((t: any) => t.date >= today && t.date <= examDate);
+    
+    // If AI started too late, log a warning
+    if (validTasks.length > 0) {
+      const firstDate = validTasks[0].date;
+      if (firstDate > today) {
+        console.warn(`AI started plan from ${firstDate} instead of ${today}. Total tasks: ${validTasks.length}`);
+      }
+    }
+
+    const dailyTasks = validTasks.map((t: any) => ({
       exam_id: examId,
       user_id: exam.user_id,
       task_date: t.date,
