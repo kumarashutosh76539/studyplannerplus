@@ -387,12 +387,12 @@ const Dashboard = () => {
 
       {/* Progress */}
       <Card className="border-0 shadow-sm">
-        <CardContent className="p-3">
-          <div className="flex justify-between text-xs mb-1.5">
-            <span className="font-medium">Progress</span>
+        <CardContent className="p-4">
+          <div className="flex justify-between text-sm mb-2">
+            <span className="font-semibold">Progress</span>
             <span className="font-bold text-primary">{completedTasks}/{totalTasks}</span>
           </div>
-          <Progress value={progressPercent} className="h-2.5" />
+          <Progress value={progressPercent} className="h-3" />
         </CardContent>
       </Card>
 
