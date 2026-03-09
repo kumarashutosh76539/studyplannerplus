@@ -142,12 +142,23 @@ Skip rest days based on days_per_week setting.`
       status: "pending",
     }));
 
+    let insertedCount = 0;
     if (dailyTasks.length > 0) {
-      for (let i = 0; i < dailyTasks.length; i += 100) {
-        const batch = dailyTasks.slice(i, i + 100);
-        await supabase.from("daily_tasks").insert(batch);
+      for (let i = 0; i < dailyTasks.length; i += 50) {
+        const batch = dailyTasks.slice(i, i + 50);
+        const { error: insertError, data: insertedData } = await supabase
+          .from("daily_tasks")
+          .insert(batch)
+          .select("id");
+        if (insertError) {
+          console.error("daily_tasks insert error (batch", i, "):", JSON.stringify(insertError));
+        } else {
+          insertedCount += (insertedData?.length || 0);
+          console.log("Inserted batch", i, ":", insertedData?.length, "tasks");
+        }
       }
     }
+    console.log("Total tasks inserted:", insertedCount, "out of", dailyTasks.length);
 
     await supabase.from("exams").update({
       study_plan: planData,
