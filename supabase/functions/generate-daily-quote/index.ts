@@ -44,11 +44,11 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: "You generate one unique, powerful motivational quote for students preparing for competitive exams. IMPORTANT: Each quote must be EITHER fully in English OR fully in Hindi (Devanagari script). NEVER mix English and Hindi in the same quote (no Hinglish). Alternate between pure English and pure Hindi quotes. Return ONLY valid JSON: {\"text\": \"...\", \"author\": \"...\"}. No markdown, no extra text.",
+            content: "You generate one unique, powerful motivational quote for students preparing for competitive exams. CRITICAL LANGUAGE RULE: Each quote MUST be in ONE language only. Either write the ENTIRE quote in English OR write the ENTIRE quote in Hindi (Devanagari script). ABSOLUTELY NO mixing of languages - no Hinglish, no English words in Hindi quotes, no Hindi words in English quotes. If you choose Hindi, every single word must be in Devanagari script. If you choose English, every single word must be in English. Return ONLY valid JSON: {\"text\": \"...\", \"author\": \"...\"}. No markdown, no extra text.",
           },
           {
             role: "user",
-            content: `Generate a fresh motivational quote for ${today}. Make it inspiring for students studying hard for exams. Alternate between English and Hindi. Keep it concise (under 120 chars).`,
+            content: `Generate a fresh motivational quote for ${today}. Make it inspiring for students studying hard for exams. IMPORTANT: Pick ONE language - either 100% English or 100% Hindi (Devanagari). NEVER mix languages. Keep it concise (under 120 chars).`,
           },
         ],
       }),
