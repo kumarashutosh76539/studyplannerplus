@@ -74,7 +74,7 @@ const MyExams = () => {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-display font-black gradient-text">My Exams</h1>
         {exams.length < 3 && (
-          <Button onClick={() => navigate("/setup")} size="sm" className="gradient-primary h-10 px-4">
+          <Button onClick={() => navigate("/setup")} size="sm" className="gradient-primary h-10 px-4 font-bold">
             <Plus className="h-4 w-4 mr-1" /> Add Exam
           </Button>
         )}
