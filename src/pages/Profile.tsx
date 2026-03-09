@@ -200,7 +200,7 @@ const Profile = () => {
                 <Input value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="+91 9876543210" className="h-11 pl-10" type="tel" />
               </div>
             </div>
-            <Button onClick={handleSave} disabled={loading} className="w-full h-11 gradient-primary">
+            <Button onClick={handleSave} disabled={loading} className="w-full h-11 gradient-primary font-bold">
               <Save className="h-4 w-4 mr-2" />
               {loading ? "Saving..." : "Save Changes"}
             </Button>
