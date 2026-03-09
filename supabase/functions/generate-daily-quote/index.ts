@@ -44,7 +44,7 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: "You generate one unique, powerful motivational quote for students preparing for competitive exams. Mix English and Hindi quotes. Return ONLY valid JSON: {\"text\": \"...\", \"author\": \"...\"}. No markdown, no extra text.",
+            content: "You generate one unique, powerful motivational quote for students preparing for competitive exams. IMPORTANT: Each quote must be EITHER fully in English OR fully in Hindi (Devanagari script). NEVER mix English and Hindi in the same quote (no Hinglish). Alternate between pure English and pure Hindi quotes. Return ONLY valid JSON: {\"text\": \"...\", \"author\": \"...\"}. No markdown, no extra text.",
           },
           {
             role: "user",
