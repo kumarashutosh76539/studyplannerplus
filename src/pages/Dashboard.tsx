@@ -366,7 +366,7 @@ const Dashboard = () => {
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-4 gap-2.5">
         {[
           { icon: Target, label: "Days", value: `${daysRemaining}`, color: "text-primary" },
           { icon: Trophy, label: "Streak", value: `${streak}🔥`, color: "text-accent" },
@@ -375,10 +375,10 @@ const Dashboard = () => {
         ].map((stat, i) => (
           <motion.div key={stat.label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * (i + 1) }}>
             <Card className="border-0 shadow-sm">
-              <CardContent className="p-3 text-center">
-                <stat.icon className={`h-4 w-4 mx-auto mb-0.5 ${stat.color}`} />
-                <p className="text-lg font-display font-black text-foreground leading-tight">{stat.value}</p>
-                <p className="text-[10px] text-muted-foreground">{stat.label}</p>
+              <CardContent className="p-3.5 text-center">
+                <stat.icon className={`h-5 w-5 mx-auto mb-1 ${stat.color}`} />
+                <p className="text-xl font-display font-black text-foreground leading-tight">{stat.value}</p>
+                <p className="text-xs text-muted-foreground">{stat.label}</p>
               </CardContent>
             </Card>
           </motion.div>
