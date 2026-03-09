@@ -14,8 +14,8 @@ const MobileHeader = () => {
         <button onClick={toggleSidebar} className="p-2 rounded-lg hover:bg-muted active:scale-95 transition-all">
           <Menu className="h-5 w-5 text-foreground stroke-[2.5]" />
         </button>
-        <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-7 w-7 rounded-lg" />
-        <span className="font-display font-extrabold text-[15px] gradient-text tracking-tight">StudyPlanner+</span>
+        <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-8 w-8 rounded-lg" />
+        <span className="font-display font-extrabold text-[17px] gradient-text tracking-tight">StudyPlanner+</span>
       </div>
       <NotificationBell />
     </header>
