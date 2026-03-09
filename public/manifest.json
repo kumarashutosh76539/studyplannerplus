@@ -2,11 +2,13 @@
   "name": "StudyPlanner+ - Smart Exam Prep",
   "short_name": "StudyPlanner+",
   "description": "Smart study plans for Indian competitive exams",
-  "start_url": "/",
+  "start_url": "/dashboard",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#f5f0ff",
-  "theme_color": "#7c3aed",
+  "theme_color": "#4f46e5",
   "orientation": "portrait-primary",
+  "categories": ["education", "productivity"],
   "icons": [
     {
       "src": "/pwa-192x192.png",

@@ -11,8 +11,15 @@ interface BeforeInstallPromptEvent extends Event {
 const InstallPWA = () => {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showBanner, setShowBanner] = useState(false);
+  const [isStandalone, setIsStandalone] = useState(false);
 
   useEffect(() => {
+    // Check if already in standalone mode
+    const standalone = window.matchMedia('(display-mode: standalone)').matches
+      || (window.navigator as any).standalone === true;
+    setIsStandalone(standalone);
+    if (standalone) return;
+
     const handler = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
@@ -37,6 +44,8 @@ const InstallPWA = () => {
     localStorage.setItem("pwa-install-dismissed", "true");
   };
 
+  if (isStandalone) return null;
+
   return (
     <AnimatePresence>
       {showBanner && (
@@ -44,24 +53,26 @@ const InstallPWA = () => {
           initial={{ y: 100, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 100, opacity: 0 }}
-          className="fixed bottom-4 left-4 right-4 z-50 max-w-md mx-auto"
+          transition={{ type: "spring", damping: 25, stiffness: 300 }}
+          className="fixed z-[60] left-3 right-3 max-w-sm mx-auto md:bottom-4"
+          style={{ bottom: 'calc(72px + env(safe-area-inset-bottom, 0px))' }}
         >
-          <div className="gradient-primary rounded-2xl p-4 shadow-2xl flex items-center gap-3">
-            <div className="flex-shrink-0 w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
-              <Download className="h-5 w-5 text-primary-foreground" />
+          <div className="gradient-primary rounded-2xl p-3.5 shadow-2xl flex items-center gap-3">
+            <div className="flex-shrink-0 w-9 h-9 bg-white/20 rounded-xl flex items-center justify-center">
+              <Download className="h-4 w-4 text-primary-foreground" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold text-primary-foreground">Install StudyPlanner+</p>
-              <p className="text-xs text-primary-foreground/70">Quick access from your home screen</p>
+              <p className="text-sm font-bold text-primary-foreground">Install App</p>
+              <p className="text-[11px] text-primary-foreground/70">Quick access from home screen</p>
             </div>
             <Button
               size="sm"
               onClick={handleInstall}
-              className="bg-white text-primary hover:bg-white/90 font-bold flex-shrink-0"
+              className="bg-white text-primary hover:bg-white/90 font-bold flex-shrink-0 h-8 text-xs rounded-xl active:scale-95"
             >
               Install
             </Button>
-            <button onClick={handleDismiss} className="text-primary-foreground/50 hover:text-primary-foreground">
+            <button onClick={handleDismiss} className="text-primary-foreground/50 hover:text-primary-foreground p-1">
               <X className="h-4 w-4" />
             </button>
           </div>
