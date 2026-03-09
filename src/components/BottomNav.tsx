@@ -37,16 +37,16 @@ const BottomNav = () => {
             >
               {item.isProfile ? (
                 avatarUrl ? (
-                  <img src={avatarUrl} alt="Profile" className={cn("h-5 w-5 rounded-full object-cover", isActive && "ring-2 ring-primary ring-offset-1 ring-offset-card")} />
+                  <img src={avatarUrl} alt="Profile" className={cn("h-6 w-6 rounded-full object-cover", isActive && "ring-2 ring-primary ring-offset-1 ring-offset-card")} />
                 ) : (
-                  <div className={cn("h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center text-[9px] font-semibold text-primary", isActive && "ring-2 ring-primary ring-offset-1 ring-offset-card")}>
+                  <div className={cn("h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-semibold text-primary", isActive && "ring-2 ring-primary ring-offset-1 ring-offset-card")}>
                     {initials}
                   </div>
                 )
               ) : (
-                <item.icon className={cn("h-[22px] w-[22px]", isActive ? "stroke-[3]" : "stroke-[2.5]")} />
+                <item.icon className={cn("h-6 w-6", isActive ? "stroke-[3]" : "stroke-[2.5]")} />
               )}
-              <span className={cn("text-[10px] leading-tight", isActive ? "font-extrabold" : "font-bold")}>
+              <span className={cn("text-[11px] leading-tight", isActive ? "font-extrabold" : "font-bold")}>
                 {item.label}
               </span>
             </button>

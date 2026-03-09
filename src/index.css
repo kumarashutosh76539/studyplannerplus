@@ -129,7 +129,7 @@
   /* Mobile PWA optimizations */
   @media (max-width: 768px) {
     body {
-      font-size: 14px;
+      font-size: 15px;
       letter-spacing: -0.005em;
     }
   }

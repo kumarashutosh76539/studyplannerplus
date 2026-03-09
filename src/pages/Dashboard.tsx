@@ -301,7 +301,7 @@ const Dashboard = () => {
   const allDates = Object.keys(tasksByDate).sort();
 
   return (
-    <div className="p-4 md:p-6 max-w-4xl mx-auto space-y-4 pb-24">
+    <div className="p-4 md:p-6 max-w-4xl mx-auto space-y-5 pb-24">
       {/* Greeting */}
       <div>
         <h1 className="text-2xl font-display font-black">
