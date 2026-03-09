@@ -258,7 +258,7 @@ const Dashboard = () => {
   const completedTasks = tasks.filter((t) => t.status === "completed").length;
   const totalTasks = tasks.length;
   const progressPercent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
-  const daysRemaining = exam ? differenceInDays(parseISO(exam.exam_date), new Date()) : 0;
+  const daysRemaining = exam ? differenceInCalendarDays(parseISO(exam.exam_date), startOfDay(new Date())) : 0;
 
   let streak = 0;
   const today = new Date();
