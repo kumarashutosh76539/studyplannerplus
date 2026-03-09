@@ -48,7 +48,7 @@ serve(async (req) => {
           },
           {
             role: "user",
-            content: `Create a COMPLETE day-by-day study plan for ${examName} exam that covers the ENTIRE syllabus.
+            content: `Create a COMPLETE day-by-day study plan for ${examName} exam${variant ? ` (${variant})` : ""} that covers the ENTIRE syllabus.
 
 IMPORTANT DATES:
 - TODAY / START DATE: ${today} (you MUST start from this date, NOT any other date)
