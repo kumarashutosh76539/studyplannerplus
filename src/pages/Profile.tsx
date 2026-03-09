@@ -296,7 +296,7 @@ const Profile = () => {
                     <PasswordInput value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Min 6 characters" className="h-11" />
                   </div>
                   <div>
-                    <label className="text-xs font-medium mb-1 block">Confirm Password</label>
+                    <label className="text-xs font-semibold mb-1 block">Confirm Password</label>
                     <PasswordInput value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Re-enter password" className="h-11" />
                   </div>
                   <Button onClick={handleChangePassword} disabled={passwordLoading} className="w-full h-11 gradient-primary">
