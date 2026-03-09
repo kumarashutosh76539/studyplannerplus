@@ -292,7 +292,7 @@ const Profile = () => {
                     <PasswordInput value={oldPassword} onChange={(e) => setOldPassword(e.target.value)} placeholder="Enter current password" className="h-11" />
                   </div>
                   <div>
-                    <label className="text-xs font-medium mb-1 block">New Password</label>
+                    <label className="text-xs font-semibold mb-1 block">New Password</label>
                     <PasswordInput value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Min 6 characters" className="h-11" />
                   </div>
                   <div>
