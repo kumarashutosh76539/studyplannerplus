@@ -171,7 +171,7 @@ const Profile = () => {
           </CardHeader>
           <CardContent className="space-y-3">
             <div>
-              <label className="text-xs font-medium mb-1 block text-muted-foreground">Full Name</label>
+              <label className="text-xs font-semibold mb-1 block text-muted-foreground">Full Name</label>
               <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Enter your name" className="h-11" />
             </div>
             <div>
