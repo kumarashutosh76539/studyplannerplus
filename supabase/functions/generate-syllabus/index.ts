@@ -10,7 +10,7 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { examName, examId, medium = "english" } = await req.json();
+    const { examName, examId, medium = "english", variant, baseExamName } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
@@ -53,22 +53,16 @@ serve(async (req) => {
           {
             role: "system",
             content: `You are an expert on Indian competitive exam syllabi. You have up-to-date knowledge of the LATEST official syllabus for all Indian government exams as of 2025-2026.
-IMPORTANT: Generate the COMPLETE and LATEST official syllabus. Do NOT skip any subject. For exams like UP Lekhpal, UPSC, SSC, Banking etc., include ALL subjects such as:
-- Mathematics/Quantitative Aptitude/गणित
-- General Knowledge/सामान्य ज्ञान
-- Hindi/हिंदी
-- Reasoning/तर्कशक्ति
-- General Science/सामान्य विज्ञान
-- Computer Knowledge (if applicable)
-- Revenue/Village related knowledge (if applicable for Lekhpal/Patwari)
-- Any other subject that is part of the official exam pattern.
+IMPORTANT: Generate the COMPLETE and LATEST official syllabus. Do NOT skip any subject.
+${variant ? `CRITICAL: The student is preparing ONLY for "${variant}" of the "${baseExamName || examName}" exam. Generate the syllabus ONLY for "${variant}". Do NOT include subjects/topics from other papers/stages/tiers.` : ""}
 ${langInstruction}`
           },
           {
             role: "user",
             content: `Generate the COMPLETE and UP-TO-DATE syllabus for the "${examName}" exam as per the LATEST notification/pattern (2025-2026). ${langInstruction}
+${variant ? `\nIMPORTANT: This is specifically for "${variant}". Only include subjects and topics relevant to "${variant}". For example:\n- CTET Paper 1 = Child Development, Mathematics, EVS, Language 1 & 2 (primary level Class 1-5)\n- CTET Paper 2 = Child Development, Math/Science OR Social Studies, Language 1 & 2 (elementary level Class 6-8)\n- SSC CGL Tier 1 vs Tier 2 have different subjects\n- UPSC Prelims = GS + CSAT; Mains = Essay + GS + Optional` : ""}
 
-CRITICAL: Include ALL subjects. Do not miss Mathematics/Quantitative Aptitude or any other subject. Cover every subject mentioned in the official exam pattern.
+CRITICAL: Include ALL subjects relevant to this specific exam${variant ? ` (${variant})` : ""}. Be comprehensive and accurate.
 
 Return ONLY a valid JSON object with this structure:
 {
@@ -83,8 +77,7 @@ Return ONLY a valid JSON object with this structure:
       ]
     }
   ]
-}
-Include ALL subjects and topics that are part of the official ${examName} syllabus. Be comprehensive and accurate.`
+}`
           }
         ],
         tools: [{

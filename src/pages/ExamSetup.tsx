@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
-import { CalendarIcon, Clock, Loader2, BookOpen, Target, Languages, Home, LogOut, Heart } from "lucide-react";
+import { CalendarIcon, Clock, Loader2, BookOpen, Target, Languages, Home, LogOut, Heart, Layers } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +29,214 @@ const EXAMS = [
   "DRDO MTS", "FCI Manager", "EPFO Assistant", "ESIC UDC",
 ];
 
+// Exams that have paper/stage/tier variants the user must choose from
+interface ExamVariantConfig {
+  label: string; // e.g. "Select Paper" or "Select Stage"
+  description: string;
+  options: { value: string; label: string; description: string }[];
+  multiSelect?: boolean; // true = user can pick multiple (e.g. Paper 1 + Paper 2)
+}
+
+const EXAM_VARIANTS: Record<string, ExamVariantConfig> = {
+  "CTET": {
+    label: "Select Paper",
+    description: "CTET has two papers for different teaching levels",
+    options: [
+      { value: "Paper 1", label: "Paper 1 (Class 1-5)", description: "Primary stage — for teaching Class 1 to 5" },
+      { value: "Paper 2", label: "Paper 2 (Class 6-8)", description: "Elementary stage — for teaching Class 6 to 8" },
+    ],
+    multiSelect: true,
+  },
+  "UPTET": {
+    label: "Select Paper",
+    description: "UPTET has two papers for different teaching levels",
+    options: [
+      { value: "Paper 1", label: "Paper 1 (Class 1-5)", description: "Primary level teacher" },
+      { value: "Paper 2", label: "Paper 2 (Class 6-8)", description: "Upper primary level teacher" },
+    ],
+    multiSelect: true,
+  },
+  "UPSC CSE": {
+    label: "Select Stage",
+    description: "Which stage are you preparing for?",
+    options: [
+      { value: "Prelims", label: "Prelims (GS + CSAT)", description: "Preliminary examination — objective type" },
+      { value: "Mains", label: "Mains", description: "Main examination — descriptive type" },
+      { value: "Prelims + Mains", label: "Prelims + Mains (Full)", description: "Complete preparation for both stages" },
+    ],
+  },
+  "UPPSC PCS": {
+    label: "Select Stage",
+    description: "Which stage are you preparing for?",
+    options: [
+      { value: "Prelims", label: "Prelims", description: "Preliminary examination" },
+      { value: "Mains", label: "Mains", description: "Main examination" },
+      { value: "Prelims + Mains", label: "Both (Full)", description: "Complete preparation" },
+    ],
+  },
+  "SSC CGL": {
+    label: "Select Tier",
+    description: "SSC CGL has multiple tiers",
+    options: [
+      { value: "Tier 1", label: "Tier 1", description: "Preliminary — objective MCQ" },
+      { value: "Tier 2", label: "Tier 2", description: "Mains — detailed papers" },
+      { value: "Tier 1 + Tier 2", label: "Tier 1 + Tier 2 (Full)", description: "Complete preparation" },
+    ],
+  },
+  "SSC CHSL": {
+    label: "Select Tier",
+    description: "SSC CHSL examination tiers",
+    options: [
+      { value: "Tier 1", label: "Tier 1", description: "Computer-based objective exam" },
+      { value: "Tier 2", label: "Tier 2", description: "Descriptive paper" },
+      { value: "Tier 1 + Tier 2", label: "Both (Full)", description: "Complete preparation" },
+    ],
+  },
+  "SSC CPO": {
+    label: "Select Paper",
+    description: "SSC CPO examination papers",
+    options: [
+      { value: "Paper 1", label: "Paper 1", description: "Objective MCQ exam" },
+      { value: "Paper 2", label: "Paper 2", description: "English language & comprehension" },
+      { value: "Paper 1 + Paper 2", label: "Both (Full)", description: "Complete preparation" },
+    ],
+  },
+  "NDA": {
+    label: "Select Paper",
+    description: "NDA written examination papers",
+    options: [
+      { value: "Mathematics", label: "Paper 1 — Mathematics", description: "Mathematics paper only" },
+      { value: "GAT", label: "Paper 2 — GAT", description: "General Ability Test" },
+      { value: "Both Papers", label: "Both Papers (Full)", description: "Complete preparation" },
+    ],
+  },
+  "UGC NET": {
+    label: "Select Paper",
+    description: "UGC NET papers",
+    options: [
+      { value: "Paper 1", label: "Paper 1 (General)", description: "Teaching & research aptitude" },
+      { value: "Paper 2", label: "Paper 2 (Subject)", description: "Subject-specific paper" },
+      { value: "Paper 1 + Paper 2", label: "Both Papers (Full)", description: "Complete preparation" },
+    ],
+  },
+  "GATE": {
+    label: "Select Paper",
+    description: "Choose your GATE subject paper",
+    options: [
+      { value: "CS", label: "Computer Science (CS)", description: "CSE / IT" },
+      { value: "EC", label: "Electronics (ECE)", description: "Electronics & Communication" },
+      { value: "ME", label: "Mechanical (ME)", description: "Mechanical Engineering" },
+      { value: "EE", label: "Electrical (EE)", description: "Electrical Engineering" },
+    ],
+  },
+  "IBPS PO": {
+    label: "Select Stage",
+    description: "IBPS PO examination stages",
+    options: [
+      { value: "Prelims", label: "Prelims", description: "Preliminary exam" },
+      { value: "Mains", label: "Mains", description: "Main examination" },
+      { value: "Prelims + Mains", label: "Both (Full)", description: "Complete preparation" },
+    ],
+  },
+  "IBPS Clerk": {
+    label: "Select Stage",
+    description: "IBPS Clerk examination stages",
+    options: [
+      { value: "Prelims", label: "Prelims", description: "Preliminary exam" },
+      { value: "Mains", label: "Mains", description: "Main examination" },
+      { value: "Prelims + Mains", label: "Both (Full)", description: "Complete preparation" },
+    ],
+  },
+  "SBI PO": {
+    label: "Select Stage",
+    description: "SBI PO examination stages",
+    options: [
+      { value: "Prelims", label: "Prelims", description: "Preliminary exam" },
+      { value: "Mains", label: "Mains", description: "Main examination" },
+      { value: "Prelims + Mains", label: "Both (Full)", description: "Complete preparation" },
+    ],
+  },
+  "SBI Clerk": {
+    label: "Select Stage",
+    description: "SBI Clerk examination stages",
+    options: [
+      { value: "Prelims", label: "Prelims", description: "Preliminary exam" },
+      { value: "Mains", label: "Mains", description: "Main examination" },
+      { value: "Prelims + Mains", label: "Both (Full)", description: "Complete preparation" },
+    ],
+  },
+  "RBI Grade B": {
+    label: "Select Phase",
+    description: "RBI Grade B examination phases",
+    options: [
+      { value: "Phase 1", label: "Phase 1", description: "Objective type exam" },
+      { value: "Phase 2", label: "Phase 2", description: "Descriptive + objective" },
+      { value: "Phase 1 + Phase 2", label: "Both (Full)", description: "Complete preparation" },
+    ],
+  },
+  "RRB NTPC": {
+    label: "Select Stage",
+    description: "RRB NTPC examination stages",
+    options: [
+      { value: "CBT 1", label: "CBT 1 (Prelims)", description: "First stage screening" },
+      { value: "CBT 2", label: "CBT 2 (Mains)", description: "Second stage exam" },
+      { value: "CBT 1 + CBT 2", label: "Both (Full)", description: "Complete preparation" },
+    ],
+  },
+  "KVS PGT/TGT": {
+    label: "Select Category",
+    description: "Choose your teaching category",
+    options: [
+      { value: "PGT", label: "PGT", description: "Post Graduate Teacher" },
+      { value: "TGT", label: "TGT", description: "Trained Graduate Teacher" },
+      { value: "PRT", label: "PRT", description: "Primary Teacher" },
+    ],
+  },
+  "NVS PGT/TGT": {
+    label: "Select Category",
+    description: "Choose your teaching category",
+    options: [
+      { value: "PGT", label: "PGT", description: "Post Graduate Teacher" },
+      { value: "TGT", label: "TGT", description: "Trained Graduate Teacher" },
+    ],
+  },
+  "DSSSB TGT/PGT": {
+    label: "Select Category",
+    description: "Choose your teaching category",
+    options: [
+      { value: "PGT", label: "PGT", description: "Post Graduate Teacher" },
+      { value: "TGT", label: "TGT", description: "Trained Graduate Teacher" },
+    ],
+  },
+  "BPSC": {
+    label: "Select Stage",
+    description: "BPSC examination stages",
+    options: [
+      { value: "Prelims", label: "Prelims", description: "Preliminary exam" },
+      { value: "Mains", label: "Mains", description: "Main examination" },
+      { value: "Prelims + Mains", label: "Both (Full)", description: "Complete preparation" },
+    ],
+  },
+  "MPPSC": {
+    label: "Select Stage",
+    description: "MPPSC examination stages",
+    options: [
+      { value: "Prelims", label: "Prelims", description: "Preliminary exam" },
+      { value: "Mains", label: "Mains", description: "Main examination" },
+      { value: "Prelims + Mains", label: "Both (Full)", description: "Complete preparation" },
+    ],
+  },
+  "RPSC RAS": {
+    label: "Select Stage",
+    description: "RPSC RAS examination stages",
+    options: [
+      { value: "Prelims", label: "Prelims", description: "Preliminary exam" },
+      { value: "Mains", label: "Mains", description: "Main examination" },
+      { value: "Prelims + Mains", label: "Both (Full)", description: "Complete preparation" },
+    ],
+  },
+};
+
 const ALL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 const ExamSetup = () => {
@@ -37,6 +245,7 @@ const ExamSetup = () => {
   const { toast } = useToast();
   const [step, setStep] = useState(1);
   const [examName, setExamName] = useState("");
+  const [examVariant, setExamVariant] = useState<string[]>([]);
   const [examDate, setExamDate] = useState<Date>();
   const [hoursPerDay, setHoursPerDay] = useState("4");
   const [daysPerWeek, setDaysPerWeek] = useState("6");
@@ -45,13 +254,26 @@ const ExamSetup = () => {
   const [loading, setLoading] = useState(false);
   const [examCount, setExamCount] = useState(0);
   const [checkingLimit, setCheckingLimit] = useState(true);
-  const [showFocusAdvice, setShowFocusAdvice] = useState(false);
   const [adviceConfirmed, setAdviceConfirmed] = useState(false);
 
+  const hasVariants = examName && EXAM_VARIANTS[examName];
+  const variantConfig = hasVariants ? EXAM_VARIANTS[examName] : null;
+  
+  // Total steps: 1(exam) + 1.5(variant if applicable) + 2(medium) + 3(date) + 4(hours) + 5(rest days if <7)
+  // We use dynamic step numbering
+  const getStepCount = () => {
+    let count = 4; // exam, medium, date, hours
+    if (hasVariants) count++; // variant step
+    if (parseInt(daysPerWeek) < 7) count++; // rest day step
+    return count;
+  };
+
   const daysRemaining = examDate ? differenceInDays(examDate, new Date()) : 0;
-  const totalSteps = parseInt(daysPerWeek) < 7 ? 5 : 4;
 
   useEffect(() => { checkExamLimit(); }, [user]);
+
+  // Reset variant when exam changes
+  useEffect(() => { setExamVariant([]); }, [examName]);
 
   // Sync rest days with daysPerWeek
   useEffect(() => {
@@ -60,7 +282,6 @@ const ExamSetup = () => {
     if (restCount === 0) {
       setRestDays([]);
     } else if (restDays.length !== restCount) {
-      // Default rest days
       const defaults = ["Sunday", "Saturday", "Friday", "Thursday", "Wednesday", "Tuesday", "Monday"];
       setRestDays(defaults.slice(0, restCount));
     }
@@ -77,14 +298,26 @@ const ExamSetup = () => {
   const toggleRestDay = (day: string) => {
     const restCount = 7 - parseInt(daysPerWeek);
     setRestDays((prev) => {
-      if (prev.includes(day)) {
-        return prev.filter((d) => d !== day);
-      }
-      if (prev.length >= restCount) {
-        return [...prev.slice(1), day];
-      }
+      if (prev.includes(day)) return prev.filter((d) => d !== day);
+      if (prev.length >= restCount) return [...prev.slice(1), day];
       return [...prev, day];
     });
+  };
+
+  const toggleVariant = (value: string) => {
+    if (variantConfig?.multiSelect) {
+      setExamVariant((prev) =>
+        prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]
+      );
+    } else {
+      setExamVariant([value]);
+    }
+  };
+
+  // Build the effective exam name with variant info
+  const getEffectiveExamName = () => {
+    if (!examVariant.length) return examName;
+    return `${examName} - ${examVariant.join(" + ")}`;
   };
 
   const handleCreate = async () => {
@@ -96,9 +329,10 @@ const ExamSetup = () => {
 
     setLoading(true);
     try {
+      const effectiveName = getEffectiveExamName();
       const { data: exam, error } = await supabase.from("exams").insert({
         user_id: user.id,
-        exam_name: examName,
+        exam_name: effectiveName,
         exam_date: format(examDate, "yyyy-MM-dd"),
         hours_per_day: parseInt(hoursPerDay),
         days_per_week: parseInt(daysPerWeek),
@@ -108,10 +342,16 @@ const ExamSetup = () => {
 
       if (error) throw error;
 
-      toast({ title: "Generating syllabus... 🧠", description: "AI is loading the syllabus for " + examName });
+      toast({ title: "Generating syllabus... 🧠", description: "AI is loading the syllabus for " + effectiveName });
 
       const syllabusRes = await supabase.functions.invoke("generate-syllabus", {
-        body: { examName, examId: exam.id, medium },
+        body: {
+          examName: effectiveName,
+          examId: exam.id,
+          medium,
+          variant: examVariant.length > 0 ? examVariant.join(" + ") : undefined,
+          baseExamName: examName,
+        },
       });
       if (syllabusRes.error) throw new Error("Failed to generate syllabus");
 
@@ -119,12 +359,14 @@ const ExamSetup = () => {
 
       const planRes = await supabase.functions.invoke("generate-study-plan", {
         body: {
-          examId: exam.id, examName,
+          examId: exam.id,
+          examName: effectiveName,
           examDate: format(examDate, "yyyy-MM-dd"),
           hoursPerDay: parseInt(hoursPerDay),
           daysPerWeek: parseInt(daysPerWeek),
           medium,
           restDays: parseInt(daysPerWeek) < 7 ? restDays : [],
+          variant: examVariant.length > 0 ? examVariant.join(" + ") : undefined,
         },
       });
       if (planRes.error) throw new Error("Failed to generate study plan");
@@ -156,7 +398,7 @@ const ExamSetup = () => {
             <p className="text-sm text-muted-foreground mb-4">
               You're already preparing for 3 exams. Remove one to add a new one.
             </p>
-            <Button onClick={() => navigate("/dashboard")} className="gradient-primary h-11 w-full">
+            <Button onClick={() => navigate("/dashboard")} className="gradient-primary h-11 w-full font-bold">
               Go to Home
             </Button>
           </CardContent>
@@ -220,17 +462,58 @@ const ExamSetup = () => {
     );
   }
 
+  // Navigation logic with variant step
   const handleNext = () => {
-    if (step === 4 && parseInt(daysPerWeek) < 7) {
-      setStep(5); // go to rest day selection
+    if (step === 1) {
+      if (hasVariants) {
+        setStep(15); // variant step
+      } else {
+        setStep(2);
+      }
+    } else if (step === 15) {
+      setStep(2); // after variant → medium
+    } else if (step === 2) {
+      setStep(3);
+    } else if (step === 3) {
+      setStep(4);
     } else if (step === 4) {
-      handleCreate();
+      if (parseInt(daysPerWeek) < 7) {
+        setStep(5);
+      } else {
+        handleCreate();
+      }
     } else if (step === 5) {
       handleCreate();
-    } else {
-      setStep(step + 1);
     }
   };
+
+  const handleBack = () => {
+    if (step === 2) {
+      if (hasVariants) {
+        setStep(15);
+      } else {
+        setStep(1);
+      }
+    } else if (step === 15) {
+      setStep(1);
+    } else if (step === 3) {
+      setStep(2);
+    } else if (step === 4) {
+      setStep(3);
+    } else if (step === 5) {
+      setStep(4);
+    }
+  };
+
+  // Compute visual progress
+  const totalSteps = getStepCount();
+  const currentStepIndex = (() => {
+    const steps = [1];
+    if (hasVariants) steps.push(15);
+    steps.push(2, 3, 4);
+    if (parseInt(daysPerWeek) < 7) steps.push(5);
+    return steps.indexOf(step) + 1;
+  })();
 
   return (
     <div className="min-h-screen bg-background p-4">
@@ -247,27 +530,28 @@ const ExamSetup = () => {
               </Button>
             </div>
           </div>
-          <p className="text-xs text-muted-foreground mb-5 tracking-wide">Personalized study plan · {examCount}/3 exams</p>
+          <p className="text-xs text-muted-foreground mb-5 tracking-wide font-medium">Personalized study plan · {examCount}/3 exams</p>
 
           {/* Progress */}
           <div className="flex gap-1.5 mb-6">
             {Array.from({ length: totalSteps }).map((_, s) => (
-              <div key={s} className={cn("h-1.5 flex-1 rounded-full transition-all", s < step ? "gradient-primary" : "bg-muted")} />
+              <div key={s} className={cn("h-1.5 flex-1 rounded-full transition-all", s < currentStepIndex ? "gradient-primary" : "bg-muted")} />
             ))}
           </div>
 
+          {/* Step 1: Choose Exam */}
           {step === 1 && (
             <motion.div key="s1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
               <Card className="border-0 shadow-md">
                 <CardHeader className="pb-2">
-                  <CardTitle className="flex items-center gap-2 text-base">
+                  <CardTitle className="flex items-center gap-2 text-base font-bold">
                     <Target className="h-5 w-5 text-primary" /> Choose Your Exam
                   </CardTitle>
                   <CardDescription className="text-xs">Select the exam you're preparing for</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <Select value={examName} onValueChange={setExamName}>
-                    <SelectTrigger className="h-11 text-sm">
+                    <SelectTrigger className="h-11 text-sm font-medium">
                       <SelectValue placeholder="Select an exam..." />
                     </SelectTrigger>
                     <SelectContent className="max-h-60">
@@ -276,7 +560,7 @@ const ExamSetup = () => {
                       ))}
                     </SelectContent>
                   </Select>
-                  <Button onClick={() => setStep(2)} disabled={!examName} className="w-full h-11 gradient-primary">
+                  <Button onClick={handleNext} disabled={!examName} className="w-full h-11 gradient-primary font-bold">
                     Next →
                   </Button>
                 </CardContent>
@@ -284,11 +568,62 @@ const ExamSetup = () => {
             </motion.div>
           )}
 
+          {/* Step 1.5: Variant Selection (Paper/Tier/Stage) */}
+          {step === 15 && variantConfig && (
+            <motion.div key="s15" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
+              <Card className="border-0 shadow-md">
+                <CardHeader className="pb-2">
+                  <CardTitle className="flex items-center gap-2 text-base font-bold">
+                    <Layers className="h-5 w-5 text-secondary" /> {variantConfig.label}
+                  </CardTitle>
+                  <CardDescription className="text-xs">{variantConfig.description}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="space-y-2">
+                    {variantConfig.options.map((opt) => {
+                      const isSelected = examVariant.includes(opt.value);
+                      return (
+                        <button
+                          key={opt.value}
+                          onClick={() => toggleVariant(opt.value)}
+                          className={cn(
+                            "w-full flex items-start gap-3 p-3.5 rounded-xl border-2 text-left transition-all",
+                            isSelected
+                              ? "border-primary bg-primary/10 ring-2 ring-primary/20"
+                              : "border-border hover:border-primary/50"
+                          )}
+                        >
+                          <Checkbox checked={isSelected} className="pointer-events-none mt-0.5" />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-bold text-foreground">{opt.label}</p>
+                            <p className="text-xs text-muted-foreground mt-0.5 font-medium">{opt.description}</p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {variantConfig.multiSelect && (
+                    <p className="text-[10px] text-muted-foreground text-center font-medium">
+                      You can select multiple options
+                    </p>
+                  )}
+                  <div className="flex gap-2">
+                    <Button variant="outline" onClick={handleBack} className="flex-1 h-11 font-bold">← Back</Button>
+                    <Button onClick={handleNext} disabled={examVariant.length === 0} className="flex-1 h-11 gradient-primary font-bold">
+                      Next →
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
+
+          {/* Step 2: Medium */}
           {step === 2 && (
             <motion.div key="s2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
               <Card className="border-0 shadow-md">
                 <CardHeader className="pb-2">
-                  <CardTitle className="flex items-center gap-2 text-base">
+                  <CardTitle className="flex items-center gap-2 text-base font-bold">
                     <Languages className="h-5 w-5 text-secondary" /> Select Medium
                   </CardTitle>
                 </CardHeader>
@@ -314,26 +649,27 @@ const ExamSetup = () => {
                     ))}
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="outline" onClick={() => setStep(1)} className="flex-1 h-11">← Back</Button>
-                    <Button onClick={() => setStep(3)} className="flex-1 h-11 gradient-primary">Next →</Button>
+                    <Button variant="outline" onClick={handleBack} className="flex-1 h-11 font-bold">← Back</Button>
+                    <Button onClick={handleNext} className="flex-1 h-11 gradient-primary font-bold">Next →</Button>
                   </div>
                 </CardContent>
               </Card>
             </motion.div>
           )}
 
+          {/* Step 3: Date */}
           {step === 3 && (
             <motion.div key="s3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
               <Card className="border-0 shadow-md">
                 <CardHeader className="pb-2">
-                  <CardTitle className="flex items-center gap-2 text-base">
+                  <CardTitle className="flex items-center gap-2 text-base font-bold">
                     <CalendarIcon className="h-5 w-5 text-secondary" /> Exam Date / Expected Exam Date
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <Popover>
                     <PopoverTrigger asChild>
-                      <Button variant="outline" className={cn("w-full h-11 justify-start text-left text-sm", !examDate && "text-muted-foreground")}>
+                      <Button variant="outline" className={cn("w-full h-11 justify-start text-left text-sm font-medium", !examDate && "text-muted-foreground")}>
                         <CalendarIcon className="mr-2 h-4 w-4" />
                         {examDate ? format(examDate, "PPP") : "Pick your exam / expected exam date"}
                       </Button>
@@ -348,31 +684,32 @@ const ExamSetup = () => {
                   {examDate && daysRemaining > 0 && (
                     <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} className="p-3 rounded-xl gradient-cool text-primary-foreground text-center">
                       <p className="text-3xl font-display font-black">{daysRemaining}</p>
-                      <p className="text-xs opacity-90">days remaining</p>
+                      <p className="text-xs opacity-90 font-medium">days remaining</p>
                     </motion.div>
                   )}
                   <div className="flex gap-2">
-                    <Button variant="outline" onClick={() => setStep(2)} className="flex-1 h-11">← Back</Button>
-                    <Button onClick={() => setStep(4)} disabled={!examDate || daysRemaining <= 0} className="flex-1 h-11 gradient-primary">Next →</Button>
+                    <Button variant="outline" onClick={handleBack} className="flex-1 h-11 font-bold">← Back</Button>
+                    <Button onClick={handleNext} disabled={!examDate || daysRemaining <= 0} className="flex-1 h-11 gradient-primary font-bold">Next →</Button>
                   </div>
                 </CardContent>
               </Card>
             </motion.div>
           )}
 
+          {/* Step 4: Hours */}
           {step === 4 && (
             <motion.div key="s4" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
               <Card className="border-0 shadow-md">
                 <CardHeader className="pb-2">
-                  <CardTitle className="flex items-center gap-2 text-base">
+                  <CardTitle className="flex items-center gap-2 text-base font-bold">
                     <Clock className="h-5 w-5 text-accent" /> Your Availability
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
-                    <label className="text-xs font-medium mb-1.5 block">Hours per day</label>
+                    <label className="text-xs font-semibold mb-1.5 block">Hours per day</label>
                     <Select value={hoursPerDay} onValueChange={setHoursPerDay}>
-                      <SelectTrigger className="h-11 text-sm"><SelectValue /></SelectTrigger>
+                      <SelectTrigger className="h-11 text-sm font-medium"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {[1,2,3,4,5,6,7,8,10,12].map((h) => (
                           <SelectItem key={h} value={String(h)}>{h} hours</SelectItem>
@@ -381,9 +718,9 @@ const ExamSetup = () => {
                     </Select>
                   </div>
                   <div>
-                    <label className="text-xs font-medium mb-1.5 block">Days per week</label>
+                    <label className="text-xs font-semibold mb-1.5 block">Days per week</label>
                     <Select value={daysPerWeek} onValueChange={setDaysPerWeek}>
-                      <SelectTrigger className="h-11 text-sm"><SelectValue /></SelectTrigger>
+                      <SelectTrigger className="h-11 text-sm font-medium"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {[3,4,5,6,7].map((d) => (
                           <SelectItem key={d} value={String(d)}>{d} days</SelectItem>
@@ -392,14 +729,14 @@ const ExamSetup = () => {
                     </Select>
                   </div>
                   <div className="p-3 rounded-xl bg-muted text-center">
-                    <p className="text-xs text-muted-foreground">Total study time</p>
+                    <p className="text-xs text-muted-foreground font-medium">Total study time</p>
                     <p className="text-xl font-display font-bold text-foreground">
                       {Math.round(daysRemaining * (parseInt(daysPerWeek) / 7) * parseInt(hoursPerDay))} hours
                     </p>
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="outline" onClick={() => setStep(3)} className="flex-1 h-11">← Back</Button>
-                    <Button onClick={handleNext} disabled={loading} className="flex-1 h-11 gradient-primary">
+                    <Button variant="outline" onClick={handleBack} className="flex-1 h-11 font-bold">← Back</Button>
+                    <Button onClick={handleNext} disabled={loading} className="flex-1 h-11 gradient-primary font-bold">
                       {parseInt(daysPerWeek) < 7 ? "Next →" : (
                         loading ? <><Loader2 className="animate-spin mr-1 h-4 w-4" /> Generating...</> : <><BookOpen className="mr-1 h-4 w-4" /> Generate Plan 🚀</>
                       )}
@@ -410,11 +747,12 @@ const ExamSetup = () => {
             </motion.div>
           )}
 
+          {/* Step 5: Rest Days */}
           {step === 5 && (
             <motion.div key="s5" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
               <Card className="border-0 shadow-md">
                 <CardHeader className="pb-2">
-                  <CardTitle className="flex items-center gap-2 text-base">
+                  <CardTitle className="flex items-center gap-2 text-base font-bold">
                     🛋️ Choose Your Rest Days
                   </CardTitle>
                   <CardDescription className="text-xs">
@@ -430,7 +768,7 @@ const ExamSetup = () => {
                           key={day}
                           onClick={() => toggleRestDay(day)}
                           className={cn(
-                            "flex items-center gap-2 p-3 rounded-xl border-2 text-left text-sm transition-all",
+                            "flex items-center gap-2 p-3 rounded-xl border-2 text-left text-sm transition-all font-medium",
                             isSelected
                               ? "border-accent bg-accent/10 font-bold"
                               : "border-border hover:border-accent/50"
@@ -442,15 +780,15 @@ const ExamSetup = () => {
                       );
                     })}
                   </div>
-                  <p className="text-[10px] text-muted-foreground text-center">
+                  <p className="text-[10px] text-muted-foreground text-center font-medium">
                     {restDays.length}/{7 - parseInt(daysPerWeek)} rest days selected
                   </p>
                   <div className="flex gap-2">
-                    <Button variant="outline" onClick={() => setStep(4)} className="flex-1 h-11">← Back</Button>
+                    <Button variant="outline" onClick={handleBack} className="flex-1 h-11 font-bold">← Back</Button>
                     <Button
                       onClick={handleCreate}
                       disabled={loading || restDays.length !== (7 - parseInt(daysPerWeek))}
-                      className="flex-1 h-11 gradient-primary"
+                      className="flex-1 h-11 gradient-primary font-bold"
                     >
                       {loading ? <><Loader2 className="animate-spin mr-1 h-4 w-4" /> Generating...</> : <><BookOpen className="mr-1 h-4 w-4" /> Generate Plan 🚀</>}
                     </Button>
