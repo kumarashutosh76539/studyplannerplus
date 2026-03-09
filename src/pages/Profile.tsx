@@ -175,7 +175,7 @@ const Profile = () => {
               <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Enter your name" className="h-11" />
             </div>
             <div>
-              <label className="text-xs font-medium mb-1 block text-muted-foreground">Email</label>
+              <label className="text-xs font-semibold mb-1 block text-muted-foreground">Email</label>
               <div className="flex items-center gap-2 h-11 px-3 rounded-lg bg-muted text-muted-foreground text-sm">
                 <Mail className="h-4 w-4 flex-shrink-0" />
                 <span className="truncate">{user?.email}</span>
