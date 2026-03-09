@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
-import { format, differenceInDays, parseISO } from "date-fns";
+import { format, differenceInCalendarDays, parseISO, startOfDay } from "date-fns";
 
 const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
 const REST_DAY_CONTAINS = /(विश्राम|आराम\s*दिन|छुट्टी|no\s*study)/i;
@@ -258,7 +258,7 @@ const Dashboard = () => {
   const completedTasks = tasks.filter((t) => t.status === "completed").length;
   const totalTasks = tasks.length;
   const progressPercent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
-  const daysRemaining = exam ? differenceInDays(parseISO(exam.exam_date), new Date()) : 0;
+  const daysRemaining = exam ? differenceInCalendarDays(parseISO(exam.exam_date), startOfDay(new Date())) : 0;
 
   let streak = 0;
   const today = new Date();
