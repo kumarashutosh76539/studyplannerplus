@@ -368,7 +368,7 @@ const Dashboard = () => {
       {/* Stats */}
       <div className="grid grid-cols-4 gap-2.5">
         {[
-          { icon: Target, label: "Days", value: `${daysRemaining}`, color: "text-primary" },
+          { icon: Target, label: daysRemaining < 0 ? "Exam Passed" : "Days", value: daysRemaining < 0 ? "✅" : `${daysRemaining}`, color: daysRemaining < 0 ? "text-success" : "text-primary" },
           { icon: Trophy, label: "Streak", value: `${streak}🔥`, color: "text-accent" },
           { icon: CheckCircle2, label: "Done", value: `${progressPercent}%`, color: "text-success" },
           { icon: Clock, label: "Goal", value: `${exam?.hours_per_day}h`, color: "text-secondary" },
