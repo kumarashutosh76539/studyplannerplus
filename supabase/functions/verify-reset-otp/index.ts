@@ -6,6 +6,12 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const jsonResponse = (body: Record<string, unknown>) =>
+  new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -15,17 +21,13 @@ serve(async (req) => {
     const { email, otp, newPassword, action } = await req.json();
 
     if (!email || !otp) {
-      return new Response(JSON.stringify({ error: "Email and OTP are required" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "Email and OTP are required" });
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Fetch OTP record
     const { data: otpRecord, error: fetchError } = await supabase
       .from("email_otps")
       .select("*")
@@ -35,51 +37,31 @@ serve(async (req) => {
       .single();
 
     if (fetchError || !otpRecord) {
-      return new Response(JSON.stringify({ error: "Invalid or expired OTP code" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "Invalid or expired OTP code" });
     }
 
     if (new Date(otpRecord.expires_at) < new Date()) {
       await supabase.from("email_otps").delete().eq("id", otpRecord.id);
-      return new Response(JSON.stringify({ error: "OTP has expired. Please request a new one." }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "OTP has expired. Please request a new one." });
     }
 
-    // If verify-only, just confirm the OTP is valid without consuming it
     if (action === "verify-only") {
-      return new Response(JSON.stringify({ success: true, message: "OTP verified" }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ success: true, message: "OTP verified" });
     }
 
-    // Full reset: require newPassword
     if (!newPassword) {
-      return new Response(JSON.stringify({ error: "New password is required" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "New password is required" });
     }
 
     if (newPassword.length < 6) {
-      return new Response(JSON.stringify({ error: "Password must be at least 6 characters" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "Password must be at least 6 characters" });
     }
 
-    // Find user and update password
     const { data: users } = await supabase.auth.admin.listUsers();
     const user = users?.users?.find((u: any) => u.email === email);
 
     if (!user) {
-      return new Response(JSON.stringify({ error: "Account not found" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "Account not found" });
     }
 
     const { error: updateError } = await supabase.auth.admin.updateUserById(user.id, {
@@ -88,23 +70,14 @@ serve(async (req) => {
 
     if (updateError) {
       console.error("Password update error:", updateError);
-      return new Response(JSON.stringify({ error: "Failed to update password" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "Failed to update password. Please try again." });
     }
 
-    // Clean up OTP
     await supabase.from("email_otps").delete().eq("id", otpRecord.id);
 
-    return new Response(JSON.stringify({ success: true, message: "Password updated successfully" }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse({ success: true, message: "Password updated successfully" });
   } catch (err) {
     console.error("Verify reset OTP error:", err);
-    return new Response(JSON.stringify({ error: "Internal server error" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse({ error: "Something went wrong. Please try again." });
   }
 });

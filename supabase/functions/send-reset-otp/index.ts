@@ -6,6 +6,12 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const jsonResponse = (body: Record<string, unknown>) =>
+  new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -15,18 +21,12 @@ serve(async (req) => {
     const { email } = await req.json();
 
     if (!email) {
-      return new Response(JSON.stringify({ error: "Email is required" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "Email is required" });
     }
 
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
     if (!RESEND_API_KEY) {
-      return new Response(JSON.stringify({ error: "Email service not configured" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "Email service not configured. Please contact support." });
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -37,10 +37,7 @@ serve(async (req) => {
     const { data: users } = await supabase.auth.admin.listUsers();
     const user = users?.users?.find((u: any) => u.email === email);
     if (!user) {
-      // Don't reveal if user exists or not for security
-      return new Response(JSON.stringify({ success: true, message: "If an account exists, OTP has been sent" }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ success: true, message: "If an account exists, OTP has been sent" });
     }
 
     // Generate 6-digit OTP
@@ -50,7 +47,7 @@ serve(async (req) => {
     // Delete old OTPs for this email
     await supabase.from("email_otps").delete().eq("email", email);
 
-    // Store OTP (password_hash not needed for reset, use placeholder)
+    // Store OTP
     const { error: insertError } = await supabase.from("email_otps").insert({
       email,
       otp_code: otp,
@@ -60,10 +57,7 @@ serve(async (req) => {
 
     if (insertError) {
       console.error("OTP insert error:", insertError);
-      return new Response(JSON.stringify({ error: "Failed to generate OTP" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "Failed to generate OTP. Please try again." });
     }
 
     const emailHtml = `
@@ -116,20 +110,12 @@ serve(async (req) => {
     if (!resendRes.ok) {
       const err = await resendRes.text();
       console.error("Resend error:", err);
-      return new Response(JSON.stringify({ error: "Failed to send reset email" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "Failed to send reset email. The email service may be restricted. Please try again or contact support." });
     }
 
-    return new Response(JSON.stringify({ success: true, message: "OTP sent" }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse({ success: true, message: "OTP sent" });
   } catch (err) {
     console.error("Send reset OTP error:", err);
-    return new Response(JSON.stringify({ error: "Internal server error" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse({ error: "Something went wrong. Please try again." });
   }
 });
