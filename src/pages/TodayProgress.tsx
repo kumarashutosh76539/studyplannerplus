@@ -121,10 +121,12 @@ const TodayProgress = () => {
 
       const map: Record<string, SubtopicInfo> = {};
       const mediums: Record<string, string> = {};
+      const names: Record<string, string> = {};
       taskList.forEach((task) => {
         const exam = exams?.find((e) => e.id === task.exam_id);
         if (exam) {
           mediums[task.exam_id] = exam.medium || "english";
+          names[task.exam_id] = exam.exam_name;
           if (exam.syllabus) {
             const syllabus = exam.syllabus as { subjects?: { name: string; topics: { name: string; subtopics?: string[] }[] }[] };
             syllabus.subjects?.forEach((subject) => {
