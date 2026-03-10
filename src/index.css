@@ -166,10 +166,7 @@
 
   /* PWA standalone mode specific styles */
   @media (display-mode: standalone) {
-    body {
-      /* Extra standalone mode optimizations */
-      position: fixed;
-      width: 100%;
+    html, body {
       height: 100%;
       overflow: hidden;
     }
