@@ -115,7 +115,7 @@ const TodayProgress = () => {
       const examIds = [...new Set(taskList.map((t) => t.exam_id))];
       const { data: exams } = await supabase
         .from("exams")
-        .select("id, syllabus, medium")
+        .select("id, exam_name, syllabus, medium")
         .in("id", examIds);
 
       const map: Record<string, SubtopicInfo> = {};
