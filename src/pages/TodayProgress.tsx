@@ -79,6 +79,7 @@ const TodayProgress = () => {
   const [expandedTasks, setExpandedTasks] = useState<Set<string>>(new Set());
   const [subtopicMap, setSubtopicMap] = useState<Record<string, SubtopicInfo>>({});
   const [examMediums, setExamMediums] = useState<Record<string, string>>({});
+  const [examNames, setExamNames] = useState<Record<string, string>>({});
   
   // Mock test state - auto triggered after quiz pass
   const [showMockTest, setShowMockTest] = useState(false);
@@ -115,15 +116,17 @@ const TodayProgress = () => {
       const examIds = [...new Set(taskList.map((t) => t.exam_id))];
       const { data: exams } = await supabase
         .from("exams")
-        .select("id, syllabus, medium")
+        .select("id, exam_name, syllabus, medium")
         .in("id", examIds);
 
       const map: Record<string, SubtopicInfo> = {};
       const mediums: Record<string, string> = {};
+      const names: Record<string, string> = {};
       taskList.forEach((task) => {
         const exam = exams?.find((e) => e.id === task.exam_id);
         if (exam) {
           mediums[task.exam_id] = exam.medium || "english";
+          names[task.exam_id] = exam.exam_name;
           if (exam.syllabus) {
             const syllabus = exam.syllabus as { subjects?: { name: string; topics: { name: string; subtopics?: string[] }[] }[] };
             syllabus.subjects?.forEach((subject) => {
@@ -138,6 +141,7 @@ const TodayProgress = () => {
       });
       setSubtopicMap(map);
       setExamMediums(mediums);
+      setExamNames(names);
     }
 
     setLoading(false);
@@ -483,6 +487,9 @@ const TodayProgress = () => {
                         )}
                         {task.subject && !rest && (
                           <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold">{task.subject}</span>
+                        )}
+                        {examNames[task.exam_id] && !rest && (
+                          <span className="text-[10px] bg-secondary/10 text-secondary px-2 py-0.5 rounded-full font-bold">{examNames[task.exam_id]}</span>
                         )}
                       </div>
                       <p

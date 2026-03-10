@@ -331,9 +331,10 @@ const Stats = () => {
                   {efficiencyData.trend === "stable" && <Badge className="bg-muted text-muted-foreground text-[10px]"><Minus className="h-3 w-3 mr-0.5" />Stable</Badge>}
                 </div>
               </div>
-              <div className="h-16 w-16 rounded-full border-4 border-primary/20 flex items-center justify-center relative">
+              <div className="h-16 w-16 relative flex items-center justify-center">
                 <svg className="absolute inset-0 h-16 w-16 -rotate-90" viewBox="0 0 64 64">
-                  <circle cx="32" cy="32" r="28" fill="none" stroke="hsl(var(--primary))" strokeWidth="4" strokeDasharray={`${efficiencyData.overallEfficiency * 1.76} 176`} strokeLinecap="round" />
+                  <circle cx="32" cy="32" r="26" fill="none" stroke="hsl(var(--primary) / 0.15)" strokeWidth="5" />
+                  <circle cx="32" cy="32" r="26" fill="none" stroke="hsl(var(--primary))" strokeWidth="5" strokeDasharray={`${efficiencyData.overallEfficiency * 1.6336} 163.36`} strokeLinecap="round" />
                 </svg>
                 <Zap className="h-5 w-5 text-primary" />
               </div>
