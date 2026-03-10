@@ -92,6 +92,25 @@ const AppSidebar = () => {
                   <span className="text-[13px] font-semibold">Add New Exam</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => {
+                  const shareData = {
+                    title: "StudyPlanner+",
+                    text: "Smart exam preparation app powered by AI. Try it out!",
+                    url: "https://studyplannerplus.lovable.app",
+                  };
+                  if (navigator.share) {
+                    navigator.share(shareData).catch(() => {});
+                  } else {
+                    navigator.clipboard.writeText(shareData.url);
+                    // toast would need import, use alert fallback
+                    window.alert("Link copied to clipboard!");
+                  }
+                }}>
+                  <Share2 className="h-4 w-4 stroke-[1.8]" />
+                  <span className="text-[13px] font-semibold">Share App</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
               {isAdmin && (
                 <SidebarMenuItem>
                   <SidebarMenuButton onClick={() => handleNav("/admin")} className="text-primary">
