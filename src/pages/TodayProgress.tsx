@@ -488,6 +488,9 @@ const TodayProgress = () => {
                         {task.subject && !rest && (
                           <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold">{task.subject}</span>
                         )}
+                        {examNames[task.exam_id] && !rest && (
+                          <span className="text-[10px] bg-secondary/10 text-secondary px-2 py-0.5 rounded-full font-bold">{examNames[task.exam_id]}</span>
+                        )}
                       </div>
                       <p
                         className={cn(
