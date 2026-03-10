@@ -141,6 +141,7 @@ const TodayProgress = () => {
       });
       setSubtopicMap(map);
       setExamMediums(mediums);
+      setExamNames(names);
     }
 
     setLoading(false);
