@@ -4,7 +4,7 @@ import { useAdminRole } from "@/hooks/useAdminRole";
 import { useAvatar } from "@/hooks/useAvatar";
 import {
   Home, BookOpen, CalendarCheck, User, Plus, LogOut, BarChart3, GraduationCap, Shield,
-  Bookmark, FileText, Lock, HelpCircle, Mail, Layers, MessageCircle,
+  Bookmark, FileText, Lock, HelpCircle, Mail, Layers, MessageCircle, Share2,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -90,6 +90,25 @@ const AppSidebar = () => {
                 <SidebarMenuButton onClick={() => handleNav("/setup")}>
                   <Plus className="h-4 w-4 stroke-[1.8]" />
                   <span className="text-[13px] font-semibold">Add New Exam</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => {
+                  const shareData = {
+                    title: "StudyPlanner+",
+                    text: "Smart exam preparation app powered by AI. Try it out!",
+                    url: "https://studyplannerplus.lovable.app",
+                  };
+                  if (navigator.share) {
+                    navigator.share(shareData).catch(() => {});
+                  } else {
+                    navigator.clipboard.writeText(shareData.url);
+                    // toast would need import, use alert fallback
+                    window.alert("Link copied to clipboard!");
+                  }
+                }}>
+                  <Share2 className="h-4 w-4 stroke-[1.8]" />
+                  <span className="text-[13px] font-semibold">Share App</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               {isAdmin && (
