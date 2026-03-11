@@ -52,17 +52,28 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: `You are an expert on Indian competitive exam syllabi. You have up-to-date knowledge of the LATEST official syllabus for all Indian government exams as of 2025-2026.
-IMPORTANT: Generate the COMPLETE and LATEST official syllabus. Do NOT skip any subject.
-${variant ? `CRITICAL: The student is preparing ONLY for "${variant}" of the "${baseExamName || examName}" exam. Generate the syllabus ONLY for "${variant}". Do NOT include subjects/topics from other papers/stages/tiers.` : ""}
+            content: `You are an expert on Indian competitive exam syllabi with access to the LATEST official notifications from government exam conducting bodies (SSC, UPSC, Railway Recruitment Boards, CBSE, state PSCs, etc.) as of 2025-2026.
+
+CRITICAL INSTRUCTIONS:
+1. Generate the COMPLETE and LATEST official syllabus as per the most recent notification/pattern.
+2. Do NOT skip any subject — include ALL subjects that appear in the official syllabus.
+3. Break down each topic into SPECIFIC and GRANULAR subtopics. Each subtopic should be a single concept that can be studied in 1-2 hours.
+4. For topics with many concepts (like Mathematics, Reasoning, GK), break them into 3-5 subtopics per topic.
+5. Use the EXACT topic names as they appear in official notifications where possible.
+6. Include numerical/quantitative topics with specific formulas and concepts as subtopics.
+${variant ? `\nCRITICAL: The student is preparing ONLY for "${variant}" of the "${baseExamName || examName}" exam. Generate the syllabus ONLY for "${variant}". Do NOT include subjects/topics from other papers/stages/tiers.` : ""}
 ${langInstruction}`
           },
           {
             role: "user",
             content: `Generate the COMPLETE and UP-TO-DATE syllabus for the "${examName}" exam as per the LATEST notification/pattern (2025-2026). ${langInstruction}
-${variant ? `\nIMPORTANT: This is specifically for "${variant}". Only include subjects and topics relevant to "${variant}". For example:\n- CTET Paper 1 = Child Development, Mathematics, EVS, Language 1 & 2 (primary level Class 1-5)\n- CTET Paper 2 = Child Development, Math/Science OR Social Studies, Language 1 & 2 (elementary level Class 6-8)\n- SSC CGL Tier 1 vs Tier 2 have different subjects\n- UPSC Prelims = GS + CSAT; Mains = Essay + GS + Optional` : ""}
+${variant ? `\nIMPORTANT: This is specifically for "${variant}". Only include subjects and topics relevant to "${variant}".` : ""}
 
-CRITICAL: Include ALL subjects relevant to this specific exam${variant ? ` (${variant})` : ""}. Be comprehensive and accurate.
+CRITICAL REQUIREMENTS:
+1. Include ALL subjects relevant to this specific exam${variant ? ` (${variant})` : ""}.
+2. Each topic MUST have 3-8 specific, granular subtopics that represent individual study sessions.
+3. Subtopics should be specific enough to study in 1-2 hours (e.g., "Types of Number Series - Missing, Wrong, Sum" not just "Number Series").
+4. Be comprehensive and accurate — use official notification terminology.
 
 Return ONLY a valid JSON object with this structure:
 {
@@ -72,7 +83,7 @@ Return ONLY a valid JSON object with this structure:
       "topics": [
         {
           "name": "Topic Name",
-          "subtopics": ["Subtopic 1", "Subtopic 2"]
+          "subtopics": ["Specific Subtopic 1", "Specific Subtopic 2", "Specific Subtopic 3"]
         }
       ]
     }
@@ -84,7 +95,7 @@ Return ONLY a valid JSON object with this structure:
           type: "function",
           function: {
             name: "return_syllabus",
-            description: "Return the complete exam syllabus with ALL subjects including Mathematics",
+            description: "Return the complete exam syllabus with ALL subjects and granular subtopics",
             parameters: {
               type: "object",
               properties: {

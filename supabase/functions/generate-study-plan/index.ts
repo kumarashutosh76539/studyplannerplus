@@ -34,7 +34,6 @@ function extractTopics(syllabus: any): Topic[] {
   for (const subject of syllabus.subjects) {
     for (const topic of subject.topics || []) {
       if (topic.subtopics && topic.subtopics.length > 3) {
-        // Split large topics into chunks of subtopics
         for (let i = 0; i < topic.subtopics.length; i += 3) {
           const chunk = topic.subtopics.slice(i, i + 3);
           topics.push({
@@ -86,46 +85,74 @@ serve(async (req) => {
     // Distribute topics across study days
     const tasks: { date: string; topic: string; subject: string }[] = [];
 
-    if (allTopics.length <= studyDaysCount) {
-      // More days than topics: spread topics and add revision days in between
-      const gap = studyDaysCount / allTopics.length;
+    // Calculate how many weeks of study days we have
+    const totalWeeks = Math.ceil(studyDatesForTopics.length / daysPerWeek);
+    
+    // For each week, reserve 1 day for revision (max 1 per week)
+    const weeklyRevisionDates = new Set<string>();
+    if (studyDatesForTopics.length > 7) {
+      for (let week = 0; week < totalWeeks; week++) {
+        const weekStart = week * daysPerWeek;
+        const weekEnd = Math.min(weekStart + daysPerWeek, studyDatesForTopics.length);
+        if (weekEnd - weekStart >= 3) {
+          // Use last day of each week for revision
+          weeklyRevisionDates.add(studyDatesForTopics[weekEnd - 1]);
+        }
+      }
+    }
+
+    // Available dates for actual topics (excluding weekly revision days)
+    const topicDates = studyDatesForTopics.filter(d => !weeklyRevisionDates.has(d));
+
+    if (allTopics.length <= topicDates.length) {
+      const gap = topicDates.length / allTopics.length;
       for (let i = 0; i < allTopics.length; i++) {
         const dateIndex = Math.floor(i * gap);
         tasks.push({
-          date: studyDatesForTopics[dateIndex],
+          date: topicDates[dateIndex],
           topic: allTopics[i].topic,
           subject: allTopics[i].subject,
         });
       }
-      // Fill remaining study days with revision
+      // Fill remaining topic days with practice
       const usedDates = new Set(tasks.map(t => t.date));
       const subjects = [...new Set(allTopics.map(t => t.subject))];
       let subIdx = 0;
-      for (const date of studyDatesForTopics) {
+      for (const date of topicDates) {
         if (!usedDates.has(date)) {
           tasks.push({
             date,
-            topic: `Revision: ${subjects[subIdx % subjects.length]}`,
+            topic: `Practice: ${subjects[subIdx % subjects.length]}`,
             subject: subjects[subIdx % subjects.length],
           });
           subIdx++;
         }
       }
     } else {
-      // More topics than days: combine multiple topics per day
-      const topicsPerDay = Math.ceil(allTopics.length / studyDaysCount);
+      const topicsPerDay = Math.ceil(allTopics.length / topicDates.length);
       for (let i = 0; i < allTopics.length; i++) {
-        const dateIndex = Math.min(Math.floor(i / topicsPerDay), studyDatesForTopics.length - 1);
+        const dateIndex = Math.min(Math.floor(i / topicsPerDay), topicDates.length - 1);
         tasks.push({
-          date: studyDatesForTopics[dateIndex],
+          date: topicDates[dateIndex],
           topic: allTopics[i].topic,
           subject: allTopics[i].subject,
         });
       }
     }
 
-    // Add revision/mock test days
+    // Add weekly revision days
     const subjects = [...new Set(allTopics.map(t => t.subject))];
+    let revSubIdx = 0;
+    for (const date of weeklyRevisionDates) {
+      tasks.push({
+        date,
+        topic: `Revision: ${subjects[revSubIdx % subjects.length]}`,
+        subject: subjects[revSubIdx % subjects.length],
+      });
+      revSubIdx++;
+    }
+
+    // Add final revision/mock test days
     for (let i = 0; i < revisionDates.length; i++) {
       if (i === revisionDates.length - 1) {
         tasks.push({
@@ -140,6 +167,17 @@ serve(async (req) => {
           subject: subjects[i % subjects.length],
         });
       }
+    }
+
+    // Add exam day entry (no study, just wishes)
+    const examDateStr = examDate;
+    const examDateObj = new Date(examDateStr);
+    if (!isNaN(examDateObj.getTime())) {
+      tasks.push({
+        date: examDateStr,
+        topic: "Exam Day",
+        subject: "All the best! 🎓",
+      });
     }
 
     // Sort by date
