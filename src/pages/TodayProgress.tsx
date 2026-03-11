@@ -380,6 +380,140 @@ const TodayProgress = () => {
     setPlanSaving(false);
   };
 
+  const generateStudyMaterial = async () => {
+    const activeTasks = tasks.filter((t) => !isSpecialDay(t.topic));
+    if (activeTasks.length === 0) return;
+
+    setMaterialContent("");
+    setMaterialLoading(true);
+    setShowMaterial(true);
+
+    try {
+      const topicsList = activeTasks.map((t) => t.topic);
+      const subjectsList = activeTasks.map((t) => t.subject || "General");
+      const subtopicsMapData: Record<string, string[]> = {};
+      activeTasks.forEach((t) => {
+        const info = subtopicMap[t.id];
+        if (info?.subtopics?.length) {
+          subtopicsMapData[t.topic] = info.subtopics;
+        }
+      });
+
+      const medium = examMediums[activeTasks[0]?.exam_id] || "english";
+      const examName = examNames[activeTasks[0]?.exam_id] || "Exam";
+
+      const resp = await fetch(MATERIAL_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({
+          topics: topicsList,
+          subjects: subjectsList,
+          subtopicsMap: subtopicsMapData,
+          medium,
+          examName,
+        }),
+      });
+
+      if (!resp.ok || !resp.body) {
+        const err = await resp.json().catch(() => ({ error: "Failed to generate study material" }));
+        toast({ title: err.error || "Failed to generate material", variant: "destructive" });
+        setMaterialLoading(false);
+        return;
+      }
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let content = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        let newlineIdx: number;
+        while ((newlineIdx = buffer.indexOf("\n")) !== -1) {
+          let line = buffer.slice(0, newlineIdx);
+          buffer = buffer.slice(newlineIdx + 1);
+          if (line.endsWith("\r")) line = line.slice(0, -1);
+          if (line.startsWith(":") || line.trim() === "") continue;
+          if (!line.startsWith("data: ")) continue;
+          const jsonStr = line.slice(6).trim();
+          if (jsonStr === "[DONE]") break;
+          try {
+            const parsed = JSON.parse(jsonStr);
+            const delta = parsed.choices?.[0]?.delta?.content;
+            if (delta) {
+              content += delta;
+              setMaterialContent(content);
+            }
+          } catch {
+            buffer = line + "\n" + buffer;
+            break;
+          }
+        }
+      }
+    } catch (e) {
+      console.error("Study material error:", e);
+      toast({ title: "Failed to generate study material", variant: "destructive" });
+    } finally {
+      setMaterialLoading(false);
+    }
+  };
+
+  // Full screen study material view
+  if (showMaterial) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="sticky top-0 z-40 bg-card/95 backdrop-blur-lg border-b border-border px-4 py-3 flex items-center justify-between"
+          style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+        >
+          <button onClick={() => setShowMaterial(false)} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <ArrowLeft className="h-4 w-4" /> Back
+          </button>
+          <h2 className="text-sm font-display font-bold flex items-center gap-1.5">
+            <BookOpen className="h-4 w-4 text-primary" /> Study Material
+          </h2>
+          <div className="w-16" />
+        </div>
+        <div className="max-w-3xl mx-auto p-4 pb-24">
+          {materialLoading && !materialContent && (
+            <div className="flex items-center justify-center py-20">
+              <div className="text-center">
+                <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-3" />
+                <p className="text-sm font-medium">Generating detailed study material...</p>
+                <p className="text-xs text-muted-foreground mt-1">This may take a moment</p>
+              </div>
+            </div>
+          )}
+          {materialContent && (
+            <div className="prose prose-sm dark:prose-invert max-w-none
+              prose-headings:font-display prose-headings:text-foreground
+              prose-h2:text-lg prose-h2:mt-6 prose-h2:mb-3 prose-h2:border-b prose-h2:border-border prose-h2:pb-2
+              prose-h3:text-base prose-h3:mt-4 prose-h3:mb-2
+              prose-p:text-foreground/80 prose-p:text-sm prose-p:leading-relaxed
+              prose-li:text-foreground/80 prose-li:text-sm
+              prose-strong:text-foreground
+              prose-ul:my-2 prose-ol:my-2
+              prose-blockquote:border-l-4 prose-blockquote:border-accent prose-blockquote:bg-accent/10 prose-blockquote:rounded-r-lg prose-blockquote:py-2 prose-blockquote:px-4 prose-blockquote:not-italic prose-blockquote:text-accent-foreground
+            ">
+              <ReactMarkdown>{materialContent}</ReactMarkdown>
+            </div>
+          )}
+          {materialLoading && materialContent && (
+            <div className="flex items-center gap-2 mt-4 text-xs text-muted-foreground">
+              <Loader2 className="h-3 w-3 animate-spin" />
+              <span>Generating more content...</span>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   if (showMockTest && mockTestExamInfo) {
     const mockTopics = tasks.map((t) => t.topic);
     const mockSubjects = tasks.map((t) => t.subject || "General");
