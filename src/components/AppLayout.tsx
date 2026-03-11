@@ -46,6 +46,20 @@ const AppLayoutInner = ({ children }: { children: React.ReactNode }) => {
 
 const AppLayout = ({ children }: { children: React.ReactNode }) => {
   useNotificationChecker();
+
+  // Request push notification permission on PWA launch
+  useEffect(() => {
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches
+      || (window.navigator as any).standalone === true;
+    if (isStandalone && "Notification" in window && Notification.permission === "default") {
+      // Delay slightly so the app loads first
+      const timer = setTimeout(() => {
+        Notification.requestPermission();
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, []);
+
   return (
     <SidebarProvider>
       <AppLayoutInner>{children}</AppLayoutInner>
