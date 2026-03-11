@@ -51,7 +51,19 @@ EXAM PAPER FORMAT RULES (SSC/Railway style):
 - Options must be formally structured with plausible distractors
 - The 5th option MUST ALWAYS be "None of the above" / "उपरोक्त में से कोई नहीं"
 - Include questions with Roman numeral statements (I, II, III) where applicable
-- Mix: factual, analytical, match-the-following, assertion-reason, and statement-based formats`
+- Mix: factual, analytical, match-the-following, assertion-reason, and statement-based formats
+
+CRITICAL RULES — DO NOT VIOLATE:
+1. NEVER include hints, clues, or giveaways in the question text that reveal the answer
+2. NEVER use phrases like "as we know", "it is well known that", "obviously" in questions
+3. ALL options must be equally plausible — no obviously wrong or silly options
+4. The question should test knowledge, NOT reading comprehension of hints
+5. Do NOT make the correct answer always the longest or most detailed option
+6. Distribute correct answers randomly across A, B, C, D, E positions
+7. NEVER provide explanations that contradict the correct answer
+8. Each question must have ONE and ONLY ONE correct answer
+9. Double-check that the marked correct answer is actually correct
+10. For numerical questions, verify calculations before setting the answer`
           },
           {
             role: "user",
@@ -70,6 +82,8 @@ REQUIREMENTS:
 6. Each question MUST have a detailed explanation (2-3 sentences)
 7. Make sure "None of the above" is the correct answer for at least 3-4 questions
 8. Options should be very close/plausible — no obviously wrong options
+9. NEVER include any hint or clue in the question that gives away the answer
+10. Verify each answer is factually correct before including
 
 ${langInstruction}`
           }

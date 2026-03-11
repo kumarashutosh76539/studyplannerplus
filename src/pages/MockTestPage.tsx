@@ -181,7 +181,6 @@ const MockTestPage = () => {
               <div className="text-[11px] text-muted-foreground leading-relaxed space-y-1">
                 <p><strong className="text-foreground">🧠 Auto Mock Test:</strong> When you complete all daily topics, a mock test is automatically created.</p>
                 <p><strong className="text-foreground">📅 7-Day Access:</strong> Missed a mock test? No worries — it stays available for 7 days!</p>
-                <p><strong className="text-foreground">✨ AI Quote:</strong> A fresh motivational quote is generated daily at midnight.</p>
               </div>
             </div>
           </CardContent>
