@@ -96,6 +96,11 @@ const TodayProgress = () => {
   const [planSaved, setPlanSaved] = useState(false);
   const [planSaving, setPlanSaving] = useState(false);
 
+  // Study material state (full screen)
+  const [showMaterial, setShowMaterial] = useState(false);
+  const [materialContent, setMaterialContent] = useState("");
+  const [materialLoading, setMaterialLoading] = useState(false);
+
   const today = format(new Date(), "yyyy-MM-dd");
 
   useEffect(() => {
