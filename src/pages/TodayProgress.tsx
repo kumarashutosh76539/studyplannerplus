@@ -576,6 +576,17 @@ const TodayProgress = () => {
               <Trophy className="h-4 w-4" /> All tasks completed for today! 🎉
             </div>
           )}
+          {activeTasks.length > 0 && (
+            <Button
+              onClick={generateStudyMaterial}
+              variant="outline"
+              size="sm"
+              className="w-full mt-3 h-9 text-xs gap-1.5 border-primary/30 text-primary hover:bg-primary/5"
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              Generate Study Material for Today's Topics
+            </Button>
+          )}
         </CardContent>
       </Card>
 
