@@ -7,7 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { format, differenceInHours } from "date-fns";
-import { CheckCircle2, XCircle, RefreshCw, BookCheck, Loader2, Trophy, ChevronDown, ChevronRight, Info, Sparkles, Save, Check, Clock } from "lucide-react";
+import { CheckCircle2, XCircle, RefreshCw, BookCheck, Loader2, Trophy, ChevronDown, ChevronRight, Info, Sparkles, Save, Check, Clock, BookOpen, ArrowLeft } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import DailyQuiz from "@/components/DailyQuiz";
 import MockTest from "@/components/MockTest";
