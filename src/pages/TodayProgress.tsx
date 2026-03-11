@@ -69,6 +69,7 @@ interface SubtopicInfo {
 }
 
 const PLAN_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-topic-plan`;
+const MATERIAL_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-study-material`;
 
 const TodayProgress = () => {
   const { user } = useAuth();
