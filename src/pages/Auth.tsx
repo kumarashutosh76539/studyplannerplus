@@ -61,6 +61,10 @@ const Auth = () => {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (phoneNumber && phoneNumber.length !== 10) {
+      toast({ title: "Invalid phone number", description: "Please enter a valid 10-digit phone number.", variant: "destructive" });
+      return;
+    }
     setLoading(true);
     try {
       const dobFormatted = dobYear && dobMonth && dobDay ? `${dobYear}-${dobMonth.padStart(2, '0')}-${dobDay.padStart(2, '0')}` : null;
@@ -397,7 +401,21 @@ const Auth = () => {
                         </div>
                         <div className="relative">
                           <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                          <Input placeholder="Phone number (optional)" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} className="h-11 pl-10" type="tel" />
+                          <Input
+                            placeholder="Phone number (optional, 10 digits)"
+                            value={phoneNumber}
+                            onChange={(e) => {
+                              const val = e.target.value.replace(/\D/g, "").slice(0, 10);
+                              setPhoneNumber(val);
+                            }}
+                            className="h-11 pl-10"
+                            type="tel"
+                            pattern="[0-9]{10}"
+                            maxLength={10}
+                          />
+                          {phoneNumber && phoneNumber.length > 0 && phoneNumber.length !== 10 && (
+                            <p className="text-[10px] text-destructive mt-0.5 ml-1">Enter a valid 10-digit phone number</p>
+                          )}
                         </div>
                       </>
                     )}
