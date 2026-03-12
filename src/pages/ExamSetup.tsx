@@ -345,7 +345,7 @@ const SubOptionField = ({ subOption, value, onChange }: {
   return null;
 };
 
-
+const ExamSetup = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
