@@ -62,7 +62,8 @@ CRITICAL INSTRUCTIONS:
 5. Use the EXACT topic names as they appear in official notifications where possible.
 6. Include numerical/quantitative topics with specific formulas and concepts as subtopics.
 ${variant ? `\nCRITICAL: The student is preparing ONLY for "${variant}" of the "${baseExamName || examName}" exam. Generate the syllabus ONLY for "${variant}". Do NOT include subjects/topics from other papers/stages/tiers.` : ""}
-${subOptions ? `\nADDITIONAL EXAM DETAILS from student:\n${Object.entries(subOptions).map(([k, v]) => `- ${k}: ${Array.isArray(v) ? v.join(", ") : v}`).join("\n")}\nIncorporate these details into the syllabus. For example, if languages are specified, include those specific languages as subjects. If a subject group like "Maths & Science" is chosen, include those subjects accordingly.` : ""}`
+${subOptions ? `\nADDITIONAL EXAM DETAILS from student:\n${Object.entries(subOptions).map(([k, v]) => `- ${k}: ${Array.isArray(v) ? v.join(", ") : v}`).join("\n")}\nIncorporate these details into the syllabus. For example, if languages are specified, include those specific languages as subjects. If a subject group like "Maths & Science" is chosen, include those subjects accordingly.` : ""}
+${langInstruction}`
 
           },
           {
