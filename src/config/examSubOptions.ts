@@ -30,6 +30,7 @@ export interface SubOptionCheckboxes {
   options: { value: string; label: string }[];
   minSelect?: number;
   required?: boolean;
+  showWhen?: string[];
 }
 
 export type SubOption = SubOptionDropdown | SubOptionToggle | SubOptionCheckboxes;
