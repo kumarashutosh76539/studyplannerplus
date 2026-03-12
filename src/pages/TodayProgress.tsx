@@ -380,8 +380,24 @@ const TodayProgress = () => {
     setPlanSaving(false);
   };
 
-  const generateStudyMaterial = async () => {
-    const activeTasks = tasks.filter((t) => !isSpecialDay(t.topic));
+  // Study material exam picker
+  const [materialExamPicker, setMaterialExamPicker] = useState(false);
+  const [materialExamId, setMaterialExamId] = useState<string | null>(null);
+
+  const handleGenerateMaterial = () => {
+    const uniqueExamIds = [...new Set(tasks.filter(t => !isSpecialDay(t.topic)).map(t => t.exam_id))];
+    if (uniqueExamIds.length === 0) return;
+    if (uniqueExamIds.length === 1) {
+      generateStudyMaterial(uniqueExamIds[0]);
+    } else {
+      setMaterialExamPicker(true);
+    }
+  };
+
+  const generateStudyMaterial = async (examIdForMaterial: string) => {
+    setMaterialExamPicker(false);
+    setMaterialExamId(examIdForMaterial);
+    const activeTasks = tasks.filter((t) => !isSpecialDay(t.topic) && t.exam_id === examIdForMaterial);
     if (activeTasks.length === 0) return;
 
     setMaterialContent("");
@@ -399,8 +415,8 @@ const TodayProgress = () => {
         }
       });
 
-      const medium = examMediums[activeTasks[0]?.exam_id] || "english";
-      const examName = examNames[activeTasks[0]?.exam_id] || "Exam";
+      const medium = examMediums[examIdForMaterial] || "english";
+      const examName = examNames[examIdForMaterial] || "Exam";
 
       const resp = await fetch(MATERIAL_URL, {
         method: "POST",
