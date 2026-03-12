@@ -379,23 +379,25 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
       {/* Progress */}
       <Progress value={((currentQ + 1) / questions.length) * 100} className="mb-2 h-1.5" />
 
-      {/* Question number grid */}
-      <div className="flex flex-wrap gap-1.5 mb-3 p-2 bg-muted/30 rounded-lg">
-        {questions.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => goToQuestion(i)}
-            className={`w-7 h-7 rounded-md text-[10px] font-bold transition-all ${
-              i === currentQ
-                ? "bg-primary text-primary-foreground ring-2 ring-primary/50"
-                : answers[i] !== null
-                ? "bg-success/20 text-success"
-                : "bg-muted text-muted-foreground hover:bg-muted/80"
-            }`}
-          >
-            {i + 1}
-          </button>
-        ))}
+      {/* Question number palette - single scrollable line */}
+      <div className="mb-3 p-2 bg-muted/30 rounded-lg overflow-x-auto scrollbar-hide">
+        <div className="flex gap-1.5 min-w-max">
+          {questions.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => goToQuestion(i)}
+              className={`w-7 h-7 flex-shrink-0 rounded-md text-[10px] font-bold transition-all ${
+                i === currentQ
+                  ? "bg-primary text-primary-foreground ring-2 ring-primary/50"
+                  : answers[i] !== null
+                  ? "bg-success/20 text-success"
+                  : "bg-muted text-muted-foreground hover:bg-muted/80"
+              }`}
+            >
+              {i + 1}
+            </button>
+          ))}
+        </div>
       </div>
 
       <AnimatePresence mode="wait">

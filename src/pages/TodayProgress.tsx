@@ -594,7 +594,7 @@ const TodayProgress = () => {
           )}
           {activeTasks.length > 0 && (
             <Button
-              onClick={generateStudyMaterial}
+              onClick={handleGenerateMaterial}
               variant="outline"
               size="sm"
               className="w-full mt-3 h-9 text-xs gap-1.5 border-primary/30 text-primary hover:bg-primary/5"
@@ -603,6 +603,29 @@ const TodayProgress = () => {
               Generate Study Material for Today's Topics
             </Button>
           )}
+
+          {/* Exam picker for study material */}
+          <AnimatePresence>
+            {materialExamPicker && (
+              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                <div className="mt-2 space-y-1.5">
+                  <p className="text-xs text-muted-foreground font-medium">Choose exam:</p>
+                  {[...new Set(tasks.filter(t => !isSpecialDay(t.topic)).map(t => t.exam_id))].map(eid => (
+                    <Button
+                      key={eid}
+                      variant="outline"
+                      size="sm"
+                      className="w-full h-9 text-xs justify-start gap-2"
+                      onClick={() => generateStudyMaterial(eid)}
+                    >
+                      <BookOpen className="h-3.5 w-3.5 text-primary" />
+                      {examNames[eid] || "Exam"}
+                    </Button>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </CardContent>
       </Card>
 
