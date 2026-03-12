@@ -323,8 +323,11 @@ const ExamSetup = () => {
 
   // Build the effective exam name with variant info
   const getEffectiveExamName = () => {
-    if (!examVariant.length) return examName;
-    return `${examName} - ${examVariant.join(" + ")}`;
+    let name = examName;
+    if (examVariant.length) name += ` - ${examVariant.join(" + ")}`;
+    const subSuffix = buildSubOptionSuffix(subOptionsConfig, examVariant, subOptionValues);
+    if (subSuffix) name += ` (${subSuffix})`;
+    return name;
   };
 
   const handleCreate = async () => {
