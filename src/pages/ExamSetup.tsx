@@ -247,6 +247,7 @@ const ExamSetup = () => {
   const [step, setStep] = useState(1);
   const [examName, setExamName] = useState("");
   const [examVariant, setExamVariant] = useState<string[]>([]);
+  const [subOptionValues, setSubOptionValues] = useState<Record<string, string | string[]>>({});
   const [examDate, setExamDate] = useState<Date>();
   const [hoursPerDay, setHoursPerDay] = useState("4");
   const [daysPerWeek, setDaysPerWeek] = useState("6");
