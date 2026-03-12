@@ -280,7 +280,7 @@ const ExamSetup = () => {
   useEffect(() => { checkExamLimit(); }, [user]);
 
   // Reset variant when exam changes
-  useEffect(() => { setExamVariant([]); }, [examName]);
+  useEffect(() => { setExamVariant([]); setSubOptionValues({}); }, [examName]);
 
   // Sync rest days with daysPerWeek
   useEffect(() => {
