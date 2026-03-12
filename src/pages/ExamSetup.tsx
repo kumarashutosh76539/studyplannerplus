@@ -10,9 +10,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
-import { CalendarIcon, Clock, Loader2, BookOpen, Target, Languages, Home, LogOut, Heart, Layers } from "lucide-react";
+import { CalendarIcon, Clock, Loader2, BookOpen, Target, Languages, Home, LogOut, Heart, Layers, ChevronDown } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { cn } from "@/lib/utils";
+import { EXAM_SUB_OPTIONS, shouldShowSubOption, areSubOptionsComplete, buildSubOptionSuffix, type SubOption } from "@/config/examSubOptions";
 
 const EXAMS = [
   "JEE Main", "JEE Advanced", "NEET", "GATE",
@@ -239,6 +240,111 @@ const EXAM_VARIANTS: Record<string, ExamVariantConfig> = {
 
 const ALL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
+// Sub-option field renderer
+const SubOptionField = ({ subOption, value, onChange }: {
+  subOption: SubOption;
+  value: string | string[] | undefined;
+  onChange: (val: string | string[]) => void;
+}) => {
+  if (subOption.type === "dropdown") {
+    return (
+      <div className="space-y-1.5">
+        <label className="text-xs font-semibold block">{subOption.label}</label>
+        <Select value={(value as string) || ""} onValueChange={(v) => onChange(v)}>
+          <SelectTrigger className="h-11 text-sm font-medium">
+            <SelectValue placeholder={subOption.placeholder} />
+          </SelectTrigger>
+          <SelectContent className="max-h-60">
+            {subOption.options.map((opt) => (
+              <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    );
+  }
+
+  if (subOption.type === "toggle") {
+    return (
+      <div className="space-y-1.5">
+        <label className="text-xs font-semibold block">{subOption.label}</label>
+        {subOption.description && <p className="text-[10px] text-muted-foreground">{subOption.description}</p>}
+        <div className="space-y-2">
+          {subOption.options.map((opt) => {
+            const isSelected = value === opt.value;
+            return (
+              <button
+                key={opt.value}
+                onClick={() => onChange(opt.value)}
+                className={cn(
+                  "w-full flex items-start gap-3 p-3 rounded-xl border-2 text-left transition-all",
+                  isSelected
+                    ? "border-primary bg-primary/10 ring-2 ring-primary/20"
+                    : "border-border hover:border-primary/50"
+                )}
+              >
+                <div className={cn(
+                  "w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 mt-0.5",
+                  isSelected ? "border-primary bg-primary" : "border-muted-foreground/30"
+                )}>
+                  {isSelected && <div className="w-2 h-2 rounded-full bg-primary-foreground" />}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-foreground">{opt.label}</p>
+                  {opt.description && <p className="text-xs text-muted-foreground mt-0.5">{opt.description}</p>}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  if (subOption.type === "checkboxes") {
+    const selectedValues = (Array.isArray(value) ? value : []) as string[];
+    const toggleCheckbox = (val: string) => {
+      const updated = selectedValues.includes(val)
+        ? selectedValues.filter(v => v !== val)
+        : [...selectedValues, val];
+      onChange(updated);
+    };
+    return (
+      <div className="space-y-1.5">
+        <label className="text-xs font-semibold block">{subOption.label}</label>
+        {subOption.description && <p className="text-[10px] text-muted-foreground">{subOption.description}</p>}
+        <div className="grid grid-cols-2 gap-1.5">
+          {subOption.options.map((opt) => {
+            const isChecked = selectedValues.includes(opt.value);
+            return (
+              <button
+                key={opt.value}
+                onClick={() => toggleCheckbox(opt.value)}
+                className={cn(
+                  "flex items-center gap-2 p-2.5 rounded-lg border-2 text-left text-xs transition-all font-medium",
+                  isChecked
+                    ? "border-primary bg-primary/10 font-bold"
+                    : "border-border hover:border-primary/50"
+                )}
+              >
+                <Checkbox checked={isChecked} className="pointer-events-none h-4 w-4" />
+                <span className="truncate">{opt.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        {subOption.minSelect && (
+          <p className="text-[10px] text-muted-foreground text-center">
+            Select at least {subOption.minSelect} subject{subOption.minSelect > 1 ? "s" : ""} · {selectedValues.length} selected
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  return null;
+};
+
 const ExamSetup = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -246,6 +352,7 @@ const ExamSetup = () => {
   const [step, setStep] = useState(1);
   const [examName, setExamName] = useState("");
   const [examVariant, setExamVariant] = useState<string[]>([]);
+  const [subOptionValues, setSubOptionValues] = useState<Record<string, string | string[]>>({});
   const [examDate, setExamDate] = useState<Date>();
   const [hoursPerDay, setHoursPerDay] = useState("4");
   const [daysPerWeek, setDaysPerWeek] = useState("6");
@@ -258,12 +365,17 @@ const ExamSetup = () => {
 
   const hasVariants = examName && EXAM_VARIANTS[examName];
   const variantConfig = hasVariants ? EXAM_VARIANTS[examName] : null;
+  const subOptionsConfig = examName ? EXAM_SUB_OPTIONS[examName] : undefined;
+  const hasSubOptions = subOptionsConfig && subOptionsConfig.subOptions.length > 0;
+  // Sub-options visible based on current variant
+  const visibleSubOptions = subOptionsConfig?.subOptions.filter(so => shouldShowSubOption(so, examVariant)) || [];
   
   // Total steps: 1(exam) + 1.5(variant if applicable) + 2(medium) + 3(date) + 4(hours) + 5(rest days if <7)
   // We use dynamic step numbering
   const getStepCount = () => {
     let count = 4; // exam, medium, date, hours
     if (hasVariants) count++; // variant step
+    if (hasSubOptions && visibleSubOptions.length > 0) count++; // sub-options step
     if (parseInt(daysPerWeek) < 7) count++; // rest day step
     return count;
   };
@@ -273,7 +385,7 @@ const ExamSetup = () => {
   useEffect(() => { checkExamLimit(); }, [user]);
 
   // Reset variant when exam changes
-  useEffect(() => { setExamVariant([]); }, [examName]);
+  useEffect(() => { setExamVariant([]); setSubOptionValues({}); }, [examName]);
 
   // Sync rest days with daysPerWeek
   useEffect(() => {
@@ -316,8 +428,11 @@ const ExamSetup = () => {
 
   // Build the effective exam name with variant info
   const getEffectiveExamName = () => {
-    if (!examVariant.length) return examName;
-    return `${examName} - ${examVariant.join(" + ")}`;
+    let name = examName;
+    if (examVariant.length) name += ` - ${examVariant.join(" + ")}`;
+    const subSuffix = buildSubOptionSuffix(subOptionsConfig, examVariant, subOptionValues);
+    if (subSuffix) name += ` (${subSuffix})`;
+    return name;
   };
 
   const handleCreate = async () => {
@@ -351,6 +466,7 @@ const ExamSetup = () => {
           medium,
           variant: examVariant.length > 0 ? examVariant.join(" + ") : undefined,
           baseExamName: examName,
+          subOptions: subOptionValues,
         },
       });
       if (syllabusRes.error) throw new Error("Failed to generate syllabus");
@@ -467,11 +583,19 @@ const ExamSetup = () => {
     if (step === 1) {
       if (hasVariants) {
         setStep(15); // variant step
+      } else if (hasSubOptions && visibleSubOptions.length > 0) {
+        setStep(16); // sub-options without variants
       } else {
         setStep(2);
       }
     } else if (step === 15) {
-      setStep(2); // after variant → medium
+      if (hasSubOptions && visibleSubOptions.length > 0) {
+        setStep(16); // sub-options after variant
+      } else {
+        setStep(2);
+      }
+    } else if (step === 16) {
+      setStep(2); // after sub-options → medium
     } else if (step === 2) {
       setStep(3);
     } else if (step === 3) {
@@ -489,6 +613,14 @@ const ExamSetup = () => {
 
   const handleBack = () => {
     if (step === 2) {
+      if (hasSubOptions && visibleSubOptions.length > 0) {
+        setStep(16);
+      } else if (hasVariants) {
+        setStep(15);
+      } else {
+        setStep(1);
+      }
+    } else if (step === 16) {
       if (hasVariants) {
         setStep(15);
       } else {
@@ -510,6 +642,7 @@ const ExamSetup = () => {
   const currentStepIndex = (() => {
     const steps = [1];
     if (hasVariants) steps.push(15);
+    if (hasSubOptions && visibleSubOptions.length > 0) steps.push(16);
     steps.push(2, 3, 4);
     if (parseInt(daysPerWeek) < 7) steps.push(5);
     return steps.indexOf(step) + 1;
@@ -610,6 +743,40 @@ const ExamSetup = () => {
                   <div className="flex gap-2">
                     <Button variant="outline" onClick={handleBack} className="flex-1 h-11 font-bold">← Back</Button>
                     <Button onClick={handleNext} disabled={examVariant.length === 0} className="flex-1 h-11 gradient-primary font-bold">
+                      Next →
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
+
+          {/* Step 1.6: Sub-Options (conditional choices like language, subject group) */}
+          {step === 16 && hasSubOptions && visibleSubOptions.length > 0 && (
+            <motion.div key="s16" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
+              <Card className="border-0 shadow-md">
+                <CardHeader className="pb-2">
+                  <CardTitle className="flex items-center gap-2 text-base font-bold">
+                    <Layers className="h-5 w-5 text-accent" /> Additional Details
+                  </CardTitle>
+                  <CardDescription className="text-xs">Configure exam-specific options</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {visibleSubOptions.map((so) => (
+                    <SubOptionField
+                      key={so.key}
+                      subOption={so}
+                      value={subOptionValues[so.key]}
+                      onChange={(val) => setSubOptionValues(prev => ({ ...prev, [so.key]: val }))}
+                    />
+                  ))}
+                  <div className="flex gap-2">
+                    <Button variant="outline" onClick={handleBack} className="flex-1 h-11 font-bold">← Back</Button>
+                    <Button
+                      onClick={handleNext}
+                      disabled={!areSubOptionsComplete(subOptionsConfig, examVariant, subOptionValues)}
+                      className="flex-1 h-11 gradient-primary font-bold"
+                    >
                       Next →
                     </Button>
                   </div>

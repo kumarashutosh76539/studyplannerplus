@@ -10,7 +10,7 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { examName, examId, medium = "english", variant, baseExamName } = await req.json();
+    const { examName, examId, medium = "english", variant, baseExamName, subOptions } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
@@ -62,7 +62,9 @@ CRITICAL INSTRUCTIONS:
 5. Use the EXACT topic names as they appear in official notifications where possible.
 6. Include numerical/quantitative topics with specific formulas and concepts as subtopics.
 ${variant ? `\nCRITICAL: The student is preparing ONLY for "${variant}" of the "${baseExamName || examName}" exam. Generate the syllabus ONLY for "${variant}". Do NOT include subjects/topics from other papers/stages/tiers.` : ""}
+${subOptions ? `\nADDITIONAL EXAM DETAILS from student:\n${Object.entries(subOptions).map(([k, v]) => `- ${k}: ${Array.isArray(v) ? v.join(", ") : v}`).join("\n")}\nIncorporate these details into the syllabus. For example, if languages are specified, include those specific languages as subjects. If a subject group like "Maths & Science" is chosen, include those subjects accordingly.` : ""}
 ${langInstruction}`
+
           },
           {
             role: "user",
