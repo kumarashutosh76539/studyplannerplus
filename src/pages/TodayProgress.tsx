@@ -856,7 +856,50 @@ const TodayProgress = () => {
         })
       )}
 
-      {/* Study Plan Sheet */}
+      {/* Missed tasks section */}
+      {missedTasks.length > 0 && (
+        <Card className="border-0 shadow-lg border-l-4 border-l-accent">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Clock className="h-4 w-4 text-accent" />
+              <h3 className="text-sm font-display font-bold">Missed Topics</h3>
+              <span className="text-[10px] bg-accent/15 text-accent-foreground px-2 py-0.5 rounded-full font-bold">{missedTasks.length}</span>
+            </div>
+            <div className="space-y-2">
+              {missedTasks.slice(0, 5).map((task) => (
+                <div key={task.id} className="flex items-center justify-between gap-2 bg-muted/50 rounded-lg p-2.5">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium truncate">{task.topic}</p>
+                    <p className="text-[10px] text-muted-foreground">
+                      {format(new Date(task.task_date + "T00:00:00"), "MMM d")}
+                      {examNames[task.exam_id] && ` · ${examNames[task.exam_id]}`}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7 text-[10px] gap-1 border-accent/40"
+                    onClick={() => rescheduleTask(task)}
+                    disabled={reschedulingIds.has(task.id)}
+                  >
+                    {reschedulingIds.has(task.id) ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <RefreshCw className="h-3 w-3" />
+                    )}
+                    Reschedule
+                  </Button>
+                </div>
+              ))}
+              {missedTasks.length > 5 && (
+                <p className="text-[10px] text-muted-foreground text-center">+{missedTasks.length - 5} more missed topics</p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+
       <Sheet open={planOpen} onOpenChange={setPlanOpen}>
         <SheetContent side="bottom" className="h-[85vh] rounded-t-2xl overflow-hidden flex flex-col">
           <SheetHeader className="flex-shrink-0 pb-2 border-b border-border">
