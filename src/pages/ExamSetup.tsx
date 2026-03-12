@@ -270,6 +270,7 @@ const ExamSetup = () => {
   const getStepCount = () => {
     let count = 4; // exam, medium, date, hours
     if (hasVariants) count++; // variant step
+    if (hasSubOptions && visibleSubOptions.length > 0) count++; // sub-options step
     if (parseInt(daysPerWeek) < 7) count++; // rest day step
     return count;
   };
