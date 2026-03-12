@@ -75,6 +75,8 @@ const TodayProgress = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const [tasks, setTasks] = useState<DailyTask[]>([]);
+  const [missedTasks, setMissedTasks] = useState<DailyTask[]>([]);
+  const [reschedulingIds, setReschedulingIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [quizTask, setQuizTask] = useState<DailyTask | null>(null);
   const [expandedTasks, setExpandedTasks] = useState<Set<string>>(new Set());
@@ -109,6 +111,7 @@ const TodayProgress = () => {
 
   const fetchTodayTasks = async () => {
     if (!user) return;
+    // Fetch today's tasks
     const { data } = await supabase
       .from("daily_tasks")
       .select("*")
@@ -118,8 +121,22 @@ const TodayProgress = () => {
     const taskList = (data || []) as DailyTask[];
     setTasks(taskList);
 
-    if (taskList.length > 0) {
-      const examIds = [...new Set(taskList.map((t) => t.exam_id))];
+    // Fetch missed tasks (past pending/failed, not rest days)
+    const { data: missed } = await supabase
+      .from("daily_tasks")
+      .select("*")
+      .eq("user_id", user.id)
+      .lt("task_date", today)
+      .in("status", ["pending", "failed"])
+      .order("task_date", { ascending: false })
+      .limit(20);
+    const missedList = (missed || []).filter(t => !isRestDay(t.topic) && !isSpecialDay(t.topic)) as DailyTask[];
+    setMissedTasks(missedList);
+
+    // Collect all exam IDs from both lists
+    const allTasks = [...taskList, ...missedList];
+    if (allTasks.length > 0) {
+      const examIds = [...new Set(allTasks.map((t) => t.exam_id))];
       const { data: exams } = await supabase
         .from("exams")
         .select("id, exam_name, syllabus, medium")
@@ -128,7 +145,7 @@ const TodayProgress = () => {
       const map: Record<string, SubtopicInfo> = {};
       const mediums: Record<string, string> = {};
       const names: Record<string, string> = {};
-      taskList.forEach((task) => {
+      allTasks.forEach((task) => {
         const exam = exams?.find((e) => e.id === task.exam_id);
         if (exam) {
           mediums[task.exam_id] = exam.medium || "english";
@@ -151,6 +168,56 @@ const TodayProgress = () => {
     }
 
     setLoading(false);
+  };
+
+  const rescheduleTask = async (task: DailyTask) => {
+    if (!user) return;
+    setReschedulingIds(prev => new Set(prev).add(task.id));
+    try {
+      // Find the next available date (tomorrow or later) that doesn't have too many tasks
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      
+      // Check next 7 days for the lightest day
+      const dates: string[] = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(tomorrow);
+        d.setDate(d.getDate() + i);
+        dates.push(format(d, "yyyy-MM-dd"));
+      }
+      
+      const { data: futureTasks } = await supabase
+        .from("daily_tasks")
+        .select("task_date")
+        .eq("user_id", user.id)
+        .eq("exam_id", task.exam_id)
+        .in("task_date", dates);
+      
+      // Count tasks per date, pick lightest
+      const counts: Record<string, number> = {};
+      dates.forEach(d => counts[d] = 0);
+      (futureTasks || []).forEach(t => { counts[t.task_date] = (counts[t.task_date] || 0) + 1; });
+      
+      const bestDate = dates.reduce((best, d) => counts[d] < counts[best] ? d : best, dates[0]);
+      
+      await supabase.from("daily_tasks").update({
+        task_date: bestDate,
+        status: "pending",
+        failed_at: null,
+        quiz_score: null,
+      }).eq("id", task.id);
+      
+      toast({ title: `Rescheduled to ${format(new Date(bestDate + "T00:00:00"), "MMM d")} 📅` });
+      setMissedTasks(prev => prev.filter(t => t.id !== task.id));
+    } catch {
+      toast({ title: "Failed to reschedule", variant: "destructive" });
+    } finally {
+      setReschedulingIds(prev => {
+        const next = new Set(prev);
+        next.delete(task.id);
+        return next;
+      });
+    }
   };
 
   const toggleExpanded = (taskId: string) => {
@@ -380,8 +447,24 @@ const TodayProgress = () => {
     setPlanSaving(false);
   };
 
-  const generateStudyMaterial = async () => {
-    const activeTasks = tasks.filter((t) => !isSpecialDay(t.topic));
+  // Study material exam picker
+  const [materialExamPicker, setMaterialExamPicker] = useState(false);
+  const [materialExamId, setMaterialExamId] = useState<string | null>(null);
+
+  const handleGenerateMaterial = () => {
+    const uniqueExamIds = [...new Set(tasks.filter(t => !isSpecialDay(t.topic)).map(t => t.exam_id))];
+    if (uniqueExamIds.length === 0) return;
+    if (uniqueExamIds.length === 1) {
+      generateStudyMaterial(uniqueExamIds[0]);
+    } else {
+      setMaterialExamPicker(true);
+    }
+  };
+
+  const generateStudyMaterial = async (examIdForMaterial: string) => {
+    setMaterialExamPicker(false);
+    setMaterialExamId(examIdForMaterial);
+    const activeTasks = tasks.filter((t) => !isSpecialDay(t.topic) && t.exam_id === examIdForMaterial);
     if (activeTasks.length === 0) return;
 
     setMaterialContent("");
@@ -399,8 +482,8 @@ const TodayProgress = () => {
         }
       });
 
-      const medium = examMediums[activeTasks[0]?.exam_id] || "english";
-      const examName = examNames[activeTasks[0]?.exam_id] || "Exam";
+      const medium = examMediums[examIdForMaterial] || "english";
+      const examName = examNames[examIdForMaterial] || "Exam";
 
       const resp = await fetch(MATERIAL_URL, {
         method: "POST",
@@ -578,7 +661,7 @@ const TodayProgress = () => {
           )}
           {activeTasks.length > 0 && (
             <Button
-              onClick={generateStudyMaterial}
+              onClick={handleGenerateMaterial}
               variant="outline"
               size="sm"
               className="w-full mt-3 h-9 text-xs gap-1.5 border-primary/30 text-primary hover:bg-primary/5"
@@ -587,6 +670,29 @@ const TodayProgress = () => {
               Generate Study Material for Today's Topics
             </Button>
           )}
+
+          {/* Exam picker for study material */}
+          <AnimatePresence>
+            {materialExamPicker && (
+              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                <div className="mt-2 space-y-1.5">
+                  <p className="text-xs text-muted-foreground font-medium">Choose exam:</p>
+                  {[...new Set(tasks.filter(t => !isSpecialDay(t.topic)).map(t => t.exam_id))].map(eid => (
+                    <Button
+                      key={eid}
+                      variant="outline"
+                      size="sm"
+                      className="w-full h-9 text-xs justify-start gap-2"
+                      onClick={() => generateStudyMaterial(eid)}
+                    >
+                      <BookOpen className="h-3.5 w-3.5 text-primary" />
+                      {examNames[eid] || "Exam"}
+                    </Button>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </CardContent>
       </Card>
 
@@ -750,7 +856,50 @@ const TodayProgress = () => {
         })
       )}
 
-      {/* Study Plan Sheet */}
+      {/* Missed tasks section */}
+      {missedTasks.length > 0 && (
+        <Card className="border-0 shadow-lg border-l-4 border-l-accent">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Clock className="h-4 w-4 text-accent" />
+              <h3 className="text-sm font-display font-bold">Missed Topics</h3>
+              <span className="text-[10px] bg-accent/15 text-accent-foreground px-2 py-0.5 rounded-full font-bold">{missedTasks.length}</span>
+            </div>
+            <div className="space-y-2">
+              {missedTasks.slice(0, 5).map((task) => (
+                <div key={task.id} className="flex items-center justify-between gap-2 bg-muted/50 rounded-lg p-2.5">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium truncate">{task.topic}</p>
+                    <p className="text-[10px] text-muted-foreground">
+                      {format(new Date(task.task_date + "T00:00:00"), "MMM d")}
+                      {examNames[task.exam_id] && ` · ${examNames[task.exam_id]}`}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7 text-[10px] gap-1 border-accent/40"
+                    onClick={() => rescheduleTask(task)}
+                    disabled={reschedulingIds.has(task.id)}
+                  >
+                    {reschedulingIds.has(task.id) ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <RefreshCw className="h-3 w-3" />
+                    )}
+                    Reschedule
+                  </Button>
+                </div>
+              ))}
+              {missedTasks.length > 5 && (
+                <p className="text-[10px] text-muted-foreground text-center">+{missedTasks.length - 5} more missed topics</p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+
       <Sheet open={planOpen} onOpenChange={setPlanOpen}>
         <SheetContent side="bottom" className="h-[85vh] rounded-t-2xl overflow-hidden flex flex-col">
           <SheetHeader className="flex-shrink-0 pb-2 border-b border-border">

@@ -33,7 +33,7 @@
     --success: 152 60% 42%;
     --success-foreground: 0 0% 100%;
 
-    --rest-day: 160 40% 75%;
+    --rest-day: 160 50% 55%;
     --revision-day: 200 70% 55%;
     --preexam-day: 30 80% 55%;
     --exam-day: 0 72% 51%;
@@ -87,7 +87,7 @@
     --success: 152 55% 45%;
     --success-foreground: 0 0% 100%;
 
-    --rest-day: 160 35% 40%;
+    --rest-day: 160 45% 45%;
     --revision-day: 200 65% 50%;
     --preexam-day: 30 75% 50%;
     --exam-day: 0 62% 45%;
