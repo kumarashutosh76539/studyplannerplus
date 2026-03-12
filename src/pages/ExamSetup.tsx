@@ -466,6 +466,7 @@ const ExamSetup = () => {
           medium,
           variant: examVariant.length > 0 ? examVariant.join(" + ") : undefined,
           baseExamName: examName,
+          subOptions: subOptionValues,
         },
       });
       if (syllabusRes.error) throw new Error("Failed to generate syllabus");
