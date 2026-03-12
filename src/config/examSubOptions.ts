@@ -8,6 +8,7 @@ export interface SubOptionDropdown {
   placeholder: string;
   options: string[];
   required?: boolean;
+  showWhen?: string[];
 }
 
 export interface SubOptionToggle {
