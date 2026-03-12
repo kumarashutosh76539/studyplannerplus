@@ -240,7 +240,112 @@ const EXAM_VARIANTS: Record<string, ExamVariantConfig> = {
 
 const ALL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-const ExamSetup = () => {
+// Sub-option field renderer
+const SubOptionField = ({ subOption, value, onChange }: {
+  subOption: SubOption;
+  value: string | string[] | undefined;
+  onChange: (val: string | string[]) => void;
+}) => {
+  if (subOption.type === "dropdown") {
+    return (
+      <div className="space-y-1.5">
+        <label className="text-xs font-semibold block">{subOption.label}</label>
+        <Select value={(value as string) || ""} onValueChange={(v) => onChange(v)}>
+          <SelectTrigger className="h-11 text-sm font-medium">
+            <SelectValue placeholder={subOption.placeholder} />
+          </SelectTrigger>
+          <SelectContent className="max-h-60">
+            {subOption.options.map((opt) => (
+              <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    );
+  }
+
+  if (subOption.type === "toggle") {
+    return (
+      <div className="space-y-1.5">
+        <label className="text-xs font-semibold block">{subOption.label}</label>
+        {subOption.description && <p className="text-[10px] text-muted-foreground">{subOption.description}</p>}
+        <div className="space-y-2">
+          {subOption.options.map((opt) => {
+            const isSelected = value === opt.value;
+            return (
+              <button
+                key={opt.value}
+                onClick={() => onChange(opt.value)}
+                className={cn(
+                  "w-full flex items-start gap-3 p-3 rounded-xl border-2 text-left transition-all",
+                  isSelected
+                    ? "border-primary bg-primary/10 ring-2 ring-primary/20"
+                    : "border-border hover:border-primary/50"
+                )}
+              >
+                <div className={cn(
+                  "w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 mt-0.5",
+                  isSelected ? "border-primary bg-primary" : "border-muted-foreground/30"
+                )}>
+                  {isSelected && <div className="w-2 h-2 rounded-full bg-primary-foreground" />}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-foreground">{opt.label}</p>
+                  {opt.description && <p className="text-xs text-muted-foreground mt-0.5">{opt.description}</p>}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  if (subOption.type === "checkboxes") {
+    const selectedValues = (Array.isArray(value) ? value : []) as string[];
+    const toggleCheckbox = (val: string) => {
+      const updated = selectedValues.includes(val)
+        ? selectedValues.filter(v => v !== val)
+        : [...selectedValues, val];
+      onChange(updated);
+    };
+    return (
+      <div className="space-y-1.5">
+        <label className="text-xs font-semibold block">{subOption.label}</label>
+        {subOption.description && <p className="text-[10px] text-muted-foreground">{subOption.description}</p>}
+        <div className="grid grid-cols-2 gap-1.5">
+          {subOption.options.map((opt) => {
+            const isChecked = selectedValues.includes(opt.value);
+            return (
+              <button
+                key={opt.value}
+                onClick={() => toggleCheckbox(opt.value)}
+                className={cn(
+                  "flex items-center gap-2 p-2.5 rounded-lg border-2 text-left text-xs transition-all font-medium",
+                  isChecked
+                    ? "border-primary bg-primary/10 font-bold"
+                    : "border-border hover:border-primary/50"
+                )}
+              >
+                <Checkbox checked={isChecked} className="pointer-events-none h-4 w-4" />
+                <span className="truncate">{opt.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        {subOption.minSelect && (
+          <p className="text-[10px] text-muted-foreground text-center">
+            Select at least {subOption.minSelect} subject{subOption.minSelect > 1 ? "s" : ""} · {selectedValues.length} selected
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  return null;
+};
+
+
   const { user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
