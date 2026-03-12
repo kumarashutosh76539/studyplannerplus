@@ -536,6 +536,7 @@ const ExamSetup = () => {
   const currentStepIndex = (() => {
     const steps = [1];
     if (hasVariants) steps.push(15);
+    if (hasSubOptions && visibleSubOptions.length > 0) steps.push(16);
     steps.push(2, 3, 4);
     if (parseInt(daysPerWeek) < 7) steps.push(5);
     return steps.indexOf(step) + 1;
