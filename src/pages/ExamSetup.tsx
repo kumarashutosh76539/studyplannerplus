@@ -645,6 +645,40 @@ const ExamSetup = () => {
             </motion.div>
           )}
 
+          {/* Step 1.6: Sub-Options (conditional choices like language, subject group) */}
+          {step === 16 && hasSubOptions && visibleSubOptions.length > 0 && (
+            <motion.div key="s16" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
+              <Card className="border-0 shadow-md">
+                <CardHeader className="pb-2">
+                  <CardTitle className="flex items-center gap-2 text-base font-bold">
+                    <Layers className="h-5 w-5 text-accent" /> Additional Details
+                  </CardTitle>
+                  <CardDescription className="text-xs">Configure exam-specific options</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {visibleSubOptions.map((so) => (
+                    <SubOptionField
+                      key={so.key}
+                      subOption={so}
+                      value={subOptionValues[so.key]}
+                      onChange={(val) => setSubOptionValues(prev => ({ ...prev, [so.key]: val }))}
+                    />
+                  ))}
+                  <div className="flex gap-2">
+                    <Button variant="outline" onClick={handleBack} className="flex-1 h-11 font-bold">← Back</Button>
+                    <Button
+                      onClick={handleNext}
+                      disabled={!areSubOptionsComplete(subOptionsConfig, examVariant, subOptionValues)}
+                      className="flex-1 h-11 gradient-primary font-bold"
+                    >
+                      Next →
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
+
           {/* Step 2: Medium */}
           {step === 2 && (
             <motion.div key="s2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
