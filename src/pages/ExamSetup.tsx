@@ -260,6 +260,10 @@ const ExamSetup = () => {
 
   const hasVariants = examName && EXAM_VARIANTS[examName];
   const variantConfig = hasVariants ? EXAM_VARIANTS[examName] : null;
+  const subOptionsConfig = examName ? EXAM_SUB_OPTIONS[examName] : undefined;
+  const hasSubOptions = subOptionsConfig && subOptionsConfig.subOptions.length > 0;
+  // Sub-options visible based on current variant
+  const visibleSubOptions = subOptionsConfig?.subOptions.filter(so => shouldShowSubOption(so, examVariant)) || [];
   
   // Total steps: 1(exam) + 1.5(variant if applicable) + 2(medium) + 3(date) + 4(hours) + 5(rest days if <7)
   // We use dynamic step numbering
