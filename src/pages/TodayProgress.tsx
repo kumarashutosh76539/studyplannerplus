@@ -111,6 +111,7 @@ const TodayProgress = () => {
 
   const fetchTodayTasks = async () => {
     if (!user) return;
+    // Fetch today's tasks
     const { data } = await supabase
       .from("daily_tasks")
       .select("*")
@@ -120,8 +121,22 @@ const TodayProgress = () => {
     const taskList = (data || []) as DailyTask[];
     setTasks(taskList);
 
-    if (taskList.length > 0) {
-      const examIds = [...new Set(taskList.map((t) => t.exam_id))];
+    // Fetch missed tasks (past pending/failed, not rest days)
+    const { data: missed } = await supabase
+      .from("daily_tasks")
+      .select("*")
+      .eq("user_id", user.id)
+      .lt("task_date", today)
+      .in("status", ["pending", "failed"])
+      .order("task_date", { ascending: false })
+      .limit(20);
+    const missedList = (missed || []).filter(t => !isRestDay(t.topic) && !isSpecialDay(t.topic)) as DailyTask[];
+    setMissedTasks(missedList);
+
+    // Collect all exam IDs from both lists
+    const allTasks = [...taskList, ...missedList];
+    if (allTasks.length > 0) {
+      const examIds = [...new Set(allTasks.map((t) => t.exam_id))];
       const { data: exams } = await supabase
         .from("exams")
         .select("id, exam_name, syllabus, medium")
@@ -130,7 +145,7 @@ const TodayProgress = () => {
       const map: Record<string, SubtopicInfo> = {};
       const mediums: Record<string, string> = {};
       const names: Record<string, string> = {};
-      taskList.forEach((task) => {
+      allTasks.forEach((task) => {
         const exam = exams?.find((e) => e.id === task.exam_id);
         if (exam) {
           mediums[task.exam_id] = exam.medium || "english";
@@ -153,6 +168,56 @@ const TodayProgress = () => {
     }
 
     setLoading(false);
+  };
+
+  const rescheduleTask = async (task: DailyTask) => {
+    if (!user) return;
+    setReschedulingIds(prev => new Set(prev).add(task.id));
+    try {
+      // Find the next available date (tomorrow or later) that doesn't have too many tasks
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      
+      // Check next 7 days for the lightest day
+      const dates: string[] = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(tomorrow);
+        d.setDate(d.getDate() + i);
+        dates.push(format(d, "yyyy-MM-dd"));
+      }
+      
+      const { data: futureTasks } = await supabase
+        .from("daily_tasks")
+        .select("task_date")
+        .eq("user_id", user.id)
+        .eq("exam_id", task.exam_id)
+        .in("task_date", dates);
+      
+      // Count tasks per date, pick lightest
+      const counts: Record<string, number> = {};
+      dates.forEach(d => counts[d] = 0);
+      (futureTasks || []).forEach(t => { counts[t.task_date] = (counts[t.task_date] || 0) + 1; });
+      
+      const bestDate = dates.reduce((best, d) => counts[d] < counts[best] ? d : best, dates[0]);
+      
+      await supabase.from("daily_tasks").update({
+        task_date: bestDate,
+        status: "pending",
+        failed_at: null,
+        quiz_score: null,
+      }).eq("id", task.id);
+      
+      toast({ title: `Rescheduled to ${format(new Date(bestDate + "T00:00:00"), "MMM d")} 📅` });
+      setMissedTasks(prev => prev.filter(t => t.id !== task.id));
+    } catch {
+      toast({ title: "Failed to reschedule", variant: "destructive" });
+    } finally {
+      setReschedulingIds(prev => {
+        const next = new Set(prev);
+        next.delete(task.id);
+        return next;
+      });
+    }
   };
 
   const toggleExpanded = (taskId: string) => {
