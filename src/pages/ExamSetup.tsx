@@ -477,11 +477,19 @@ const ExamSetup = () => {
     if (step === 1) {
       if (hasVariants) {
         setStep(15); // variant step
+      } else if (hasSubOptions && visibleSubOptions.length > 0) {
+        setStep(16); // sub-options without variants
       } else {
         setStep(2);
       }
     } else if (step === 15) {
-      setStep(2); // after variant → medium
+      if (hasSubOptions && visibleSubOptions.length > 0) {
+        setStep(16); // sub-options after variant
+      } else {
+        setStep(2);
+      }
+    } else if (step === 16) {
+      setStep(2); // after sub-options → medium
     } else if (step === 2) {
       setStep(3);
     } else if (step === 3) {
@@ -499,6 +507,14 @@ const ExamSetup = () => {
 
   const handleBack = () => {
     if (step === 2) {
+      if (hasSubOptions && visibleSubOptions.length > 0) {
+        setStep(16);
+      } else if (hasVariants) {
+        setStep(15);
+      } else {
+        setStep(1);
+      }
+    } else if (step === 16) {
       if (hasVariants) {
         setStep(15);
       } else {
