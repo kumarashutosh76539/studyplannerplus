@@ -66,6 +66,7 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
           if (prev <= 1) { clearInterval(timerRef.current!); return 0; }
           return prev - 1;
         });
+        setCurrentQuestionElapsed(Math.round((Date.now() - questionStartRef.current) / 1000));
       }, 1000);
     }
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
