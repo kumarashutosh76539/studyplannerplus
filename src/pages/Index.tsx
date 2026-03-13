@@ -1,93 +1,521 @@
-import { useEffect } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
-import { motion } from "framer-motion";
-import { GraduationCap, BookOpen, Brain, Target, Sparkles } from "lucide-react";
+import { motion, useInView } from "framer-motion";
+import {
+  GraduationCap, BookOpen, Brain, Target, Sparkles, Download,
+  CheckCircle2, Clock, BarChart3, Zap, BookMarked, MessageCircle,
+  Trophy, CalendarDays, ArrowRight, Star, Shield, Smartphone,
+  ChevronDown, Users, TrendingUp, Lightbulb, FileText, Timer
+} from "lucide-react";
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 30 },
+  visible: (i: number = 0) => ({
+    opacity: 1, y: 0,
+    transition: { duration: 0.5, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }
+  })
+};
+
+const stagger = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.08 } }
+};
+
+const SectionHeading = ({ badge, title, subtitle }: { badge: string; title: string; subtitle: string }) => (
+  <div className="text-center mb-10 md:mb-14">
+    <motion.span
+      variants={fadeUp}
+      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold mb-3"
+    >
+      <Sparkles className="w-3 h-3" /> {badge}
+    </motion.span>
+    <motion.h2 variants={fadeUp} className="text-2xl md:text-4xl font-display font-black text-foreground mb-3 leading-tight">
+      {title}
+    </motion.h2>
+    <motion.p variants={fadeUp} className="text-muted-foreground text-sm md:text-base max-w-lg mx-auto leading-relaxed">
+      {subtitle}
+    </motion.p>
+  </div>
+);
+
+const AnimatedSection = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-60px" });
+  return (
+    <motion.section
+      ref={ref}
+      initial="hidden"
+      animate={isInView ? "visible" : "hidden"}
+      variants={stagger}
+      className={className}
+    >
+      {children}
+    </motion.section>
+  );
+};
 
 const Index = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [isStandalone, setIsStandalone] = useState(false);
 
   useEffect(() => {
     if (!loading && user) navigate("/dashboard");
   }, [user, loading]);
 
+  useEffect(() => {
+    const standalone = window.matchMedia('(display-mode: standalone)').matches
+      || (window.navigator as any).standalone === true;
+    setIsStandalone(standalone);
+    if (standalone) return;
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener("beforeinstallprompt", handler);
+    return () => window.removeEventListener("beforeinstallprompt", handler);
+  }, []);
+
+  const handleInstall = async () => {
+    if (!deferredPrompt) return;
+    await deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    setDeferredPrompt(null);
+  };
+
+  const exams = [
+    "JEE Main & Advanced", "NEET UG", "UPSC CSE", "SSC CGL", "CTET",
+    "UGC NET", "GATE", "CAT", "CLAT", "NDA", "Bank PO", "RRB NTPC",
+    "UP Super TET", "KVS", "DSSSB"
+  ];
+
+  const features = [
+    { icon: Brain, title: "AI-Powered Syllabus", desc: "Auto-generates your complete exam syllabus with subject-wise breakdown using AI", color: "text-primary" },
+    { icon: CalendarDays, title: "Smart Study Plans", desc: "Day-by-day personalized schedule that adapts to your pace, availability & exam date", color: "text-secondary" },
+    { icon: Target, title: "Daily Task Tracking", desc: "Track topics daily — mark done, skip, or redo. Never lose progress again", color: "text-primary" },
+    { icon: BookOpen, title: "AI Study Material", desc: "Generate rich study notes with tables, formulas & diagrams for any topic instantly", color: "text-secondary" },
+    { icon: Zap, title: "Daily Smart Quizzes", desc: "10 MCQs generated daily on your scheduled topics to test retention", color: "text-primary" },
+    { icon: FileText, title: "Full Mock Tests", desc: "Timed mock tests with question palette, per-question timer & detailed analytics", color: "text-secondary" },
+    { icon: BookMarked, title: "Flashcards", desc: "AI-generated flashcards for quick revision — flip, learn, repeat", color: "text-primary" },
+    { icon: MessageCircle, title: "AI Doubt Solver", desc: "Ask any doubt and get instant, detailed explanations powered by AI", color: "text-secondary" },
+    { icon: BarChart3, title: "Performance Stats", desc: "Weekly heatmaps, quiz scores, study streaks & weak topic analysis", color: "text-primary" },
+    { icon: Timer, title: "Study Timer", desc: "Built-in Pomodoro timer to track focused study sessions", color: "text-secondary" },
+    { icon: BookMarked, title: "Bookmark & Save", desc: "Save topics, study materials & plans for quick access anytime", color: "text-primary" },
+    { icon: Lightbulb, title: "Daily Motivation", desc: "Fresh motivational quotes every day to keep you inspired", color: "text-secondary" },
+  ];
+
+  const howItWorks = [
+    { step: "01", title: "Choose Your Exam", desc: "Select from 15+ competitive exams. Add language preferences, paper type & optional subjects.", icon: GraduationCap },
+    { step: "02", title: "AI Generates Syllabus", desc: "Our AI builds a complete syllabus with all subjects, units & topics tailored to your exam.", icon: Brain },
+    { step: "03", title: "Get Your Study Plan", desc: "A day-by-day schedule is created based on your exam date, hours available & days per week.", icon: CalendarDays },
+    { step: "04", title: "Study & Track Daily", desc: "Each day shows your topics. Generate study material, take quizzes, and mark progress.", icon: Target },
+    { step: "05", title: "Ace Your Exam", desc: "With consistent tracking, mock tests & AI support — you're fully prepared on exam day.", icon: Trophy },
+  ];
+
+  const stats = [
+    { value: "15+", label: "Exams Supported" },
+    { value: "AI", label: "Powered Study Plans" },
+    { value: "∞", label: "Study Materials" },
+    { value: "24/7", label: "AI Doubt Solver" },
+  ];
+
+  const testimonials = [
+    { name: "Priya S.", exam: "NEET UG", text: "StudyPlanner+ organized my entire NEET syllabus. The daily tasks and quizzes kept me on track!", rating: 5 },
+    { name: "Rahul K.", exam: "JEE Main", text: "The AI study material is incredibly detailed. Tables, formulas, everything I need in one place.", rating: 5 },
+    { name: "Anita M.", exam: "UPSC CSE", text: "Managing the vast UPSC syllabus was impossible until I found this app. Total game-changer.", rating: 5 },
+  ];
+
   return (
-    <div className="min-h-[100dvh] bg-background overflow-hidden">
+    <div className="min-h-[100dvh] bg-background">
       {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 bg-card/80 backdrop-blur-lg border-b border-border/50 sticky top-0 z-40">
+      <header className="flex items-center justify-between px-4 md:px-8 py-3 bg-card/80 backdrop-blur-xl border-b border-border/50 sticky top-0 z-50">
         <div className="flex items-center gap-2.5">
           <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-8 w-8 rounded-xl" />
           <span className="font-display font-extrabold text-[17px] gradient-text tracking-tight">StudyPlanner+</span>
         </div>
-        <Button
-          onClick={() => navigate("/auth")}
-          size="sm"
-          className="h-9 px-4 text-sm font-bold rounded-xl"
-        >
-          Sign In
-        </Button>
+        <div className="flex items-center gap-2">
+          {deferredPrompt && !isStandalone && (
+            <Button variant="outline" size="sm" onClick={handleInstall} className="h-9 px-3 text-xs font-bold rounded-xl gap-1.5 hidden sm:inline-flex">
+              <Download className="h-3.5 w-3.5" /> Install App
+            </Button>
+          )}
+          <Button onClick={() => navigate("/auth")} size="sm" className="h-9 px-4 text-sm font-bold rounded-xl">
+            Sign In
+          </Button>
+        </div>
       </header>
 
-      <div className="max-w-lg mx-auto px-4 py-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="text-center"
-        >
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: "spring", bounce: 0.5, delay: 0.15 }}
-            className="inline-flex items-center justify-center w-20 h-20 rounded-[1.25rem] gradient-primary mb-5"
-          >
-            <GraduationCap className="w-11 h-11 text-primary-foreground" />
+      {/* Hero Section */}
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent pointer-events-none" />
+        <div className="max-w-4xl mx-auto px-4 pt-12 pb-8 md:pt-20 md:pb-16 text-center relative">
+          <motion.div initial="hidden" animate="visible" variants={stagger}>
+            <motion.div variants={fadeUp} custom={0}
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-bold mb-6"
+            >
+              <Sparkles className="w-3.5 h-3.5" /> India's Smartest Exam Prep Platform
+            </motion.div>
+
+            <motion.h1 variants={fadeUp} custom={1}
+              className="text-4xl md:text-6xl lg:text-7xl font-display font-black text-foreground mb-4 leading-[1.1] tracking-tight"
+            >
+              Study Smarter,{" "}
+              <span className="gradient-text">Score Higher</span>
+            </motion.h1>
+
+            <motion.p variants={fadeUp} custom={2}
+              className="text-base md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed"
+            >
+              AI-powered study plans, daily quizzes, mock tests & instant doubt solving —
+              everything you need to crack JEE, NEET, UPSC & 15+ competitive exams. <strong>100% Free.</strong>
+            </motion.p>
+
+            <motion.div variants={fadeUp} custom={3} className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-6">
+              <Button onClick={() => navigate("/auth")} size="lg"
+                className="w-full sm:w-auto h-13 px-8 text-base font-display font-bold rounded-xl shadow-lg gap-2"
+              >
+                <Sparkles className="h-5 w-5" /> Get Started Free <ArrowRight className="h-4 w-4" />
+              </Button>
+              {deferredPrompt && !isStandalone && (
+                <Button variant="outline" size="lg" onClick={handleInstall}
+                  className="w-full sm:w-auto h-13 px-8 text-base font-bold rounded-xl gap-2"
+                >
+                  <Download className="h-5 w-5" /> Install App
+                </Button>
+              )}
+            </motion.div>
+
+            <motion.p variants={fadeUp} custom={4} className="text-xs text-muted-foreground flex items-center justify-center gap-1.5">
+              <Shield className="h-3.5 w-3.5" /> No credit card required · Works on any device
+            </motion.p>
           </motion.div>
 
-          <h1 className="text-3xl md:text-4xl font-display font-black text-foreground mb-2">
-            Study Smarter,<br />
-            <span className="gradient-text">Score Higher</span>
-          </h1>
-          <p className="text-base text-muted-foreground mb-6 max-w-sm mx-auto leading-relaxed">
-            Smart study plans for Indian competitive exams. Ace JEE, NEET, UPSC & more! 🚀
-          </p>
-
-          <Button
-            onClick={() => navigate("/auth")}
-            size="lg"
-            className="w-full max-w-xs h-12 text-base font-display font-bold rounded-xl shadow-lg mb-8"
+          {/* Scroll indicator */}
+          <motion.div
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5 }}
+            className="mt-10 flex justify-center"
           >
-            <Sparkles className="mr-2 h-5 w-5" /> Get Started Free
-          </Button>
+            <motion.div animate={{ y: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 1.5 }}>
+              <ChevronDown className="h-5 w-5 text-muted-foreground/50" />
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
 
-          {/* Feature cards */}
-          <div className="space-y-3 mt-4">
-            {[
-              { icon: Brain, title: "Smart Syllabus", desc: "Auto-loads full syllabus for your exam", color: "text-primary" },
-              { icon: Target, title: "Daily Plans", desc: "Personalized day-by-day study schedule", color: "text-secondary" },
-              { icon: BookOpen, title: "Smart Quizzes", desc: "10 MCQs daily to test your knowledge", color: "text-accent" },
-            ].map((f, i) => (
-              <motion.div
-                key={f.title}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 + i * 0.1 }}
-                className="bg-card rounded-xl p-4 flex items-start gap-3 shadow-sm border border-border/50 text-left"
-              >
-                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
-                  <f.icon className={`h-5 w-5 ${f.color}`} />
+      {/* Stats Bar */}
+      <AnimatedSection className="py-8 md:py-10 border-y border-border/50 bg-card/50">
+        <div className="max-w-4xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-6">
+          {stats.map((s, i) => (
+            <motion.div key={s.label} variants={fadeUp} custom={i} className="text-center">
+              <div className="text-2xl md:text-3xl font-display font-black gradient-text">{s.value}</div>
+              <div className="text-xs md:text-sm text-muted-foreground font-medium mt-1">{s.label}</div>
+            </motion.div>
+          ))}
+        </div>
+      </AnimatedSection>
+
+      {/* Supported Exams */}
+      <AnimatedSection className="py-12 md:py-20 max-w-5xl mx-auto px-4">
+        <SectionHeading
+          badge="Exams We Support"
+          title="Prepare for Any Competitive Exam"
+          subtitle="From engineering to civil services — we've got every major Indian exam covered"
+        />
+        <motion.div variants={stagger} className="flex flex-wrap justify-center gap-2 md:gap-3">
+          {exams.map((exam, i) => (
+            <motion.span key={exam} variants={fadeUp} custom={i}
+              className="px-3 py-1.5 md:px-4 md:py-2 bg-card rounded-xl border border-border/50 text-xs md:text-sm font-semibold text-foreground shadow-sm hover:shadow-md hover:border-primary/30 transition-all cursor-default"
+            >
+              {exam}
+            </motion.span>
+          ))}
+        </motion.div>
+      </AnimatedSection>
+
+      {/* How It Works */}
+      <AnimatedSection className="py-12 md:py-20 bg-card/30">
+        <div className="max-w-4xl mx-auto px-4">
+          <SectionHeading
+            badge="How It Works"
+            title="From Zero to Exam-Ready in 5 Steps"
+            subtitle="Our AI handles the planning so you can focus entirely on learning"
+          />
+          <div className="relative">
+            {/* Vertical line */}
+            <div className="absolute left-6 md:left-1/2 top-0 bottom-0 w-px bg-border/60 hidden md:block" />
+            <div className="space-y-6 md:space-y-0">
+              {howItWorks.map((item, i) => (
+                <motion.div key={item.step} variants={fadeUp} custom={i}
+                  className={`flex items-start gap-4 md:gap-8 relative ${i % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'} md:items-center md:py-8`}
+                >
+                  <div className={`flex-1 ${i % 2 === 0 ? 'md:text-right' : 'md:text-left'} hidden md:block`}>
+                    <h3 className="font-display font-bold text-foreground text-lg">{item.title}</h3>
+                    <p className="text-muted-foreground text-sm mt-1 leading-relaxed">{item.desc}</p>
+                  </div>
+                  <div className="relative z-10 flex-shrink-0">
+                    <div className="w-12 h-12 rounded-2xl gradient-primary flex items-center justify-center shadow-lg">
+                      <item.icon className="w-5 h-5 text-primary-foreground" />
+                    </div>
+                  </div>
+                  <div className="flex-1 md:hidden">
+                    <div className="text-[10px] font-bold text-primary mb-0.5">STEP {item.step}</div>
+                    <h3 className="font-display font-bold text-foreground text-sm">{item.title}</h3>
+                    <p className="text-muted-foreground text-xs mt-1 leading-relaxed">{item.desc}</p>
+                  </div>
+                  <div className={`flex-1 hidden md:block ${i % 2 === 0 ? '' : 'text-right'}`}>
+                    <span className="text-[10px] font-bold text-primary">STEP {item.step}</span>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </AnimatedSection>
+
+      {/* All Features */}
+      <AnimatedSection className="py-12 md:py-20 max-w-5xl mx-auto px-4">
+        <SectionHeading
+          badge="Powerful Features"
+          title="Everything You Need to Succeed"
+          subtitle="Built specifically for Indian competitive exam aspirants with AI at its core"
+        />
+        <motion.div variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+          {features.map((f, i) => (
+            <motion.div key={f.title} variants={fadeUp} custom={i}
+              className="bg-card rounded-2xl p-5 border border-border/50 shadow-sm hover:shadow-lg hover:border-primary/20 transition-all group"
+            >
+              <div className="h-11 w-11 rounded-xl bg-primary/10 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                <f.icon className={`h-5 w-5 ${f.color}`} />
+              </div>
+              <h3 className="font-display font-bold text-foreground text-sm mb-1">{f.title}</h3>
+              <p className="text-muted-foreground text-xs leading-relaxed">{f.desc}</p>
+            </motion.div>
+          ))}
+        </motion.div>
+      </AnimatedSection>
+
+      {/* Mock Test Highlight */}
+      <AnimatedSection className="py-12 md:py-20 bg-card/30">
+        <div className="max-w-4xl mx-auto px-4">
+          <div className="grid md:grid-cols-2 gap-8 items-center">
+            <motion.div variants={fadeUp}>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary/10 text-secondary text-xs font-bold mb-3">
+                <Trophy className="w-3 h-3" /> Mock Tests
+              </span>
+              <h2 className="text-2xl md:text-3xl font-display font-black text-foreground mb-4 leading-tight">
+                Real Exam Experience at Home
+              </h2>
+              <ul className="space-y-3">
+                {[
+                  "Timed tests with per-question countdown",
+                  "Interactive question palette with auto-scroll",
+                  "Detailed score analysis & topic-wise breakdown",
+                  "Speed rating, confidence score & accuracy metrics",
+                  "Covers your weak topics automatically",
+                ].map((item, i) => (
+                  <li key={i} className="flex items-start gap-2.5 text-sm text-muted-foreground">
+                    <CheckCircle2 className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+            <motion.div variants={fadeUp} custom={2}
+              className="bg-card rounded-2xl border border-border/50 p-6 shadow-lg"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <span className="font-display font-bold text-foreground text-sm">Sample Score Report</span>
+                <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold">JEE Main</span>
+              </div>
+              <div className="grid grid-cols-2 gap-3 mb-4">
+                {[
+                  { label: "Score", value: "156/300", color: "text-primary" },
+                  { label: "Accuracy", value: "78%", color: "text-secondary" },
+                  { label: "Avg Time", value: "1.2 min", color: "text-primary" },
+                  { label: "Confidence", value: "85%", color: "text-secondary" },
+                ].map(m => (
+                  <div key={m.label} className="bg-muted/50 rounded-xl p-3 text-center">
+                    <div className={`text-lg font-display font-black ${m.color}`}>{m.value}</div>
+                    <div className="text-[10px] text-muted-foreground font-medium">{m.label}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="h-2 bg-muted rounded-full overflow-hidden">
+                <div className="h-full gradient-primary rounded-full" style={{ width: '78%' }} />
+              </div>
+              <p className="text-[10px] text-muted-foreground mt-2 text-center">Your performance across 50 questions</p>
+            </motion.div>
+          </div>
+        </div>
+      </AnimatedSection>
+
+      {/* AI Study Material Highlight */}
+      <AnimatedSection className="py-12 md:py-20 max-w-4xl mx-auto px-4">
+        <div className="grid md:grid-cols-2 gap-8 items-center">
+          <motion.div variants={fadeUp} custom={1} className="order-2 md:order-1">
+            <div className="bg-card rounded-2xl border border-border/50 p-5 shadow-lg">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-2 h-2 rounded-full bg-primary" />
+                <span className="text-xs font-bold text-foreground">AI Generated Material</span>
+              </div>
+              <div className="space-y-2 text-xs text-muted-foreground">
+                <div className="bg-primary/5 rounded-lg p-3">
+                  <span className="font-bold text-foreground text-sm block mb-1">Newton's Laws of Motion</span>
+                  <p className="leading-relaxed">A body continues in its state of rest or uniform motion unless acted upon by an external force...</p>
                 </div>
-                <div>
-                  <h3 className="font-display font-bold text-foreground text-sm">{f.title}</h3>
-                  <p className="text-muted-foreground text-xs mt-0.5">{f.desc}</p>
+                <div className="bg-muted/50 rounded-lg p-2">
+                  <table className="w-full text-[10px]">
+                    <thead><tr className="border-b border-border">
+                      <th className="text-left py-1 font-bold text-foreground">Law</th>
+                      <th className="text-left py-1 font-bold text-foreground">Formula</th>
+                    </tr></thead>
+                    <tbody>
+                      <tr className="border-b border-border/50"><td className="py-1">1st Law</td><td>F = 0 → v = const</td></tr>
+                      <tr><td className="py-1">2nd Law</td><td>F = ma</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div className="flex gap-1.5">
+                  <span className="px-2 py-0.5 bg-primary/10 text-primary rounded-full text-[10px] font-bold">📖 Save</span>
+                  <span className="px-2 py-0.5 bg-secondary/10 text-secondary rounded-full text-[10px] font-bold">🧠 Quiz</span>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+          <motion.div variants={fadeUp} className="order-1 md:order-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold mb-3">
+              <BookOpen className="w-3 h-3" /> Study Material
+            </span>
+            <h2 className="text-2xl md:text-3xl font-display font-black text-foreground mb-4 leading-tight">
+              AI Study Notes Like Never Before
+            </h2>
+            <ul className="space-y-3">
+              {[
+                "Rich formatted notes with headings & subheadings",
+                "Auto-generated tables for quick comparison",
+                "Key formulas highlighted for easy revision",
+                "Save materials for offline reading anytime",
+                "Generate topic-specific deep-dive plans",
+              ].map((item, i) => (
+                <li key={i} className="flex items-start gap-2.5 text-sm text-muted-foreground">
+                  <CheckCircle2 className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        </div>
+      </AnimatedSection>
+
+      {/* Testimonials */}
+      <AnimatedSection className="py-12 md:py-20 bg-card/30">
+        <div className="max-w-5xl mx-auto px-4">
+          <SectionHeading
+            badge="Student Stories"
+            title="Loved by Aspirants Across India"
+            subtitle="See how StudyPlanner+ is transforming exam preparation"
+          />
+          <motion.div variants={stagger} className="grid sm:grid-cols-3 gap-4 md:gap-5">
+            {testimonials.map((t, i) => (
+              <motion.div key={t.name} variants={fadeUp} custom={i}
+                className="bg-card rounded-2xl p-5 border border-border/50 shadow-sm"
+              >
+                <div className="flex gap-0.5 mb-3">
+                  {Array.from({ length: t.rating }).map((_, j) => (
+                    <Star key={j} className="h-3.5 w-3.5 fill-accent text-accent" />
+                  ))}
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed mb-4">"{t.text}"</p>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center">
+                    <span className="text-xs font-bold text-primary-foreground">{t.name[0]}</span>
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-foreground">{t.name}</div>
+                    <div className="text-[10px] text-muted-foreground">{t.exam} Aspirant</div>
+                  </div>
                 </div>
               </motion.div>
             ))}
-          </div>
+          </motion.div>
+        </div>
+      </AnimatedSection>
+
+      {/* Install PWA Section */}
+      {!isStandalone && (
+        <AnimatedSection className="py-12 md:py-20 max-w-4xl mx-auto px-4">
+          <motion.div variants={fadeUp}
+            className="gradient-primary rounded-3xl p-6 md:p-10 text-center relative overflow-hidden"
+          >
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.1),transparent)] pointer-events-none" />
+            <div className="relative z-10">
+              <div className="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center mx-auto mb-4">
+                <Smartphone className="h-7 w-7 text-primary-foreground" />
+              </div>
+              <h2 className="text-xl md:text-3xl font-display font-black text-primary-foreground mb-2">
+                Install StudyPlanner+ App
+              </h2>
+              <p className="text-sm md:text-base text-primary-foreground/80 mb-6 max-w-md mx-auto">
+                Get instant access from your home screen. Works offline, loads fast & feels like a native app.
+              </p>
+              {deferredPrompt ? (
+                <Button size="lg" onClick={handleInstall}
+                  className="bg-white text-primary hover:bg-white/90 font-display font-bold rounded-xl shadow-lg gap-2 h-12 px-8"
+                >
+                  <Download className="h-5 w-5" /> Install Now — It's Free
+                </Button>
+              ) : (
+                <p className="text-xs text-primary-foreground/60">
+                  Open this page in Chrome or Edge to install the app
+                </p>
+              )}
+            </div>
+          </motion.div>
+        </AnimatedSection>
+      )}
+
+      {/* Final CTA */}
+      <AnimatedSection className="py-16 md:py-24 text-center max-w-3xl mx-auto px-4">
+        <motion.div variants={fadeUp}>
+          <h2 className="text-2xl md:text-4xl font-display font-black text-foreground mb-4 leading-tight">
+            Ready to Start Your <span className="gradient-text">Exam Journey?</span>
+          </h2>
+          <p className="text-sm md:text-base text-muted-foreground mb-8 max-w-lg mx-auto">
+            Join thousands of aspirants already using StudyPlanner+ to prepare smarter. It takes less than 2 minutes to set up.
+          </p>
+          <Button onClick={() => navigate("/auth")} size="lg"
+            className="h-13 px-10 text-base font-display font-bold rounded-xl shadow-lg gap-2"
+          >
+            <GraduationCap className="h-5 w-5" /> Start Preparing Now <ArrowRight className="h-4 w-4" />
+          </Button>
         </motion.div>
-      </div>
+      </AnimatedSection>
+
+      {/* Footer */}
+      <footer className="border-t border-border/50 bg-card/50 py-8 px-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-6 w-6 rounded-lg" />
+              <span className="font-display font-bold text-sm text-foreground">StudyPlanner+</span>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
+              <button onClick={() => navigate("/privacy-policy")} className="hover:text-foreground transition-colors">Privacy Policy</button>
+              <button onClick={() => navigate("/terms")} className="hover:text-foreground transition-colors">Terms of Service</button>
+              <button onClick={() => navigate("/auth")} className="hover:text-foreground transition-colors">Sign In</button>
+            </div>
+            <p className="text-[10px] text-muted-foreground">© 2025 StudyPlanner+. All rights reserved.</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };

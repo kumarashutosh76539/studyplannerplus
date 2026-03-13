@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Download, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useAuth } from "@/contexts/AuthContext";
+import { useLocation } from "react-router-dom";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -13,7 +13,10 @@ const InstallPWA = () => {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showBanner, setShowBanner] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
-  const { user } = useAuth();
+  const location = useLocation();
+
+  // Don't show floating banner on landing page (it has its own install section)
+  const isLandingPage = location.pathname === "/";
 
   useEffect(() => {
     const standalone = window.matchMedia('(display-mode: standalone)').matches
@@ -30,17 +33,17 @@ const InstallPWA = () => {
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
 
-  // Show banner after login if not installed and not dismissed
   useEffect(() => {
-    if (user && deferredPrompt && !isStandalone) {
+    if (deferredPrompt && !isStandalone && !isLandingPage) {
       const dismissed = localStorage.getItem("pwa-install-dismissed");
       if (!dismissed) {
-        // Small delay so it feels natural after login
         const timer = setTimeout(() => setShowBanner(true), 1500);
         return () => clearTimeout(timer);
       }
+    } else {
+      setShowBanner(false);
     }
-  }, [user, deferredPrompt, isStandalone]);
+  }, [deferredPrompt, isStandalone, isLandingPage]);
 
   const handleInstall = async () => {
     if (!deferredPrompt) return;
