@@ -469,10 +469,12 @@ const TodayProgress = () => {
     setMaterialExamId(examIdForMaterial);
     const activeTasks = tasks.filter((t) => !isSpecialDay(t.topic) && t.exam_id === examIdForMaterial);
     if (activeTasks.length === 0) return;
+    setMaterialActiveTasks(activeTasks);
 
     setMaterialContent("");
     setMaterialLoading(true);
     setShowMaterial(true);
+    setMaterialSaved(false);
 
     try {
       const topicsList = activeTasks.map((t) => t.topic);
