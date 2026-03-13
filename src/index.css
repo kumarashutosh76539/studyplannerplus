@@ -253,3 +253,32 @@
     background-clip: text;
   }
 }
+
+/* Study material table styling */
+.study-material-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.75rem;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.study-material-content thead th {
+  background: hsl(var(--primary) / 0.08);
+  font-weight: 700;
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid hsl(var(--border));
+}
+.study-material-content tbody td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid hsl(var(--border));
+}
+.study-material-content tbody tr:nth-child(even) {
+  background: hsl(var(--muted) / 0.3);
+}
+.study-material-content table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}

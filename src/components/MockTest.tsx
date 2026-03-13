@@ -45,8 +45,10 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
 
   const [totalTime, setTotalTime] = useState(TOTAL_TIME);
   const [questionTimeTaken, setQuestionTimeTaken] = useState<number[]>([]);
+  const [currentQuestionElapsed, setCurrentQuestionElapsed] = useState(0);
   const questionStartRef = useRef(Date.now());
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const paletteRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     generateMockTest();
@@ -64,6 +66,7 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
           if (prev <= 1) { clearInterval(timerRef.current!); return 0; }
           return prev - 1;
         });
+        setCurrentQuestionElapsed(Math.round((Date.now() - questionStartRef.current) / 1000));
       }, 1000);
     }
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
@@ -112,6 +115,20 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
     trackTime();
     setCurrentQ(index);
     questionStartRef.current = Date.now();
+    setCurrentQuestionElapsed(0);
+
+    // Auto-scroll palette to keep current question visible
+    requestAnimationFrame(() => {
+      const container = paletteRef.current;
+      if (!container) return;
+      const btn = container.children[0]?.children[index] as HTMLElement;
+      if (btn) {
+        const containerRect = container.getBoundingClientRect();
+        const btnRect = btn.getBoundingClientRect();
+        const scrollLeft = btn.offsetLeft - containerRect.width / 2 + btn.offsetWidth / 2;
+        container.scrollTo({ left: Math.max(0, scrollLeft), behavior: "smooth" });
+      }
+    });
   };
 
   const handleSubmitTest = () => {
@@ -379,8 +396,15 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
       {/* Progress */}
       <Progress value={((currentQ + 1) / questions.length) * 100} className="mb-2 h-1.5" />
 
+      {/* Per-question time */}
+      <div className="flex items-center justify-center gap-1.5 mb-2 text-xs text-muted-foreground">
+        <Timer className="h-3 w-3" />
+        <span className="font-mono font-medium">{formatTime(currentQuestionElapsed)}</span>
+        <span>on this question</span>
+      </div>
+
       {/* Question number palette - single scrollable line */}
-      <div className="mb-3 p-2 bg-muted/30 rounded-lg overflow-x-auto scrollbar-hide">
+      <div ref={paletteRef} className="mb-3 p-2 bg-muted/30 rounded-lg overflow-x-auto scrollbar-hide">
         <div className="flex gap-1.5 min-w-max">
           {questions.map((_, i) => (
             <button
