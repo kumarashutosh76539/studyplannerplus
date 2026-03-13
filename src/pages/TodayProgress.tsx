@@ -552,11 +552,31 @@ const TodayProgress = () => {
     }
   };
 
+  const saveMaterial = async () => {
+    if (!user || !materialExamId || !materialContent || materialSaving) return;
+    setMaterialSaving(true);
+    const topicNames = materialActiveTasks.map(t => t.topic).join(", ");
+    const { error } = await supabase.from("saved_topic_plans").insert({
+      user_id: user.id,
+      exam_id: materialExamId,
+      topic: `Study Material: ${topicNames.slice(0, 100)}`,
+      subject: materialActiveTasks[0]?.subject || "General",
+      plan_content: materialContent,
+    });
+    if (error) {
+      toast({ title: "Failed to save", variant: "destructive" });
+    } else {
+      setMaterialSaved(true);
+      toast({ title: "Study material saved! 📌", description: "Find it in your saved plans" });
+    }
+    setMaterialSaving(false);
+  };
+
   // Full screen study material view
   if (showMaterial) {
     return (
       <div className="min-h-screen bg-background">
-        <div className="sticky top-0 z-40 bg-card/95 backdrop-blur-lg border-b border-border px-4 py-3 flex items-center justify-between"
+        <div className="sticky top-0 z-40 bg-card/95 backdrop-blur-lg border-b border-border px-4 py-2.5 flex items-center justify-between"
           style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
         >
           <button onClick={() => setShowMaterial(false)} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
@@ -565,8 +585,40 @@ const TodayProgress = () => {
           <h2 className="text-sm font-display font-bold flex items-center gap-1.5">
             <BookOpen className="h-4 w-4 text-primary" /> Study Material
           </h2>
-          <div className="w-16" />
+          <div className="flex items-center gap-1.5">
+            {materialContent && !materialLoading && (
+              <Button
+                size="sm"
+                variant={materialSaved ? "secondary" : "default"}
+                className="h-7 text-[10px] gap-1"
+                onClick={saveMaterial}
+                disabled={materialSaved || materialSaving}
+              >
+                {materialSaving ? <Loader2 className="h-3 w-3 animate-spin" /> : materialSaved ? <Check className="h-3 w-3" /> : <Save className="h-3 w-3" />}
+                {materialSaved ? "Saved" : "Save"}
+              </Button>
+            )}
+          </div>
         </div>
+
+        {/* Topic chips with per-topic plan generation */}
+        {materialActiveTasks.length > 0 && (
+          <div className="border-b border-border bg-muted/30 px-4 py-2 overflow-x-auto scrollbar-hide">
+            <div className="flex gap-2 min-w-max">
+              {materialActiveTasks.map((task) => (
+                <button
+                  key={task.id}
+                  onClick={() => generateTopicPlan(task)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 hover:bg-primary/20 text-primary text-[11px] font-medium transition-colors whitespace-nowrap"
+                >
+                  <Sparkles className="h-3 w-3" />
+                  {task.topic.length > 30 ? task.topic.slice(0, 30) + "…" : task.topic}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="max-w-3xl mx-auto p-4 pb-24">
           {materialLoading && !materialContent && (
             <div className="flex items-center justify-center py-20">
@@ -578,15 +630,20 @@ const TodayProgress = () => {
             </div>
           )}
           {materialContent && (
-            <div className="prose prose-sm dark:prose-invert max-w-none
+            <div className="study-material-content prose prose-sm dark:prose-invert max-w-none
               prose-headings:font-display prose-headings:text-foreground
-              prose-h2:text-lg prose-h2:mt-6 prose-h2:mb-3 prose-h2:border-b prose-h2:border-border prose-h2:pb-2
-              prose-h3:text-base prose-h3:mt-4 prose-h3:mb-2
+              prose-h2:text-lg prose-h2:mt-8 prose-h2:mb-3 prose-h2:border-b prose-h2:border-primary/20 prose-h2:pb-2
+              prose-h3:text-base prose-h3:mt-5 prose-h3:mb-2 prose-h3:text-primary
+              prose-h4:text-sm prose-h4:mt-3 prose-h4:mb-1 prose-h4:font-bold
               prose-p:text-foreground/80 prose-p:text-sm prose-p:leading-relaxed
               prose-li:text-foreground/80 prose-li:text-sm
-              prose-strong:text-foreground
+              prose-strong:text-foreground prose-strong:font-bold
               prose-ul:my-2 prose-ol:my-2
               prose-blockquote:border-l-4 prose-blockquote:border-accent prose-blockquote:bg-accent/10 prose-blockquote:rounded-r-lg prose-blockquote:py-2 prose-blockquote:px-4 prose-blockquote:not-italic prose-blockquote:text-accent-foreground
+              prose-table:border-collapse prose-table:w-full prose-table:text-xs
+              prose-th:bg-primary/10 prose-th:text-foreground prose-th:font-bold prose-th:px-3 prose-th:py-2 prose-th:text-left prose-th:border prose-th:border-border
+              prose-td:px-3 prose-td:py-2 prose-td:border prose-td:border-border prose-td:text-foreground/80
+              prose-hr:border-border prose-hr:my-6
             ">
               <ReactMarkdown>{materialContent}</ReactMarkdown>
             </div>
