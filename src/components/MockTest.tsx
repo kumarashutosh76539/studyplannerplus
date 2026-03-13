@@ -396,8 +396,15 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
       {/* Progress */}
       <Progress value={((currentQ + 1) / questions.length) * 100} className="mb-2 h-1.5" />
 
+      {/* Per-question time */}
+      <div className="flex items-center justify-center gap-1.5 mb-2 text-xs text-muted-foreground">
+        <Timer className="h-3 w-3" />
+        <span className="font-mono font-medium">{formatTime(currentQuestionElapsed)}</span>
+        <span>on this question</span>
+      </div>
+
       {/* Question number palette - single scrollable line */}
-      <div className="mb-3 p-2 bg-muted/30 rounded-lg overflow-x-auto scrollbar-hide">
+      <div ref={paletteRef} className="mb-3 p-2 bg-muted/30 rounded-lg overflow-x-auto scrollbar-hide">
         <div className="flex gap-1.5 min-w-max">
           {questions.map((_, i) => (
             <button
