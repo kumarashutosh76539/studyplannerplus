@@ -106,7 +106,7 @@ serve(async (req) => {
         Authorization: `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
-        from: "StudyPlanner+ <onboarding@resend.dev>",
+        from: "StudyPlanner+ <noreply@studyplannerplus.online>",
         to: [email],
         subject: `${otp} — Your StudyPlanner+ Verification Code`,
         html: emailHtml,
