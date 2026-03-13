@@ -102,6 +102,9 @@ const TodayProgress = () => {
   const [showMaterial, setShowMaterial] = useState(false);
   const [materialContent, setMaterialContent] = useState("");
   const [materialLoading, setMaterialLoading] = useState(false);
+  const [materialSaving, setMaterialSaving] = useState(false);
+  const [materialSaved, setMaterialSaved] = useState(false);
+  const [materialActiveTasks, setMaterialActiveTasks] = useState<DailyTask[]>([]);
 
   const today = format(new Date(), "yyyy-MM-dd");
 
