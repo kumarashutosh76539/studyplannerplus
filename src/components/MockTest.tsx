@@ -115,6 +115,20 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
     trackTime();
     setCurrentQ(index);
     questionStartRef.current = Date.now();
+    setCurrentQuestionElapsed(0);
+
+    // Auto-scroll palette to keep current question visible
+    requestAnimationFrame(() => {
+      const container = paletteRef.current;
+      if (!container) return;
+      const btn = container.children[0]?.children[index] as HTMLElement;
+      if (btn) {
+        const containerRect = container.getBoundingClientRect();
+        const btnRect = btn.getBoundingClientRect();
+        const scrollLeft = btn.offsetLeft - containerRect.width / 2 + btn.offsetWidth / 2;
+        container.scrollTo({ left: Math.max(0, scrollLeft), behavior: "smooth" });
+      }
+    });
   };
 
   const handleSubmitTest = () => {
