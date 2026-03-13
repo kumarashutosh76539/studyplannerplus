@@ -45,8 +45,10 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
 
   const [totalTime, setTotalTime] = useState(TOTAL_TIME);
   const [questionTimeTaken, setQuestionTimeTaken] = useState<number[]>([]);
+  const [currentQuestionElapsed, setCurrentQuestionElapsed] = useState(0);
   const questionStartRef = useRef(Date.now());
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const paletteRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     generateMockTest();
