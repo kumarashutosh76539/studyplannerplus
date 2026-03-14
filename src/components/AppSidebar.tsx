@@ -98,7 +98,7 @@ const AppSidebar = () => {
                   const shareData = {
                     title: "StudyPlanner+",
                     text: "Smart exam preparation app powered by AI. Try it out!",
-                    url: "https://studyplannerplus.lovable.app",
+                    url: "https://studyplannerplus.online",
                   };
                   if (navigator.share) {
                     navigator.share(shareData).catch(() => {});

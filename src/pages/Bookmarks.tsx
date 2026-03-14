@@ -122,8 +122,12 @@ const Bookmarks = () => {
           )}
         </TabsContent>
 
+        <TabsContent value="materials" className="mt-3">
+          <SavedPlans filterPrefix="Study Material:" />
+        </TabsContent>
+
         <TabsContent value="plans" className="mt-3">
-          <SavedPlans />
+          <SavedPlans filterPrefix="!Study Material:" />
         </TabsContent>
       </Tabs>
     </div>
