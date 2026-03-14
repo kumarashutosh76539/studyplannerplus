@@ -497,6 +497,53 @@ const Index = () => {
         </AnimatedSection>
       )}
 
+      {/* FAQ Section */}
+      <AnimatedSection className="py-12 md:py-20 bg-card/30">
+        <div className="max-w-3xl mx-auto px-4">
+          <SectionHeading
+            badge="FAQ"
+            title="Frequently Asked Questions"
+            subtitle="Got questions? We've got answers"
+          />
+          <motion.div variants={stagger} className="space-y-2">
+            {faqs.map((faq, i) => (
+              <motion.div key={i} variants={fadeUp} custom={i}>
+                <button
+                  onClick={() => setOpenFaqIndex(openFaqIndex === i ? null : i)}
+                  className="w-full text-left bg-card rounded-xl border border-border/50 p-4 flex items-start gap-3 hover:shadow-md transition-all"
+                >
+                  <span className="flex-shrink-0 mt-0.5">
+                    {openFaqIndex === i ? (
+                      <ChevronDown className="h-4 w-4 text-primary" />
+                    ) : (
+                      <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                    )}
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <span className={`text-sm font-semibold leading-snug ${openFaqIndex === i ? "text-primary" : "text-foreground"}`}>
+                      {faq.q}
+                    </span>
+                    <AnimatePresence>
+                      {openFaqIndex === i && (
+                        <motion.p
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="text-xs text-muted-foreground leading-relaxed mt-2 overflow-hidden"
+                        >
+                          {faq.a}
+                        </motion.p>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </button>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </AnimatedSection>
+
       {/* Final CTA */}
       <AnimatedSection className="py-16 md:py-24 text-center max-w-3xl mx-auto px-4">
         <motion.div variants={fadeUp}>
