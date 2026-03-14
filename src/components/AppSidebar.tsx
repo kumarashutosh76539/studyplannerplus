@@ -22,6 +22,7 @@ const mainNav = [
   { title: "Bookmarks", url: "/bookmarks", icon: Bookmark },
   { title: "Flashcards", url: "/flashcards", icon: Layers },
   { title: "Doubt Solver", url: "/doubt-solver", icon: MessageCircle },
+  { title: "Mock Test", url: "/mock-test", icon: ClipboardList },
   { title: "Profile", url: "/profile", icon: User },
 ];
 
