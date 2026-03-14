@@ -135,6 +135,19 @@ const Index = () => {
     { name: "Anita M.", exam: "UPSC CSE", text: "Managing the vast UPSC syllabus was impossible until I found this app. Total game-changer.", rating: 5 },
   ];
 
+  const faqs = [
+    { q: "Is StudyPlanner+ really free?", a: "Yes! All core features including AI study plans, quizzes, mock tests, and doubt solving are completely free to use." },
+    { q: "How does the AI study plan work?", a: "When you add an exam, our AI generates a complete syllabus and creates a day-by-day study schedule based on your exam date, available hours, and study days per week." },
+    { q: "Which exams are supported?", a: "We support 15+ Indian competitive exams including JEE, NEET, UPSC, SSC CGL, CTET, UGC NET, GATE, CAT, CLAT, NDA, Bank PO, RRB NTPC, and more." },
+    { q: "Can I use it on my phone?", a: "Absolutely! StudyPlanner+ is a Progressive Web App (PWA). Install it on your phone for an app-like experience with offline support." },
+    { q: "How are daily quizzes generated?", a: "Each day, a 10-question quiz is auto-generated based on your scheduled topics. You need to score 60%+ to mark a topic as complete." },
+    { q: "What happens if I fail a quiz?", a: "No worries! The topic is marked for re-study and you can retry after 1 hour. Use the study material to revise before retrying." },
+    { q: "Can I prepare for multiple exams?", a: "Yes! You can add multiple exams and each gets its own syllabus, study plan, and progress tracking independently." },
+    { q: "Is my data secure?", a: "Yes, your data is securely stored and only accessible to you. We use industry-standard encryption and security practices." },
+  ];
+
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+
   return (
     <div className="min-h-[100dvh] bg-background">
       {/* Header */}
