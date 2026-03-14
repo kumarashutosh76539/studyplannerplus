@@ -7,7 +7,8 @@ import {
   GraduationCap, BookOpen, Brain, Target, Sparkles, Download,
   CheckCircle2, Clock, BarChart3, Zap, BookMarked, MessageCircle,
   Trophy, CalendarDays, ArrowRight, Star, Shield, Smartphone,
-  ChevronDown, Users, TrendingUp, Lightbulb, FileText, Timer
+  ChevronDown, Users, TrendingUp, Lightbulb, FileText, Timer,
+  HelpCircle
 } from "lucide-react";
 
 interface BeforeInstallPromptEvent extends Event {
