@@ -72,12 +72,15 @@ const Bookmarks = () => {
       </div>
 
       <Tabs defaultValue="bookmarks">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="bookmarks" className="text-xs gap-1.5">
             <Bookmark className="h-3.5 w-3.5" /> Bookmarks
           </TabsTrigger>
+          <TabsTrigger value="materials" className="text-xs gap-1.5">
+            <BookOpen className="h-3.5 w-3.5" /> Materials
+          </TabsTrigger>
           <TabsTrigger value="plans" className="text-xs gap-1.5">
-            <Sparkles className="h-3.5 w-3.5" /> Study Plans
+            <Sparkles className="h-3.5 w-3.5" /> Plans
           </TabsTrigger>
         </TabsList>
 
