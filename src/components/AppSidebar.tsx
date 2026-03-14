@@ -4,7 +4,7 @@ import { useAdminRole } from "@/hooks/useAdminRole";
 import { useAvatar } from "@/hooks/useAvatar";
 import {
   Home, BookOpen, CalendarCheck, User, Plus, LogOut, BarChart3, GraduationCap, Shield,
-  Bookmark, FileText, Lock, HelpCircle, Mail, Layers, MessageCircle, Share2,
+  Bookmark, FileText, Lock, HelpCircle, Mail, Layers, MessageCircle, Share2, ClipboardList,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -22,6 +22,7 @@ const mainNav = [
   { title: "Bookmarks", url: "/bookmarks", icon: Bookmark },
   { title: "Flashcards", url: "/flashcards", icon: Layers },
   { title: "Doubt Solver", url: "/doubt-solver", icon: MessageCircle },
+  { title: "Mock Test", url: "/mock-test", icon: ClipboardList },
   { title: "Profile", url: "/profile", icon: User },
 ];
 
@@ -97,7 +98,7 @@ const AppSidebar = () => {
                   const shareData = {
                     title: "StudyPlanner+",
                     text: "Smart exam preparation app powered by AI. Try it out!",
-                    url: "https://studyplannerplus.lovable.app",
+                    url: "https://studyplannerplus.online",
                   };
                   if (navigator.share) {
                     navigator.share(shareData).catch(() => {});

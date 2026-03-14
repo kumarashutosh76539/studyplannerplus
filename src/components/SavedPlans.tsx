@@ -18,7 +18,7 @@ interface SavedPlan {
   created_at: string;
 }
 
-const SavedPlans = () => {
+const SavedPlans = ({ filterPrefix }: { filterPrefix?: string }) => {
   const { user } = useAuth();
   const { toast } = useToast();
   const [plans, setPlans] = useState<SavedPlan[]>([]);
@@ -34,7 +34,16 @@ const SavedPlans = () => {
       .select("id, topic, subject, plan_content, created_at")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false }) as { data: SavedPlan[] | null };
-    setPlans((data || []) as SavedPlan[]);
+    let filtered = (data || []) as SavedPlan[];
+    if (filterPrefix) {
+      if (filterPrefix.startsWith("!")) {
+        const prefix = filterPrefix.slice(1);
+        filtered = filtered.filter(p => !p.topic.startsWith(prefix));
+      } else {
+        filtered = filtered.filter(p => p.topic.startsWith(filterPrefix));
+      }
+    }
+    setPlans(filtered);
     setLoading(false);
   };
 

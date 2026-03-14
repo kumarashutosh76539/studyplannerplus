@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import { AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,8 @@ import {
   GraduationCap, BookOpen, Brain, Target, Sparkles, Download,
   CheckCircle2, Clock, BarChart3, Zap, BookMarked, MessageCircle,
   Trophy, CalendarDays, ArrowRight, Star, Shield, Smartphone,
-  ChevronDown, Users, TrendingUp, Lightbulb, FileText, Timer
+  ChevronDown, Users, TrendingUp, Lightbulb, FileText, Timer,
+  HelpCircle
 } from "lucide-react";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -132,6 +134,19 @@ const Index = () => {
     { name: "Rahul K.", exam: "JEE Main", text: "The AI study material is incredibly detailed. Tables, formulas, everything I need in one place.", rating: 5 },
     { name: "Anita M.", exam: "UPSC CSE", text: "Managing the vast UPSC syllabus was impossible until I found this app. Total game-changer.", rating: 5 },
   ];
+
+  const faqs = [
+    { q: "Is StudyPlanner+ really free?", a: "Yes! All core features including AI study plans, quizzes, mock tests, and doubt solving are completely free to use." },
+    { q: "How does the AI study plan work?", a: "When you add an exam, our AI generates a complete syllabus and creates a day-by-day study schedule based on your exam date, available hours, and study days per week." },
+    { q: "Which exams are supported?", a: "We support 15+ Indian competitive exams including JEE, NEET, UPSC, SSC CGL, CTET, UGC NET, GATE, CAT, CLAT, NDA, Bank PO, RRB NTPC, and more." },
+    { q: "Can I use it on my phone?", a: "Absolutely! StudyPlanner+ is a Progressive Web App (PWA). Install it on your phone for an app-like experience with offline support." },
+    { q: "How are daily quizzes generated?", a: "Each day, a 10-question quiz is auto-generated based on your scheduled topics. You need to score 60%+ to mark a topic as complete." },
+    { q: "What happens if I fail a quiz?", a: "No worries! The topic is marked for re-study and you can retry after 1 hour. Use the study material to revise before retrying." },
+    { q: "Can I prepare for multiple exams?", a: "Yes! You can add multiple exams and each gets its own syllabus, study plan, and progress tracking independently." },
+    { q: "Is my data secure?", a: "Yes, your data is securely stored and only accessible to you. We use industry-standard encryption and security practices." },
+  ];
+
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   return (
     <div className="min-h-[100dvh] bg-background">
@@ -482,6 +497,53 @@ const Index = () => {
         </AnimatedSection>
       )}
 
+      {/* FAQ Section */}
+      <AnimatedSection className="py-12 md:py-20 bg-card/30">
+        <div className="max-w-3xl mx-auto px-4">
+          <SectionHeading
+            badge="FAQ"
+            title="Frequently Asked Questions"
+            subtitle="Got questions? We've got answers"
+          />
+          <motion.div variants={stagger} className="space-y-2">
+            {faqs.map((faq, i) => (
+              <motion.div key={i} variants={fadeUp} custom={i}>
+                <button
+                  onClick={() => setOpenFaqIndex(openFaqIndex === i ? null : i)}
+                  className="w-full text-left bg-card rounded-xl border border-border/50 p-4 flex items-start gap-3 hover:shadow-md transition-all"
+                >
+                  <span className="flex-shrink-0 mt-0.5">
+                    {openFaqIndex === i ? (
+                      <ChevronDown className="h-4 w-4 text-primary" />
+                    ) : (
+                      <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                    )}
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <span className={`text-sm font-semibold leading-snug ${openFaqIndex === i ? "text-primary" : "text-foreground"}`}>
+                      {faq.q}
+                    </span>
+                    <AnimatePresence>
+                      {openFaqIndex === i && (
+                        <motion.p
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="text-xs text-muted-foreground leading-relaxed mt-2 overflow-hidden"
+                        >
+                          {faq.a}
+                        </motion.p>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </button>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </AnimatedSection>
+
       {/* Final CTA */}
       <AnimatedSection className="py-16 md:py-24 text-center max-w-3xl mx-auto px-4">
         <motion.div variants={fadeUp}>
@@ -510,7 +572,8 @@ const Index = () => {
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
               <button onClick={() => navigate("/privacy-policy")} className="hover:text-foreground transition-colors">Privacy Policy</button>
               <button onClick={() => navigate("/terms")} className="hover:text-foreground transition-colors">Terms of Service</button>
-              <button onClick={() => navigate("/auth")} className="hover:text-foreground transition-colors">Sign In</button>
+              <button onClick={() => navigate("/faq")} className="hover:text-foreground transition-colors">FAQ</button>
+              <button onClick={() => navigate("/contact")} className="hover:text-foreground transition-colors">Contact</button>
             </div>
             <p className="text-[10px] text-muted-foreground">© 2025 StudyPlanner+. All rights reserved.</p>
           </div>
