@@ -18,7 +18,7 @@ interface SavedPlan {
   created_at: string;
 }
 
-const SavedPlans = () => {
+const SavedPlans = ({ filterPrefix }: { filterPrefix?: string }) => {
   const { user } = useAuth();
   const { toast } = useToast();
   const [plans, setPlans] = useState<SavedPlan[]>([]);
