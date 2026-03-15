@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, subMonths, addMonths, isAfter } from "date-fns";
+import { format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, subMonths, addMonths, isAfter, isBefore, isToday as isDateToday } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Flame, X, CheckCircle2, XCircle, Clock, GraduationCap } from "lucide-react";
@@ -114,7 +114,13 @@ const CalendarHeatmap = ({ tasks, examDate, syllabus }: CalendarHeatmapProps) =>
     if (special === "preexam") return "bg-[hsl(var(--preexam-day))]";
     const data = taskMap[dateStr];
     if (!data || data.total === 0) return "bg-muted";
+    const dateObj = new Date(dateStr + "T00:00:00");
+    const todayObj = new Date();
+    todayObj.setHours(0, 0, 0, 0);
+    const isFuture = isAfter(dateObj, todayObj);
     const ratio = data.completed / data.total;
+    // Future days with pending tasks show as soft primary tint, not red
+    if (ratio === 0 && isFuture) return "bg-primary/15";
     if (ratio === 0) return "bg-destructive/20";
     if (ratio < 0.5) return "bg-accent/40";
     if (ratio < 1) return "bg-accent/70";

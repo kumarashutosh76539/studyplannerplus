@@ -13,6 +13,7 @@ import DailyQuiz from "@/components/DailyQuiz";
 import MockTest from "@/components/MockTest";
 import BookmarkButton from "@/components/BookmarkButton";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { cn } from "@/lib/utils";
 
 const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
@@ -645,7 +646,7 @@ const TodayProgress = () => {
               prose-td:px-3 prose-td:py-2 prose-td:border prose-td:border-border prose-td:text-foreground/80
               prose-hr:border-border prose-hr:my-6
             ">
-              <ReactMarkdown>{materialContent}</ReactMarkdown>
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{materialContent}</ReactMarkdown>
             </div>
           )}
           {materialLoading && materialContent && (
@@ -1011,7 +1012,7 @@ const TodayProgress = () => {
                 prose-ul:my-1 prose-ol:my-1
                 prose-blockquote:border-l-4 prose-blockquote:border-accent prose-blockquote:bg-accent/10 prose-blockquote:rounded-r-lg prose-blockquote:py-2 prose-blockquote:px-4 prose-blockquote:not-italic prose-blockquote:text-accent-foreground
               ">
-                <ReactMarkdown>{planContent}</ReactMarkdown>
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>{planContent}</ReactMarkdown>
               </div>
             )}
             {planLoading && planContent && (
