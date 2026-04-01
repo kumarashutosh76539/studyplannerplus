@@ -147,7 +147,7 @@ const Premium = () => {
       {subscription?.status !== "active" && (
         <>
           <div className="grid gap-3">
-            {(Object.entries(PLANS) as [PlanType, typeof PLANS[PlanType]][]).map(([key, plan]) => (
+            {(Object.entries(PLANS) as [PayablePlan, typeof PLANS[PayablePlan]][]).map(([key, plan]) => (
               <motion.div key={key} whileTap={{ scale: 0.98 }}>
                 <Card
                   className={`cursor-pointer transition-all ${
