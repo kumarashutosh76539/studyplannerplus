@@ -194,7 +194,7 @@ const Premium = () => {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="bg-muted/50 rounded-xl p-4 space-y-2">
-                  <p className="text-sm text-muted-foreground">Step 1: Copy UPI ID & pay ₹{PLANS[selectedPlan].price}</p>
+                  <p className="text-sm text-muted-foreground">Step 1: Copy UPI ID & pay ₹{PLANS[selectedPlan as keyof typeof PLANS].price}</p>
                   <div className="flex items-center gap-2">
                     <code className="flex-1 bg-background px-3 py-2 rounded-lg text-sm font-mono border">
                       {UPI_ID}
