@@ -26,6 +26,7 @@ import MockTestPage from "./pages/MockTestPage";
 import Flashcards from "./pages/Flashcards";
 import DoubtSolver from "./pages/DoubtSolver";
 import NotFound from "./pages/NotFound";
+import Premium from "./pages/Premium";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
