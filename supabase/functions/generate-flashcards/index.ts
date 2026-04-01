@@ -5,34 +5,51 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+async function callAI(body: any): Promise<Response> {
+  const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+  const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
+  if (LOVABLE_API_KEY) {
+    try {
+      const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (resp.ok) return resp;
+      console.log("Lovable AI failed:", resp.status, "- falling back to Gemini");
+    } catch (e) { console.log("Lovable AI error, fallback:", e); }
+  }
+  if (!GEMINI_API_KEY) throw new Error("No AI API key available");
+  const geminiModel = body.model?.includes("flash") ? "gemini-2.5-flash" : "gemini-2.5-pro";
+  const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${GEMINI_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ ...body, model: geminiModel }),
+  });
+  if (!resp.ok) { const t = await resp.text(); console.error("Gemini error:", resp.status, t); throw new Error("AI failed"); }
+  return resp;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
     const { topic, subject, examName, medium } = await req.json();
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
     const langInstruction = medium === "hindi"
       ? "Generate ALL flashcards in Hindi (Devanagari script)."
       : "Generate ALL flashcards in English.";
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [
-          {
-            role: "system",
-            content: `You are an expert study material creator for Indian competitive exams. Create concise, memorable flashcards. ${langInstruction}`
-          },
-          {
-            role: "user",
-            content: `Generate 12 flashcards for:
+    const response = await callAI({
+      model: "google/gemini-3-flash-preview",
+      messages: [
+        {
+          role: "system",
+          content: `You are an expert study material creator for Indian competitive exams. Create concise, memorable flashcards. ${langInstruction}`
+        },
+        {
+          role: "user",
+          content: `Generate 12 flashcards for:
 **Exam:** ${examName}
 **Subject:** ${subject || "General"}
 **Topic:** ${topic}
@@ -44,52 +61,37 @@ Requirements:
 4. Keep answers concise (1-3 sentences max)
 5. Include memory aids or mnemonics where helpful
 ${langInstruction}`
-          }
-        ],
-        tools: [{
-          type: "function",
-          function: {
-            name: "return_flashcards",
-            description: "Return 12 flashcards",
-            parameters: {
-              type: "object",
-              properties: {
-                flashcards: {
-                  type: "array",
-                  items: {
-                    type: "object",
-                    properties: {
-                      front: { type: "string", description: "Question or concept on front of card" },
-                      back: { type: "string", description: "Answer or explanation on back of card" },
-                      category: { type: "string", enum: ["definition", "fact", "comparison", "mnemonic", "application"] }
-                    },
-                    required: ["front", "back", "category"],
-                    additionalProperties: false
-                  }
+        }
+      ],
+      tools: [{
+        type: "function",
+        function: {
+          name: "return_flashcards",
+          description: "Return 12 flashcards",
+          parameters: {
+            type: "object",
+            properties: {
+              flashcards: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    front: { type: "string", description: "Question or concept on front of card" },
+                    back: { type: "string", description: "Answer or explanation on back of card" },
+                    category: { type: "string", enum: ["definition", "fact", "comparison", "mnemonic", "application"] }
+                  },
+                  required: ["front", "back", "category"],
+                  additionalProperties: false
                 }
-              },
-              required: ["flashcards"],
-              additionalProperties: false
-            }
+              }
+            },
+            required: ["flashcards"],
+            additionalProperties: false
           }
-        }],
-        tool_choice: { type: "function", function: { name: "return_flashcards" } }
-      }),
+        }
+      }],
+      tool_choice: { type: "function", function: { name: "return_flashcards" } }
     });
-
-    if (!response.ok) {
-      if (response.status === 429) {
-        return new Response(JSON.stringify({ error: "Rate limited, please try again later." }), {
-          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      if (response.status === 402) {
-        return new Response(JSON.stringify({ error: "AI credits exhausted." }), {
-          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      throw new Error("AI gateway error");
-    }
 
     const aiData = await response.json();
     const toolCall = aiData.choices?.[0]?.message?.tool_calls?.[0];
