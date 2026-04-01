@@ -185,7 +185,7 @@ const Premium = () => {
           {!showPayment ? (
             <Button className="w-full h-12 text-base" onClick={() => setShowPayment(true)}>
               <Zap className="h-5 w-5 mr-2" />
-              Pay ₹{PLANS[selectedPlan].price} via UPI
+              Pay ₹{PLANS[selectedPlan as keyof typeof PLANS].price} via UPI
             </Button>
           ) : (
             <Card className="border-primary/20">
