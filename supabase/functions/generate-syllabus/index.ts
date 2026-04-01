@@ -6,13 +6,36 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+async function callAI(body: any): Promise<Response> {
+  const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+  const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
+  if (LOVABLE_API_KEY) {
+    try {
+      const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (resp.ok) return resp;
+      console.log("Lovable AI failed:", resp.status, "- falling back to Gemini");
+    } catch (e) { console.log("Lovable AI error, fallback:", e); }
+  }
+  if (!GEMINI_API_KEY) throw new Error("No AI API key available");
+  const geminiModel = body.model?.includes("flash") ? "gemini-2.5-flash" : "gemini-2.5-pro";
+  const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${GEMINI_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ ...body, model: geminiModel }),
+  });
+  if (!resp.ok) { const t = await resp.text(); console.error("Gemini error:", resp.status, t); throw new Error("AI failed"); }
+  return resp;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
     const { examName, examId, medium = "english", variant, baseExamName, subOptions } = await req.json();
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -34,25 +57,18 @@ serve(async (req) => {
       });
     }
 
-    // Fallback to AI generation
     console.log("No official syllabus found, generating via AI for:", examName);
 
     const langInstruction = medium === "hindi"
       ? "Generate the syllabus in Hindi (Devanagari script). Topic and subtopic names should be in Hindi."
       : "Generate the syllabus in English.";
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          {
-            role: "system",
-            content: `You are an expert on Indian competitive exam syllabi with access to the LATEST official notifications from government exam conducting bodies (SSC, UPSC, Railway Recruitment Boards, CBSE, state PSCs, etc.) as of 2025-2026.
+    const response = await callAI({
+      model: "google/gemini-2.5-flash",
+      messages: [
+        {
+          role: "system",
+          content: `You are an expert on Indian competitive exam syllabi with access to the LATEST official notifications from government exam conducting bodies (SSC, UPSC, Railway Recruitment Boards, CBSE, state PSCs, etc.) as of 2025-2026.
 
 CRITICAL INSTRUCTIONS:
 1. Generate the COMPLETE and LATEST official syllabus as per the most recent notification/pattern.
@@ -62,19 +78,18 @@ CRITICAL INSTRUCTIONS:
 5. Use the EXACT topic names as they appear in official notifications where possible.
 6. Include numerical/quantitative topics with specific formulas and concepts as subtopics.
 ${variant ? `\nCRITICAL: The student is preparing ONLY for "${variant}" of the "${baseExamName || examName}" exam. Generate the syllabus ONLY for "${variant}". Do NOT include subjects/topics from other papers/stages/tiers.` : ""}
-${subOptions ? `\nADDITIONAL EXAM DETAILS from student:\n${Object.entries(subOptions).map(([k, v]) => `- ${k}: ${Array.isArray(v) ? v.join(", ") : v}`).join("\n")}\nIncorporate these details into the syllabus. For example, if languages are specified, include those specific languages as subjects. If a subject group like "Maths & Science" is chosen, include those subjects accordingly.` : ""}
+${subOptions ? `\nADDITIONAL EXAM DETAILS from student:\n${Object.entries(subOptions).map(([k, v]) => `- ${k}: ${Array.isArray(v) ? v.join(", ") : v}`).join("\n")}\nIncorporate these details into the syllabus.` : ""}
 ${langInstruction}`
-
-          },
-          {
-            role: "user",
-            content: `Generate the COMPLETE and UP-TO-DATE syllabus for the "${examName}" exam as per the LATEST notification/pattern (2025-2026). ${langInstruction}
+        },
+        {
+          role: "user",
+          content: `Generate the COMPLETE and UP-TO-DATE syllabus for the "${examName}" exam as per the LATEST notification/pattern (2025-2026). ${langInstruction}
 ${variant ? `\nIMPORTANT: This is specifically for "${variant}". Only include subjects and topics relevant to "${variant}".` : ""}
 
 CRITICAL REQUIREMENTS:
 1. Include ALL subjects relevant to this specific exam${variant ? ` (${variant})` : ""}.
 2. Each topic MUST have 3-8 specific, granular subtopics that represent individual study sessions.
-3. Subtopics should be specific enough to study in 1-2 hours (e.g., "Types of Number Series - Missing, Wrong, Sum" not just "Number Series").
+3. Subtopics should be specific enough to study in 1-2 hours.
 4. Be comprehensive and accurate — use official notification terminology.
 
 Return ONLY a valid JSON object with this structure:
@@ -91,54 +106,47 @@ Return ONLY a valid JSON object with this structure:
     }
   ]
 }`
-          }
-        ],
-        tools: [{
-          type: "function",
-          function: {
-            name: "return_syllabus",
-            description: "Return the complete exam syllabus with ALL subjects and granular subtopics",
-            parameters: {
-              type: "object",
-              properties: {
-                subjects: {
-                  type: "array",
-                  items: {
-                    type: "object",
-                    properties: {
-                      name: { type: "string" },
-                      topics: {
-                        type: "array",
-                        items: {
-                          type: "object",
-                          properties: {
-                            name: { type: "string" },
-                            subtopics: { type: "array", items: { type: "string" } }
-                          },
-                          required: ["name", "subtopics"],
-                          additionalProperties: false
-                        }
+        }
+      ],
+      tools: [{
+        type: "function",
+        function: {
+          name: "return_syllabus",
+          description: "Return the complete exam syllabus with ALL subjects and granular subtopics",
+          parameters: {
+            type: "object",
+            properties: {
+              subjects: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    name: { type: "string" },
+                    topics: {
+                      type: "array",
+                      items: {
+                        type: "object",
+                        properties: {
+                          name: { type: "string" },
+                          subtopics: { type: "array", items: { type: "string" } }
+                        },
+                        required: ["name", "subtopics"],
+                        additionalProperties: false
                       }
-                    },
-                    required: ["name", "topics"],
-                    additionalProperties: false
-                  }
+                    }
+                  },
+                  required: ["name", "topics"],
+                  additionalProperties: false
                 }
-              },
-              required: ["subjects"],
-              additionalProperties: false
-            }
+              }
+            },
+            required: ["subjects"],
+            additionalProperties: false
           }
-        }],
-        tool_choice: { type: "function", function: { name: "return_syllabus" } }
-      }),
+        }
+      }],
+      tool_choice: { type: "function", function: { name: "return_syllabus" } }
     });
-
-    if (!response.ok) {
-      const t = await response.text();
-      console.error("AI error:", response.status, t);
-      throw new Error("AI gateway error");
-    }
 
     const aiData = await response.json();
     const toolCall = aiData.choices?.[0]?.message?.tool_calls?.[0];

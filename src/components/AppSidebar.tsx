@@ -4,7 +4,7 @@ import { useAdminRole } from "@/hooks/useAdminRole";
 import { useAvatar } from "@/hooks/useAvatar";
 import {
   Home, BookOpen, CalendarCheck, User, Plus, LogOut, BarChart3, GraduationCap, Shield,
-  Bookmark, FileText, Lock, HelpCircle, Mail, Layers, MessageCircle, Share2, ClipboardList,
+  Bookmark, FileText, Lock, HelpCircle, Mail, Layers, MessageCircle, Share2, ClipboardList, Crown,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -23,6 +23,7 @@ const mainNav = [
   { title: "Flashcards", url: "/flashcards", icon: Layers },
   { title: "Doubt Solver", url: "/doubt-solver", icon: MessageCircle },
   { title: "Mock Test", url: "/mock-test", icon: ClipboardList },
+  { title: "Premium", url: "/premium", icon: Crown },
   { title: "Profile", url: "/profile", icon: User },
 ];
 

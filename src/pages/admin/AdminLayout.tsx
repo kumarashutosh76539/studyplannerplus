@@ -1,7 +1,7 @@
 import { useAdminRole } from "@/hooks/useAdminRole";
 import { useAuth } from "@/contexts/AuthContext";
 import { Navigate, Link, useLocation } from "react-router-dom";
-import { Loader2, LayoutDashboard, Users, BookOpen, BarChart3, ArrowLeft, Shield, Bell, GraduationCap } from "lucide-react";
+import { Loader2, LayoutDashboard, Users, BookOpen, BarChart3, ArrowLeft, Shield, Bell, GraduationCap, IndianRupee } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
@@ -11,6 +11,7 @@ const navItems = [
   { path: "/admin/syllabi", label: "Syllabi", icon: BookOpen },
   { path: "/admin/notifications", label: "Notifications", icon: Bell },
   { path: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+  { path: "/admin/payments", label: "Payments", icon: IndianRupee },
 ];
 
 const AdminLayout = ({ children }: { children: React.ReactNode }) => {

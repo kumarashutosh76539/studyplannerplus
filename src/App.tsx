@@ -26,6 +26,7 @@ import MockTestPage from "./pages/MockTestPage";
 import Flashcards from "./pages/Flashcards";
 import DoubtSolver from "./pages/DoubtSolver";
 import NotFound from "./pages/NotFound";
+import Premium from "./pages/Premium";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
@@ -33,6 +34,7 @@ import AdminSyllabi from "./pages/admin/AdminSyllabi";
 import AdminExams from "./pages/admin/AdminExams";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminNotifications from "./pages/admin/AdminNotifications";
+import AdminPayments from "./pages/admin/AdminPayments";
 
 const queryClient = new QueryClient();
 
@@ -81,6 +83,7 @@ const App = () => (
               <Route path="/mock-test" element={<ProtectedWithLayout><MockTestPage /></ProtectedWithLayout>} />
               <Route path="/flashcards" element={<ProtectedWithLayout><Flashcards /></ProtectedWithLayout>} />
               <Route path="/doubt-solver" element={<ProtectedWithLayout><DoubtSolver /></ProtectedWithLayout>} />
+              <Route path="/premium" element={<ProtectedWithLayout><Premium /></ProtectedWithLayout>} />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/faq" element={<ProtectedWithLayout><FAQ /></ProtectedWithLayout>} />
@@ -93,6 +96,7 @@ const App = () => (
               <Route path="/admin/exams" element={<AdminRoute><AdminExams /></AdminRoute>} />
               <Route path="/admin/notifications" element={<AdminRoute><AdminNotifications /></AdminRoute>} />
               <Route path="/admin/analytics" element={<AdminRoute><AdminAnalytics /></AdminRoute>} />
+              <Route path="/admin/payments" element={<AdminRoute><AdminPayments /></AdminRoute>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
             <InstallPWA />
