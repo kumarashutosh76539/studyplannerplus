@@ -1,11 +1,13 @@
 import { useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import AppSidebar from "@/components/AppSidebar";
 import BottomNav from "@/components/BottomNav";
 import NotificationBell from "@/components/NotificationBell";
-import { Menu } from "lucide-react";
+import { Menu, Crown } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useNotificationChecker } from "@/hooks/useNotifications";
+import { useSubscription } from "@/hooks/useSubscription";
 
 const MobileHeader = () => {
   const { toggleSidebar } = useSidebar();
