@@ -11,6 +11,7 @@ const navItems = [
   { path: "/admin/syllabi", label: "Syllabi", icon: BookOpen },
   { path: "/admin/notifications", label: "Notifications", icon: Bell },
   { path: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+  { path: "/admin/payments", label: "Payments", icon: IndianRupee },
 ];
 
 const AdminLayout = ({ children }: { children: React.ReactNode }) => {

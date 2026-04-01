@@ -96,6 +96,7 @@ const App = () => (
               <Route path="/admin/exams" element={<AdminRoute><AdminExams /></AdminRoute>} />
               <Route path="/admin/notifications" element={<AdminRoute><AdminNotifications /></AdminRoute>} />
               <Route path="/admin/analytics" element={<AdminRoute><AdminAnalytics /></AdminRoute>} />
+              <Route path="/admin/payments" element={<AdminRoute><AdminPayments /></AdminRoute>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
             <InstallPWA />

@@ -23,6 +23,7 @@ const mainNav = [
   { title: "Flashcards", url: "/flashcards", icon: Layers },
   { title: "Doubt Solver", url: "/doubt-solver", icon: MessageCircle },
   { title: "Mock Test", url: "/mock-test", icon: ClipboardList },
+  { title: "Premium", url: "/premium", icon: Crown },
   { title: "Profile", url: "/profile", icon: User },
 ];
 

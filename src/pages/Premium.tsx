@@ -16,7 +16,7 @@ type PayablePlan = "monthly" | "quarterly" | "yearly";
 const Premium = () => {
   const { user } = useAuth();
   const { subscription, isPremium, isTrialActive, trialDaysLeft, isExpired, refetch } = useSubscription();
-  const [selectedPlan, setSelectedPlan] = useState<PlanType>("quarterly");
+  const [selectedPlan, setSelectedPlan] = useState<PayablePlan>("quarterly");
   const [utrNumber, setUtrNumber] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [showPayment, setShowPayment] = useState(false);
