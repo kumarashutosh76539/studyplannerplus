@@ -10,7 +10,7 @@ import { toast } from "@/hooks/use-toast";
 import { Crown, Check, Clock, IndianRupee, Copy, Loader2, Star, Zap, Shield } from "lucide-react";
 import { motion } from "framer-motion";
 
-const UPI_ID = "your-upi-id@paytm"; // Admin should change this
+const UPI_ID = "7897781415-3@ybl"; // Admin should change this
 type PayablePlan = "monthly" | "quarterly" | "yearly";
 
 const Premium = () => {
