@@ -11,6 +11,7 @@ import { Crown, Check, Clock, IndianRupee, Copy, Loader2, Star, Zap, Shield } fr
 import { motion } from "framer-motion";
 
 const UPI_ID = "your-upi-id@paytm"; // Admin should change this
+type PayablePlan = "monthly" | "quarterly" | "yearly";
 
 const Premium = () => {
   const { user } = useAuth();
