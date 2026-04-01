@@ -204,7 +204,7 @@ const Premium = () => {
                     </Button>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Open any UPI app (GPay, PhonePe, Paytm) → Send money → Paste UPI ID → Pay ₹{PLANS[selectedPlan].price}
+                    Open any UPI app (GPay, PhonePe, Paytm) → Send money → Paste UPI ID → Pay ₹{PLANS[selectedPlan as keyof typeof PLANS].price}
                   </p>
                 </div>
 
