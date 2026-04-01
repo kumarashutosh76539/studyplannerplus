@@ -34,6 +34,7 @@ import AdminSyllabi from "./pages/admin/AdminSyllabi";
 import AdminExams from "./pages/admin/AdminExams";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminNotifications from "./pages/admin/AdminNotifications";
+import AdminPayments from "./pages/admin/AdminPayments";
 
 const queryClient = new QueryClient();
 
