@@ -215,7 +215,7 @@ const Premium = () => {
                   disabled={submitting || !utrNumber.trim()}
                 >
                   {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />}
-                  Activate Premium
+                  Submit for Verification
                 </Button>
 
                 <Button variant="ghost" className="w-full" onClick={() => setShowPayment(false)}>

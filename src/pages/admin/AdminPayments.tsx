@@ -140,7 +140,9 @@ const AdminPayments = () => {
                       <span className="text-sm font-semibold capitalize">{p.plan}</span>
                       <span className="flex items-center text-sm font-bold"><IndianRupee className="h-3 w-3" />{p.amount}</span>
                     </div>
-                    <p className="text-xs text-muted-foreground truncate">User: {p.user_id}</p>
+                    <p className="text-xs font-medium">{p.user_name || "Unknown User"}</p>
+                    {p.user_phone && <p className="text-xs text-muted-foreground">📞 {p.user_phone}</p>}
+                    <p className="text-[10px] text-muted-foreground truncate">ID: {p.user_id.slice(0, 8)}…</p>
                     {p.utr_number && <p className="text-xs font-mono bg-muted px-2 py-0.5 rounded inline-block">UTR: {p.utr_number}</p>}
                     <p className="text-xs text-muted-foreground">
                       {new Date(p.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
