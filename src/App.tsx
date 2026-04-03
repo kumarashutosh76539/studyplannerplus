@@ -39,8 +39,14 @@ import AdminPayments from "./pages/admin/AdminPayments";
 const queryClient = new QueryClient();
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const { user, loading } = useAuth();
-  if (loading) return null;
+  const { user, loading, isReady } = useAuth();
+  if (!isReady || loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[100dvh] bg-background">
+        <div className="h-8 w-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
   if (!user) return <Navigate to="/auth" />;
   return <>{children}</>;
 };
