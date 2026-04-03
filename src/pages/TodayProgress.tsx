@@ -1002,15 +1002,19 @@ const TodayProgress = () => {
               </div>
             )}
             {planContent && (
-              <div className="prose prose-sm dark:prose-invert max-w-none
+              <div className="study-plan-content prose prose-sm dark:prose-invert max-w-none
                 prose-headings:font-display prose-headings:text-foreground
-                prose-h2:text-base prose-h2:mt-4 prose-h2:mb-2
-                prose-h3:text-sm prose-h3:mt-3 prose-h3:mb-1
+                prose-h2:text-base prose-h2:mt-6 prose-h2:mb-2 prose-h2:border-b prose-h2:border-primary/20 prose-h2:pb-2
+                prose-h3:text-sm prose-h3:mt-4 prose-h3:mb-1.5 prose-h3:text-primary
+                prose-h4:text-sm prose-h4:mt-3 prose-h4:mb-1 prose-h4:font-bold
                 prose-p:text-foreground/80 prose-p:text-sm prose-p:leading-relaxed
                 prose-li:text-foreground/80 prose-li:text-sm
                 prose-strong:text-foreground
-                prose-ul:my-1 prose-ol:my-1
-                prose-blockquote:border-l-4 prose-blockquote:border-accent prose-blockquote:bg-accent/10 prose-blockquote:rounded-r-lg prose-blockquote:py-2 prose-blockquote:px-4 prose-blockquote:not-italic prose-blockquote:text-accent-foreground
+                prose-ul:my-1.5 prose-ol:my-1.5
+                prose-blockquote:not-italic prose-blockquote:text-accent-foreground
+                prose-table:border-collapse prose-table:w-full prose-table:text-xs
+                prose-th:bg-primary/10 prose-th:text-foreground prose-th:font-bold prose-th:px-3 prose-th:py-2 prose-th:text-left prose-th:border prose-th:border-border
+                prose-td:px-3 prose-td:py-2 prose-td:border prose-td:border-border prose-td:text-foreground/80
               ">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{planContent}</ReactMarkdown>
               </div>
