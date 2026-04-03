@@ -37,7 +37,24 @@ const AdminPayments = () => {
       .select("*")
       .order("created_at", { ascending: false });
 
-    if (!error && data) setPayments(data as PaymentRequest[]);
+    if (!error && data) {
+      // Fetch user profiles for all payment requests
+      const userIds = [...new Set(data.map((p: any) => p.user_id))];
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("user_id, full_name, phone_number")
+        .in("user_id", userIds);
+      
+      const profileMap = new Map((profiles || []).map((p: any) => [p.user_id, p]));
+      
+      const enriched = data.map((p: any) => ({
+        ...p,
+        user_name: profileMap.get(p.user_id)?.full_name || "Unknown",
+        user_phone: profileMap.get(p.user_id)?.phone_number || null,
+      }));
+      
+      setPayments(enriched as PaymentRequest[]);
+    }
     setLoading(false);
   };
 
