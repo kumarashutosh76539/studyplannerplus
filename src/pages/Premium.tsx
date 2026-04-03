@@ -47,19 +47,7 @@ const Premium = () => {
 
       if (error) throw error;
 
-      // Auto-activate: update subscription immediately
-      const now = new Date();
-      const endsAt = new Date();
-      endsAt.setDate(endsAt.getDate() + plan.days);
-
-      await supabase.from("subscriptions").update({
-        plan: selectedPlan,
-        status: "active",
-        starts_at: now.toISOString(),
-        ends_at: endsAt.toISOString(),
-      }).eq("user_id", user.id);
-
-      toast({ title: "🎉 Premium Activated!", description: `Your ${plan.label} plan is now active. Thank you!` });
+      toast({ title: "Payment Submitted! ⏳", description: "Your payment is under review. Premium will be activated once verified by admin." });
       setUtrNumber("");
       setShowPayment(false);
       refetch();
@@ -227,7 +215,7 @@ const Premium = () => {
                   disabled={submitting || !utrNumber.trim()}
                 >
                   {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />}
-                  Activate Premium
+                  Submit for Verification
                 </Button>
 
                 <Button variant="ghost" className="w-full" onClick={() => setShowPayment(false)}>

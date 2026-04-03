@@ -18,7 +18,8 @@ interface PaymentRequest {
   created_at: string;
   reviewed_at: string | null;
   admin_note: string | null;
-  user_email?: string;
+  user_name?: string;
+  user_phone?: string | null;
 }
 
 const PLAN_DAYS: Record<string, number> = { monthly: 30, quarterly: 90, yearly: 365 };
@@ -37,7 +38,24 @@ const AdminPayments = () => {
       .select("*")
       .order("created_at", { ascending: false });
 
-    if (!error && data) setPayments(data as PaymentRequest[]);
+    if (!error && data) {
+      // Fetch user profiles for all payment requests
+      const userIds = [...new Set(data.map((p: any) => p.user_id))];
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("user_id, full_name, phone_number")
+        .in("user_id", userIds);
+      
+      const profileMap = new Map((profiles || []).map((p: any) => [p.user_id, p]));
+      
+      const enriched = data.map((p: any) => ({
+        ...p,
+        user_name: profileMap.get(p.user_id)?.full_name || "Unknown",
+        user_phone: profileMap.get(p.user_id)?.phone_number || null,
+      }));
+      
+      setPayments(enriched as PaymentRequest[]);
+    }
     setLoading(false);
   };
 
@@ -122,7 +140,9 @@ const AdminPayments = () => {
                       <span className="text-sm font-semibold capitalize">{p.plan}</span>
                       <span className="flex items-center text-sm font-bold"><IndianRupee className="h-3 w-3" />{p.amount}</span>
                     </div>
-                    <p className="text-xs text-muted-foreground truncate">User: {p.user_id}</p>
+                    <p className="text-xs font-medium">{p.user_name || "Unknown User"}</p>
+                    {p.user_phone && <p className="text-xs text-muted-foreground">📞 {p.user_phone}</p>}
+                    <p className="text-[10px] text-muted-foreground truncate">ID: {p.user_id.slice(0, 8)}…</p>
                     {p.utr_number && <p className="text-xs font-mono bg-muted px-2 py-0.5 rounded inline-block">UTR: {p.utr_number}</p>}
                     <p className="text-xs text-muted-foreground">
                       {new Date(p.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}

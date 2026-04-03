@@ -254,31 +254,80 @@
   }
 }
 
-/* Study material table styling */
-.study-material-content table {
+/* Study material & plan styling */
+.study-material-content table,
+.study-plan-content table {
   width: 100%;
   border-collapse: collapse;
   margin: 0.75rem 0;
   font-size: 0.75rem;
   border-radius: 0.5rem;
   overflow: hidden;
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
-.study-material-content thead th {
+.study-material-content thead th,
+.study-plan-content thead th {
   background: hsl(var(--primary) / 0.08);
   font-weight: 700;
   text-align: left;
   padding: 0.5rem 0.75rem;
   border: 1px solid hsl(var(--border));
 }
-.study-material-content tbody td {
+.study-material-content tbody td,
+.study-plan-content tbody td {
   padding: 0.5rem 0.75rem;
   border: 1px solid hsl(var(--border));
 }
-.study-material-content tbody tr:nth-child(even) {
+.study-material-content tbody tr:nth-child(even),
+.study-plan-content tbody tr:nth-child(even) {
   background: hsl(var(--muted) / 0.3);
 }
-.study-material-content table {
-  display: block;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+
+/* Better heading decorations */
+.study-material-content h2,
+.study-plan-content h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Blockquote callout styling */
+.study-material-content blockquote,
+.study-plan-content blockquote {
+  border-left: 4px solid hsl(var(--accent));
+  background: hsl(var(--accent) / 0.08);
+  border-radius: 0 0.5rem 0.5rem 0;
+  padding: 0.625rem 1rem;
+  margin: 0.75rem 0;
+  font-style: normal;
+}
+
+/* List marker colors */
+.study-material-content ul > li::marker,
+.study-plan-content ul > li::marker {
+  color: hsl(var(--primary));
+}
+.study-material-content ol > li::marker,
+.study-plan-content ol > li::marker {
+  color: hsl(var(--primary));
+  font-weight: 600;
+}
+
+/* Code / formula styling */
+.study-material-content code,
+.study-plan-content code {
+  background: hsl(var(--muted));
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  font-size: 0.8em;
+}
+
+/* HR styling */
+.study-material-content hr,
+.study-plan-content hr {
+  border: none;
+  border-top: 2px dashed hsl(var(--border));
+  margin: 1.5rem 0;
 }
