@@ -18,7 +18,8 @@ interface PaymentRequest {
   created_at: string;
   reviewed_at: string | null;
   admin_note: string | null;
-  user_email?: string;
+  user_name?: string;
+  user_phone?: string | null;
 }
 
 const PLAN_DAYS: Record<string, number> = { monthly: 30, quarterly: 90, yearly: 365 };
