@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription, PLANS, PlanType } from "@/hooks/useSubscription";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,19 +7,43 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
-import { Crown, Check, Clock, IndianRupee, Copy, Loader2, Star, Zap, Shield } from "lucide-react";
+import { Crown, Check, Clock, IndianRupee, Copy, Loader2, Star, Zap, Shield, AlertCircle } from "lucide-react";
 import { motion } from "framer-motion";
 
-const UPI_ID = "7897781415-3@ybl"; // Admin should change this
+const UPI_ID = "7897781415-3@ybl";
 type PayablePlan = "monthly" | "quarterly" | "yearly";
+
+interface PaymentHistory {
+  id: string;
+  plan: string;
+  amount: number;
+  utr_number: string | null;
+  status: string;
+  created_at: string;
+}
 
 const Premium = () => {
   const { user } = useAuth();
-  const { subscription, isPremium, isTrialActive, trialDaysLeft, isExpired, refetch } = useSubscription();
+  const { subscription, isPremium, isTrialActive, trialDaysLeft, isExpired, hasPendingPayment, refetch } = useSubscription();
   const [selectedPlan, setSelectedPlan] = useState<PayablePlan>("quarterly");
   const [utrNumber, setUtrNumber] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [showPayment, setShowPayment] = useState(false);
+  const [payments, setPayments] = useState<PaymentHistory[]>([]);
+
+  useEffect(() => {
+    if (user) {
+      supabase
+        .from("payment_requests")
+        .select("id, plan, amount, utr_number, status, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(10)
+        .then(({ data }) => {
+          if (data) setPayments(data as PaymentHistory[]);
+        });
+    }
+  }, [user]);
 
   const handleCopyUPI = () => {
     navigator.clipboard.writeText(UPI_ID);
@@ -47,9 +71,19 @@ const Premium = () => {
 
       if (error) throw error;
 
-      toast({ title: "Payment Submitted! ⏳", description: "Your payment is under review. Premium will be activated once verified by admin." });
+      toast({ title: "Payment Submitted! ⏳", description: "Premium will be activated once verified by admin (usually within a few hours)." });
       setUtrNumber("");
       setShowPayment(false);
+      
+      // Refresh payments list
+      const { data } = await supabase
+        .from("payment_requests")
+        .select("id, plan, amount, utr_number, status, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(10);
+      if (data) setPayments(data as PaymentHistory[]);
+      
       refetch();
     } catch (e) {
       console.error(e);
@@ -63,8 +97,14 @@ const Premium = () => {
     day: "numeric", month: "long", year: "numeric"
   }) : null;
 
+  const statusBadge = (status: string) => {
+    if (status === "approved") return <Badge className="bg-green-500/15 text-green-600 border-0 text-[10px]">✅ Approved</Badge>;
+    if (status === "rejected") return <Badge variant="destructive" className="text-[10px]">❌ Rejected</Badge>;
+    return <Badge variant="secondary" className="text-[10px]">⏳ Pending</Badge>;
+  };
+
   return (
-    <div className="max-w-2xl mx-auto space-y-6 pb-8">
+    <div className="max-w-2xl mx-auto space-y-6 pb-8 p-4">
       {/* Status Banner */}
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
         {subscription?.status === "active" ? (
@@ -75,6 +115,18 @@ const Premium = () => {
                 <p className="font-bold text-foreground">Premium Active ✨</p>
                 <p className="text-sm text-muted-foreground">
                   {subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1)} plan • Valid till {activeEndDate}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        ) : hasPendingPayment ? (
+          <Card className="border-yellow-500/30 bg-gradient-to-r from-yellow-500/5 to-orange-500/5">
+            <CardContent className="p-4 flex items-center gap-3">
+              <AlertCircle className="h-8 w-8 text-yellow-500" />
+              <div>
+                <p className="font-bold text-foreground">Payment Under Review ⏳</p>
+                <p className="text-sm text-muted-foreground">
+                  Your payment is being verified by admin. Premium will be activated once approved.
                 </p>
               </div>
             </CardContent>
@@ -131,7 +183,7 @@ const Premium = () => {
         </CardContent>
       </Card>
 
-      {/* Plans */}
+      {/* Plans - show if not active */}
       {subscription?.status !== "active" && (
         <>
           <div className="grid gap-3">
@@ -225,6 +277,32 @@ const Premium = () => {
             </Card>
           )}
         </>
+      )}
+
+      {/* Payment History */}
+      {payments.length > 0 && (
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">Payment History</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {payments.map((p) => (
+              <div key={p.id} className="flex items-center justify-between bg-muted/40 rounded-lg p-3">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold capitalize">{p.plan}</span>
+                    <span className="text-sm font-bold flex items-center"><IndianRupee className="h-3 w-3" />{p.amount}</span>
+                  </div>
+                  {p.utr_number && <p className="text-[10px] font-mono text-muted-foreground">UTR: {p.utr_number}</p>}
+                  <p className="text-[10px] text-muted-foreground">
+                    {new Date(p.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                  </p>
+                </div>
+                {statusBadge(p.status)}
+              </div>
+            ))}
+          </CardContent>
+        </Card>
       )}
     </div>
   );

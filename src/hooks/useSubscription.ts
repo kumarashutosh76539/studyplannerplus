@@ -3,7 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 
 export type PlanType = "trial" | "monthly" | "quarterly" | "yearly";
-export type SubStatus = "trial" | "active" | "expired" | "cancelled";
+export type SubStatus = "trial" | "active" | "expired" | "cancelled" | "pending";
 
 export interface Subscription {
   id: string;
@@ -92,11 +92,11 @@ export function useSubscription() {
           } else if (data.status === "active" && data.ends_at && new Date(data.ends_at) < now) {
             effectiveStatus = "expired";
           }
+          // "pending" status stays as-is (payment submitted, awaiting admin)
 
-          // Only write to DB once per session if status changed
-          if (effectiveStatus !== data.status && !hasExpiredRef.current) {
+          // Only write to DB once per session if status changed to expired
+          if (effectiveStatus === "expired" && data.status !== "expired" && !hasExpiredRef.current) {
             hasExpiredRef.current = true;
-            // Fire and forget - don't block UI
             supabase
               .from("subscriptions")
               .update({ status: "expired" })
@@ -145,6 +145,23 @@ export function useSubscription() {
     : 0;
 
   const isExpired = subscription?.status === "expired";
+  
+  const isPending = subscription?.status === "pending" || false;
+
+  // Check if there's a pending payment request
+  const [hasPendingPayment, setHasPendingPayment] = useState(false);
+  useEffect(() => {
+    if (!user) return;
+    supabase
+      .from("payment_requests")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("status", "pending")
+      .limit(1)
+      .then(({ data }) => {
+        setHasPendingPayment((data?.length || 0) > 0);
+      });
+  }, [user?.id, subscription?.status]);
 
   const refetch = useCallback(async () => {
     cachedSub = null;
@@ -161,6 +178,8 @@ export function useSubscription() {
     isTrialActive,
     trialDaysLeft,
     isExpired,
+    isPending,
+    hasPendingPayment,
     refetch,
   };
 }
