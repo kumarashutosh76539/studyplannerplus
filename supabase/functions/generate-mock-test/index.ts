@@ -31,6 +31,36 @@ async function callAI(body: any): Promise<Response> {
   return resp;
 }
 
+function validateAndDeduplicateQuestions(questions: any[]): any[] {
+  if (!Array.isArray(questions)) return [];
+  
+  const seen = new Set<string>();
+  const validated: any[] = [];
+  
+  for (const q of questions) {
+    if (!q.question || !Array.isArray(q.options) || q.options.length < 4) continue;
+    if (typeof q.correct !== "number" || q.correct < 0 || q.correct >= q.options.length) continue;
+    
+    const normalized = q.question.trim().toLowerCase().replace(/\s+/g, " ");
+    if (seen.has(normalized)) continue;
+    seen.add(normalized);
+    
+    // Check for duplicate options
+    const optSet = new Set(q.options.map((o: string) => o.trim().toLowerCase()));
+    if (optSet.size < q.options.length) continue;
+    
+    validated.push({
+      question: q.question,
+      options: q.options,
+      correct: q.correct,
+      explanation: q.explanation || "",
+      topic: q.topic || "",
+    });
+  }
+  
+  return validated;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -56,51 +86,42 @@ serve(async (req) => {
     const topicList = topics.map((t: string, i: number) => `${i + 1}. ${t} (${subjects[i] || "General"})`).join("\n");
 
     const response = await callAI({
-      model: "google/gemini-3-flash-preview",
+      model: "google/gemini-2.5-flash",
       messages: [
         {
           role: "system",
-          content: `You are an expert question paper setter for Indian competitive exams — specifically SSC CGL, SSC CHSL, Railway RRB NTPC, RRB Group D, and similar government exams. You create questions that EXACTLY replicate the real exam paper format, style, difficulty, and option structure. ${langInstruction}
+          content: `You are an expert question paper setter for Indian competitive exams — specifically SSC CGL, SSC CHSL, Railway RRB NTPC, RRB Group D, and similar government exams. ${langInstruction}
 
-EXAM PAPER FORMAT RULES (SSC/Railway style):
-- Questions must be STATEMENT-based, not conversational
-- Use formal exam language: "Which of the following...", "Consider the following statements...", "Select the correct answer..."
-- Options must be formally structured with plausible distractors
-- The 5th option MUST ALWAYS be "None of the above" / "उपरोक्त में से कोई नहीं"
-- Include questions with Roman numeral statements (I, II, III) where applicable
-- Mix: factual, analytical, match-the-following, assertion-reason, and statement-based formats
-
-CRITICAL RULES — DO NOT VIOLATE:
-1. NEVER include hints, clues, or giveaways in the question text that reveal the answer
-2. NEVER use phrases like "as we know", "it is well known that", "obviously" in questions
-3. ALL options must be equally plausible — no obviously wrong or silly options
-4. The question should test knowledge, NOT reading comprehension of hints
-5. Do NOT make the correct answer always the longest or most detailed option
-6. Distribute correct answers randomly across A, B, C, D, E positions
-7. NEVER provide explanations that contradict the correct answer
-8. Each question must have ONE and ONLY ONE correct answer
-9. Double-check that the marked correct answer is actually correct
-10. For numerical questions, verify calculations before setting the answer`
+ABSOLUTE RULES — VIOLATIONS ARE UNACCEPTABLE:
+1. Every question MUST have EXACTLY ONE correct answer — triple-check factual accuracy
+2. The "correct" field must be the 0-based index of the ACTUALLY correct option
+3. NEVER mark a wrong answer as correct — if unsure, use well-established facts only
+4. All 5 options must be UNIQUE and DIFFERENT from each other
+5. No two questions should test the same fact, concept, or piece of information
+6. The explanation must clearly state why the marked answer is correct and briefly why others are wrong
+7. Distribute correct answers randomly — don't cluster them on one option index
+8. The 5th option should be "None of the above" — make it correct for 3-4 questions
+9. DO NOT include any hints or clues in the question that give away the answer
+10. For numerical/factual questions, VERIFY the answer before outputting`
         },
         {
           role: "user",
-          content: `Generate a MOCK TEST PAPER with exactly 30 MCQ questions.
+          content: `Generate a MOCK TEST with exactly 30 UNIQUE MCQ questions.
 
-**Exam Pattern:** ${examName} (SSC/Railway style)
+**Exam Pattern:** ${examName}
 **Today's Topics:**
 ${topicList}
 
 REQUIREMENTS:
-1. EXACTLY 30 questions distributed across all topics listed above
-2. Each question MUST have exactly 5 options — the 5th option MUST be "None of the above" (or Hindi equivalent)
-3. Questions MUST look identical to real SSC/Railway previous year papers
+1. EXACTLY 30 questions distributed across all topics — no repeated questions
+2. Each question MUST have exactly 5 options, 5th being "None of the above"
+3. Questions should look identical to real SSC/Railway previous year papers
 4. Difficulty: 10 easy + 12 medium + 8 hard
-5. Include variety: direct factual, statement-based (I, II, III), match-the-following, assertion-reason
+5. Mix formats: direct factual, statement-based (I, II, III), match-the-following, assertion-reason
 6. Each question MUST have a detailed explanation (2-3 sentences)
-7. Make sure "None of the above" is the correct answer for at least 3-4 questions
-8. Options should be very close/plausible — no obviously wrong options
-9. NEVER include any hint or clue in the question that gives away the answer
-10. Verify each answer is factually correct before including
+7. "None of the above" should be correct for 3-4 questions
+8. EVERY "correct" index MUST point to the actually correct answer — DOUBLE CHECK
+9. Each question must test a DIFFERENT concept — NO similar/repeated questions
 
 ${langInstruction}`
         }
@@ -109,7 +130,7 @@ ${langInstruction}`
         type: "function",
         function: {
           name: "return_mock_test",
-          description: "Return 30 MCQ questions for the mock test",
+          description: "Return 30 unique MCQ questions with verified correct answers",
           parameters: {
             type: "object",
             properties: {
@@ -120,7 +141,7 @@ ${langInstruction}`
                   properties: {
                     question: { type: "string" },
                     options: { type: "array", items: { type: "string" }, minItems: 5, maxItems: 5 },
-                    correct: { type: "number", description: "0-indexed correct option (0-4)" },
+                    correct: { type: "number", description: "0-indexed correct option (0-4) — MUST be factually verified" },
                     explanation: { type: "string" },
                     topic: { type: "string", description: "Which topic this question belongs to" }
                   },
@@ -147,6 +168,9 @@ ${langInstruction}`
       const jsonMatch = content.match(/\{[\s\S]*\}/);
       quizData = jsonMatch ? JSON.parse(jsonMatch[0]) : { questions: [] };
     }
+
+    // Validate and deduplicate
+    quizData.questions = validateAndDeduplicateQuestions(quizData.questions);
 
     return new Response(JSON.stringify(quizData), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

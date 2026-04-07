@@ -31,6 +31,36 @@ async function callAI(body: any): Promise<Response> {
   return resp;
 }
 
+function validateAndDeduplicateQuestions(questions: any[]): any[] {
+  if (!Array.isArray(questions)) return [];
+  
+  const seen = new Set<string>();
+  const validated: any[] = [];
+  
+  for (const q of questions) {
+    if (!q.question || !Array.isArray(q.options) || q.options.length < 4) continue;
+    if (typeof q.correct !== "number" || q.correct < 0 || q.correct >= q.options.length) continue;
+    
+    // Deduplicate by normalized question text
+    const normalized = q.question.trim().toLowerCase().replace(/\s+/g, " ");
+    if (seen.has(normalized)) continue;
+    seen.add(normalized);
+    
+    // Check for duplicate options within a question
+    const optSet = new Set(q.options.map((o: string) => o.trim().toLowerCase()));
+    if (optSet.size < q.options.length) continue; // skip questions with duplicate options
+    
+    validated.push({
+      question: q.question,
+      options: q.options,
+      correct: q.correct,
+      explanation: q.explanation || "",
+    });
+  }
+  
+  return validated;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -58,28 +88,38 @@ serve(async (req) => {
       : "";
 
     const response = await callAI({
-      model: "google/gemini-3-flash-preview",
+      model: "google/gemini-2.5-flash",
       messages: [
         {
           role: "system",
-          content: `You are an expert question paper setter for Indian competitive exams like UPSC, SSC, Banking, Railways, State PSC etc. You create questions that match the EXACT pattern, difficulty, and style of the actual ${examName} exam. ${langInstruction}`
+          content: `You are an expert question paper setter for Indian competitive exams like UPSC, SSC, Banking, Railways, State PSC etc. You create questions that match the EXACT pattern, difficulty, and style of the actual ${examName} exam. ${langInstruction}
+
+ABSOLUTE RULES — VIOLATIONS ARE UNACCEPTABLE:
+1. Every question MUST have EXACTLY ONE correct answer — triple-check before outputting
+2. The "correct" field must be the 0-based index of the ACTUALLY correct option
+3. NEVER mark a wrong answer as correct — verify factual accuracy
+4. All 4 options must be UNIQUE and DIFFERENT from each other
+5. No two questions should test the same fact or concept
+6. The explanation must clearly justify why the marked answer is correct
+7. If unsure about a fact, use a well-established, universally accepted fact instead`
         },
         {
           role: "user",
-          content: `Generate 15 MCQ questions for:
+          content: `Generate 15 UNIQUE MCQ questions for:
 **Exam:** ${examName}
 **Subject:** ${subject || "General"}
 **Topic:** ${topic}
 ${subtopicContext}
 
 CRITICAL REQUIREMENTS:
-1. Questions MUST match the exact format and style of ${examName} previous year papers
-2. Cover ALL subtopics and key concepts comprehensively — don't repeat similar questions
-3. Mix question types: factual recall, conceptual understanding, application-based, and analytical
-4. Difficulty: 5 moderate + 7 hard + 3 very hard (exam-level tricky questions)
-5. Each question MUST have a detailed explanation (2-3 sentences) explaining WHY the correct answer is right and why other options are wrong
-6. Options should be plausible — avoid obviously wrong distractors
-7. Include questions on: definitions, comparisons, exceptions, applications, and recent updates if applicable
+1. Each question must test a DIFFERENT concept — NO repeated or similar questions
+2. Cover ALL subtopics — distribute questions evenly
+3. Mix question types: factual recall, conceptual understanding, application-based, analytical
+4. Difficulty: 5 moderate + 7 hard + 3 very hard
+5. Each question MUST have a detailed explanation explaining WHY the correct answer is right
+6. All 4 options must be plausible and UNIQUE
+7. DOUBLE-CHECK: The "correct" index MUST point to the actually correct answer
+8. DO NOT repeat the same question in different wording
 
 ${langInstruction}`
         }
@@ -88,7 +128,7 @@ ${langInstruction}`
         type: "function",
         function: {
           name: "return_questions",
-          description: "Return 15 MCQ questions with explanations",
+          description: "Return 15 unique MCQ questions with verified correct answers",
           parameters: {
             type: "object",
             properties: {
@@ -99,8 +139,8 @@ ${langInstruction}`
                   properties: {
                     question: { type: "string" },
                     options: { type: "array", items: { type: "string" } },
-                    correct: { type: "number", description: "0-indexed correct option" },
-                    explanation: { type: "string", description: "Detailed explanation of why the correct answer is right" }
+                    correct: { type: "number", description: "0-indexed correct option — MUST be factually verified" },
+                    explanation: { type: "string", description: "Explain why this answer is correct and others are wrong" }
                   },
                   required: ["question", "options", "correct", "explanation"],
                   additionalProperties: false
@@ -125,6 +165,9 @@ ${langInstruction}`
       const jsonMatch = content.match(/\{[\s\S]*\}/);
       quizData = jsonMatch ? JSON.parse(jsonMatch[0]) : { questions: [] };
     }
+
+    // Validate and deduplicate
+    quizData.questions = validateAndDeduplicateQuestions(quizData.questions);
 
     return new Response(JSON.stringify(quizData), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
