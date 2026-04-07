@@ -29,11 +29,25 @@ const MobileHeader = () => {
 };
 
 const PremiumBanner = () => {
-  const { isExpired, isTrialActive, trialDaysLeft } = useSubscription();
+  const { isExpired, isTrialActive, trialDaysLeft, hasPendingPayment } = useSubscription();
   const navigate = useNavigate();
   const location = useLocation();
 
   if (location.pathname === "/premium" || location.pathname === "/profile") return null;
+
+  if (hasPendingPayment && isExpired) {
+    return (
+      <div
+        className="bg-yellow-500/10 border-b border-yellow-500/20 px-4 py-2 flex items-center justify-between cursor-pointer"
+        onClick={() => navigate("/premium")}
+      >
+        <span className="text-xs font-semibold text-yellow-600 dark:text-yellow-400 flex items-center gap-1.5">
+          <Crown className="h-3.5 w-3.5" /> Payment under review — Premium will activate soon
+        </span>
+        <span className="text-xs text-yellow-600 dark:text-yellow-400 underline">View</span>
+      </div>
+    );
+  }
 
   if (isExpired) {
     return (
