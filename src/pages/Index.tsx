@@ -571,11 +571,12 @@ const Index = () => {
             </div>
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
               <button onClick={() => navigate("/privacy-policy")} className="hover:text-foreground transition-colors">Privacy Policy</button>
-              <button onClick={() => navigate("/terms")} className="hover:text-foreground transition-colors">Terms of Service</button>
+              <button onClick={() => navigate("/terms")} className="hover:text-foreground transition-colors">Terms</button>
+              <button onClick={() => navigate("/refund-policy")} className="hover:text-foreground transition-colors">Refund Policy</button>
               <button onClick={() => navigate("/faq")} className="hover:text-foreground transition-colors">FAQ</button>
               <button onClick={() => navigate("/contact")} className="hover:text-foreground transition-colors">Contact</button>
             </div>
-            <p className="text-[10px] text-muted-foreground">© 2025 StudyPlanner+. All rights reserved.</p>
+            <p className="text-[10px] text-muted-foreground">© 2026 StudyPlanner+. All rights reserved.</p>
           </div>
         </div>
       </footer>

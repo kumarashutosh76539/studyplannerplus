@@ -19,6 +19,7 @@ import Bookmarks from "./pages/Bookmarks";
 import Stats from "./pages/Stats";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Terms from "./pages/Terms";
+import RefundPolicy from "./pages/RefundPolicy";
 import FAQ from "./pages/FAQ";
 import ContactUs from "./pages/ContactUs";
 import ResetPassword from "./pages/ResetPassword";
@@ -90,10 +91,12 @@ const App = () => (
               <Route path="/flashcards" element={<ProtectedWithLayout><Flashcards /></ProtectedWithLayout>} />
               <Route path="/doubt-solver" element={<ProtectedWithLayout><DoubtSolver /></ProtectedWithLayout>} />
               <Route path="/premium" element={<ProtectedWithLayout><Premium /></ProtectedWithLayout>} />
+              {/* Public pages - no auth required */}
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/terms" element={<Terms />} />
-              <Route path="/faq" element={<ProtectedWithLayout><FAQ /></ProtectedWithLayout>} />
-              <Route path="/contact" element={<ProtectedWithLayout><ContactUs /></ProtectedWithLayout>} />
+              <Route path="/refund-policy" element={<RefundPolicy />} />
+              <Route path="/faq" element={<FAQ />} />
+              <Route path="/contact" element={<ContactUs />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               {/* Admin Routes */}
               <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
