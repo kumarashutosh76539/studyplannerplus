@@ -4,104 +4,74 @@ import { useSubscription, PLANS, PlanType } from "@/hooks/useSubscription";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
-import { Crown, Check, Clock, IndianRupee, Copy, Loader2, Star, Zap, Shield, AlertCircle } from "lucide-react";
+import { Crown, Check, Clock, IndianRupee, Loader2, Star, Zap, Shield, AlertCircle, CreditCard, ExternalLink } from "lucide-react";
 import { motion } from "framer-motion";
+import { useSearchParams, Link } from "react-router-dom";
 
-const UPI_ID = "7897781415-3@ybl";
 type PayablePlan = "monthly" | "quarterly" | "yearly";
-
-interface PaymentHistory {
-  id: string;
-  plan: string;
-  amount: number;
-  utr_number: string | null;
-  status: string;
-  created_at: string;
-}
 
 const Premium = () => {
   const { user } = useAuth();
   const { subscription, isPremium, isTrialActive, trialDaysLeft, isExpired, hasPendingPayment, refetch } = useSubscription();
   const [selectedPlan, setSelectedPlan] = useState<PayablePlan>("quarterly");
-  const [utrNumber, setUtrNumber] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [showPayment, setShowPayment] = useState(false);
-  const [payments, setPayments] = useState<PaymentHistory[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [searchParams] = useSearchParams();
 
+  // Handle payment success redirect
   useEffect(() => {
-    if (user) {
-      supabase
-        .from("payment_requests")
-        .select("id, plan, amount, utr_number, status, created_at")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(10)
-        .then(({ data }) => {
-          if (data) setPayments(data as PaymentHistory[]);
-        });
+    const paymentStatus = searchParams.get("payment");
+    if (paymentStatus === "success") {
+      // Verify payment and activate subscription
+      const verifyPayment = async () => {
+        setLoading(true);
+        try {
+          const { data, error } = await supabase.functions.invoke("verify-payment");
+          if (error) throw error;
+          if (data?.activated) {
+            toast({ title: "Payment Successful! 🎉", description: "Your premium subscription is now active." });
+            refetch();
+          } else {
+            toast({ title: "Payment verification pending", description: "Please wait a moment and refresh." });
+          }
+        } catch (e) {
+          console.error(e);
+          toast({ title: "Verification issue", description: "Please contact support if premium is not activated.", variant: "destructive" });
+        } finally {
+          setLoading(false);
+        }
+      };
+      verifyPayment();
+    } else if (paymentStatus === "cancelled") {
+      toast({ title: "Payment cancelled", description: "You can try again anytime." });
     }
-  }, [user]);
+  }, [searchParams]);
 
-  const handleCopyUPI = () => {
-    navigator.clipboard.writeText(UPI_ID);
-    toast({ title: "UPI ID copied!", description: "Paste it in any UPI app to pay." });
-  };
-
-  const handleSubmitPayment = async () => {
-    if (!utrNumber.trim()) {
-      toast({ title: "Enter UTR/Transaction ID", variant: "destructive" });
-      return;
-    }
+  const handleStripeCheckout = async () => {
     if (!user) return;
-
-    setSubmitting(true);
+    setLoading(true);
     try {
-      const plan = PLANS[selectedPlan];
-      
-      const { error } = await supabase.from("payment_requests").insert({
-        user_id: user.id,
-        plan: selectedPlan,
-        amount: plan.price,
-        utr_number: utrNumber.trim(),
-        status: "pending",
+      const { data, error } = await supabase.functions.invoke("create-checkout", {
+        body: { plan: selectedPlan },
       });
-
       if (error) throw error;
-
-      toast({ title: "Payment Submitted! ⏳", description: "Premium will be activated once verified by admin (usually within a few hours)." });
-      setUtrNumber("");
-      setShowPayment(false);
-      
-      // Refresh payments list
-      const { data } = await supabase
-        .from("payment_requests")
-        .select("id, plan, amount, utr_number, status, created_at")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(10);
-      if (data) setPayments(data as PaymentHistory[]);
-      
-      refetch();
+      if (data?.url) {
+        window.location.href = data.url;
+      } else {
+        throw new Error("No checkout URL received");
+      }
     } catch (e) {
       console.error(e);
-      toast({ title: "Error submitting payment", variant: "destructive" });
+      toast({ title: "Error starting payment", description: "Please try again.", variant: "destructive" });
     } finally {
-      setSubmitting(false);
+      setLoading(false);
     }
   };
 
   const activeEndDate = subscription?.ends_at ? new Date(subscription.ends_at).toLocaleDateString("en-IN", {
     day: "numeric", month: "long", year: "numeric"
   }) : null;
-
-  const statusBadge = (status: string) => {
-    if (status === "approved") return <Badge className="bg-green-500/15 text-green-600 border-0 text-[10px]">✅ Approved</Badge>;
-    if (status === "rejected") return <Badge variant="destructive" className="text-[10px]">❌ Rejected</Badge>;
-    return <Badge variant="secondary" className="text-[10px]">⏳ Pending</Badge>;
-  };
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 pb-8 p-4">
@@ -115,18 +85,6 @@ const Premium = () => {
                 <p className="font-bold text-foreground">Premium Active ✨</p>
                 <p className="text-sm text-muted-foreground">
                   {subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1)} plan • Valid till {activeEndDate}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        ) : hasPendingPayment ? (
-          <Card className="border-yellow-500/30 bg-gradient-to-r from-yellow-500/5 to-orange-500/5">
-            <CardContent className="p-4 flex items-center gap-3">
-              <AlertCircle className="h-8 w-8 text-yellow-500" />
-              <div>
-                <p className="font-bold text-foreground">Payment Under Review ⏳</p>
-                <p className="text-sm text-muted-foreground">
-                  Your payment is being verified by admin. Premium will be activated once approved.
                 </p>
               </div>
             </CardContent>
@@ -223,86 +181,26 @@ const Premium = () => {
             ))}
           </div>
 
-          {!showPayment ? (
-            <Button className="w-full h-12 text-base" onClick={() => setShowPayment(true)}>
-              <Zap className="h-5 w-5 mr-2" />
-              Pay ₹{PLANS[selectedPlan as keyof typeof PLANS].price} via UPI
-            </Button>
-          ) : (
-            <Card className="border-primary/20">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">Pay via UPI</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="bg-muted/50 rounded-xl p-4 space-y-2">
-                  <p className="text-sm text-muted-foreground">Step 1: Copy UPI ID & pay ₹{PLANS[selectedPlan as keyof typeof PLANS].price}</p>
-                  <div className="flex items-center gap-2">
-                    <code className="flex-1 bg-background px-3 py-2 rounded-lg text-sm font-mono border">
-                      {UPI_ID}
-                    </code>
-                    <Button size="sm" variant="outline" onClick={handleCopyUPI}>
-                      <Copy className="h-4 w-4" />
-                    </Button>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Open any UPI app (GPay, PhonePe, Paytm) → Send money → Paste UPI ID → Pay ₹{PLANS[selectedPlan as keyof typeof PLANS].price}
-                  </p>
-                </div>
+          <Button
+            className="w-full h-12 text-base"
+            onClick={handleStripeCheckout}
+            disabled={loading}
+          >
+            {loading ? (
+              <Loader2 className="h-5 w-5 animate-spin mr-2" />
+            ) : (
+              <CreditCard className="h-5 w-5 mr-2" />
+            )}
+            Pay ₹{PLANS[selectedPlan].price} securely with Stripe
+          </Button>
 
-                <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground">Step 2: Enter UTR / Transaction ID</p>
-                  <Input
-                    placeholder="e.g. 412345678901 or UPI ref number"
-                    value={utrNumber}
-                    onChange={(e) => setUtrNumber(e.target.value)}
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    Find UTR in your UPI app → Transaction history → Transaction details
-                  </p>
-                </div>
-
-                <Button
-                  className="w-full"
-                  onClick={handleSubmitPayment}
-                  disabled={submitting || !utrNumber.trim()}
-                >
-                  {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />}
-                  Submit for Verification
-                </Button>
-
-                <Button variant="ghost" className="w-full" onClick={() => setShowPayment(false)}>
-                  Cancel
-                </Button>
-              </CardContent>
-            </Card>
-          )}
+          <p className="text-[10px] text-center text-muted-foreground">
+            Secure payment powered by Stripe. By subscribing, you agree to our{" "}
+            <Link to="/terms" className="text-primary hover:underline">Terms</Link>,{" "}
+            <Link to="/privacy-policy" className="text-primary hover:underline">Privacy Policy</Link> &{" "}
+            <Link to="/refund-policy" className="text-primary hover:underline">Refund Policy</Link>.
+          </p>
         </>
-      )}
-
-      {/* Payment History */}
-      {payments.length > 0 && (
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base">Payment History</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {payments.map((p) => (
-              <div key={p.id} className="flex items-center justify-between bg-muted/40 rounded-lg p-3">
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold capitalize">{p.plan}</span>
-                    <span className="text-sm font-bold flex items-center"><IndianRupee className="h-3 w-3" />{p.amount}</span>
-                  </div>
-                  {p.utr_number && <p className="text-[10px] font-mono text-muted-foreground">UTR: {p.utr_number}</p>}
-                  <p className="text-[10px] text-muted-foreground">
-                    {new Date(p.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-                  </p>
-                </div>
-                {statusBadge(p.status)}
-              </div>
-            ))}
-          </CardContent>
-        </Card>
       )}
     </div>
   );
