@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -8,7 +9,6 @@ const corsHeaders = {
 async function callAI(body: any): Promise<Response> {
   const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
   const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
-  
   if (LOVABLE_API_KEY) {
     try {
       const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
@@ -31,12 +31,42 @@ async function callAI(body: any): Promise<Response> {
   return resp;
 }
 
+function makeCacheKey(exam: string, topics: string[], subtopicsMap: any, medium: string): string {
+  const topicStr = (topics || []).map(s => (s || "").trim().toLowerCase()).sort().join(",");
+  const subKeys = Object.keys(subtopicsMap || {}).sort().map(k => `${k.toLowerCase()}:${((subtopicsMap[k] || []) as string[]).sort().join("+")}`).join(";");
+  return `study_material:${(exam || "").trim().toLowerCase()}|${topicStr}|${subKeys}|${(medium || "").trim().toLowerCase()}`;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
     const { topics, subjects, subtopicsMap, medium, examName } = await req.json();
     const lang = medium === "hindi" ? "Hindi (Devanagari script)" : "English";
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    // --- Cache check ---
+    const cacheKey = makeCacheKey(examName, topics, subtopicsMap, medium);
+    const { data: cached } = await supabase
+      .from("ai_content_cache")
+      .select("id, content")
+      .eq("cache_key", cacheKey)
+      .gt("expires_at", new Date().toISOString())
+      .maybeSingle();
+
+    if (cached) {
+      console.log("Cache HIT for study_material:", cacheKey);
+      // Return cached content as a fake SSE stream so the client can parse it the same way
+      const text = cached.content as any;
+      const sseData = `data: ${JSON.stringify({ choices: [{ delta: { content: typeof text === "string" ? text : JSON.stringify(text) } }] })}\n\ndata: [DONE]\n\n`;
+      return new Response(sseData, {
+        headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
+      });
+    }
+    console.log("Cache MISS for study_material:", cacheKey);
 
     const topicDetails = (topics as string[]).map((topic: string, i: number) => {
       const subject = subjects?.[i] || "General";
@@ -89,6 +119,7 @@ For EACH topic, create a complete study guide with these sections:
 
 Be thorough, precise, and exam-oriented. Cover the topic as deeply as a standard textbook would, but in a concise, student-friendly format. Include specific examples, numbers, and facts — not vague generalizations.`;
 
+    // For study material, we need to buffer the stream to cache it
     const response = await callAI({
       model: "google/gemini-2.5-flash",
       messages: [
@@ -98,7 +129,48 @@ Be thorough, precise, and exam-oriented. Cover the topic as deeply as a standard
       stream: true,
     });
 
-    return new Response(response.body, {
+    // Buffer the entire stream, cache it, then return as stream
+    const reader = response.body!.getReader();
+    const chunks: Uint8Array[] = [];
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) chunks.push(value);
+    }
+
+    const fullBody = new Uint8Array(chunks.reduce((acc, c) => acc + c.length, 0));
+    let offset = 0;
+    for (const chunk of chunks) {
+      fullBody.set(chunk, offset);
+      offset += chunk.length;
+    }
+
+    // Extract text content from SSE for caching
+    const bodyText = new TextDecoder().decode(fullBody);
+    let fullContent = "";
+    for (const line of bodyText.split("\n")) {
+      if (line.startsWith("data: ") && line !== "data: [DONE]") {
+        try {
+          const parsed = JSON.parse(line.slice(6));
+          const delta = parsed.choices?.[0]?.delta?.content;
+          if (delta) fullContent += delta;
+        } catch {}
+      }
+    }
+
+    // Store in cache
+    if (fullContent.length > 100) {
+      await supabase.from("ai_content_cache").upsert({
+        cache_key: cacheKey,
+        content_type: "study_material",
+        exam_name: examName || "",
+        topic: (topics || []).join(", "),
+        medium: medium || "english",
+        content: fullContent,
+      }, { onConflict: "cache_key" }).catch(e => console.error("Cache store error:", e));
+    }
+
+    return new Response(fullBody, {
       headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
     });
   } catch (e) {

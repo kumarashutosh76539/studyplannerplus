@@ -31,33 +31,26 @@ async function callAI(body: any): Promise<Response> {
   return resp;
 }
 
+function makeCacheKey(exam: string, topics: string[], subjects: string[], medium: string): string {
+  const topicStr = (topics || []).map(s => (s || "").trim().toLowerCase()).sort().join(",");
+  const subStr = (subjects || []).map(s => (s || "").trim().toLowerCase()).sort().join(",");
+  return `mock_test:${(exam || "").trim().toLowerCase()}|${subStr}|${topicStr}|${(medium || "").trim().toLowerCase()}`;
+}
+
 function validateAndDeduplicateQuestions(questions: any[]): any[] {
   if (!Array.isArray(questions)) return [];
-  
   const seen = new Set<string>();
   const validated: any[] = [];
-  
   for (const q of questions) {
     if (!q.question || !Array.isArray(q.options) || q.options.length < 4) continue;
     if (typeof q.correct !== "number" || q.correct < 0 || q.correct >= q.options.length) continue;
-    
     const normalized = q.question.trim().toLowerCase().replace(/\s+/g, " ");
     if (seen.has(normalized)) continue;
     seen.add(normalized);
-    
-    // Check for duplicate options
     const optSet = new Set(q.options.map((o: string) => o.trim().toLowerCase()));
     if (optSet.size < q.options.length) continue;
-    
-    validated.push({
-      question: q.question,
-      options: q.options,
-      correct: q.correct,
-      explanation: q.explanation || "",
-      topic: q.topic || "",
-    });
+    validated.push({ question: q.question, options: q.options, correct: q.correct, explanation: q.explanation || "", topic: q.topic || "" });
   }
-  
   return validated;
 }
 
@@ -72,13 +65,26 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     const { data: examData } = await supabase
-      .from("exams")
-      .select("medium")
-      .eq("exam_name", examName)
-      .limit(1)
-      .single();
-
+      .from("exams").select("medium").eq("exam_name", examName).limit(1).single();
     const medium = examData?.medium || "english";
+
+    // --- Cache check ---
+    const cacheKey = makeCacheKey(examName, topics, subjects, medium);
+    const { data: cached } = await supabase
+      .from("ai_content_cache")
+      .select("id, content")
+      .eq("cache_key", cacheKey)
+      .gt("expires_at", new Date().toISOString())
+      .maybeSingle();
+
+    if (cached) {
+      console.log("Cache HIT for mock_test:", cacheKey);
+      return new Response(JSON.stringify(cached.content), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    console.log("Cache MISS for mock_test:", cacheKey);
+
     const langInstruction = medium === "hindi"
       ? "Generate ALL questions, options, AND explanations in Hindi (Devanagari script)."
       : "Generate ALL questions, options, AND explanations in English.";
@@ -169,8 +175,19 @@ ${langInstruction}`
       quizData = jsonMatch ? JSON.parse(jsonMatch[0]) : { questions: [] };
     }
 
-    // Validate and deduplicate
     quizData.questions = validateAndDeduplicateQuestions(quizData.questions);
+
+    // --- Store in cache ---
+    if (quizData.questions.length > 0) {
+      await supabase.from("ai_content_cache").upsert({
+        cache_key: cacheKey,
+        content_type: "mock_test",
+        exam_name: examName || "",
+        topic: (topics || []).join(", "),
+        medium,
+        content: quizData,
+      }, { onConflict: "cache_key" }).catch(e => console.error("Cache store error:", e));
+    }
 
     return new Response(JSON.stringify(quizData), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

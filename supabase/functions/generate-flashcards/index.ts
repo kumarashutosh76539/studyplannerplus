@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -30,11 +31,37 @@ async function callAI(body: any): Promise<Response> {
   return resp;
 }
 
+function makeCacheKey(exam: string, topic: string, subject: string, medium: string): string {
+  const parts = [exam, subject, topic, medium].map(s => (s || "").trim().toLowerCase()).join("|");
+  return `flashcards:${parts}`;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
     const { topic, subject, examName, medium } = await req.json();
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    // --- Cache check ---
+    const cacheKey = makeCacheKey(examName, topic, subject, medium);
+    const { data: cached } = await supabase
+      .from("ai_content_cache")
+      .select("id, content")
+      .eq("cache_key", cacheKey)
+      .gt("expires_at", new Date().toISOString())
+      .maybeSingle();
+
+    if (cached) {
+      console.log("Cache HIT for flashcards:", cacheKey);
+      return new Response(JSON.stringify(cached.content), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    console.log("Cache MISS for flashcards:", cacheKey);
 
     const langInstruction = medium === "hindi"
       ? "Generate ALL flashcards in Hindi (Devanagari script)."
@@ -102,6 +129,18 @@ ${langInstruction}`
       const content = aiData.choices?.[0]?.message?.content || "{}";
       const jsonMatch = content.match(/\{[\s\S]*\}/);
       data = jsonMatch ? JSON.parse(jsonMatch[0]) : { flashcards: [] };
+    }
+
+    // --- Store in cache ---
+    if (data.flashcards?.length > 0) {
+      await supabase.from("ai_content_cache").upsert({
+        cache_key: cacheKey,
+        content_type: "flashcards",
+        exam_name: examName || "",
+        topic: topic || "",
+        medium: medium || "english",
+        content: data,
+      }, { onConflict: "cache_key" }).catch(e => console.error("Cache store error:", e));
     }
 
     return new Response(JSON.stringify(data), {
