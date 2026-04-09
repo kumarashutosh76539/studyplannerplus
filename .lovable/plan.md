@@ -1,67 +1,69 @@
 
 
-# 📚 AI Study Planner — Exam Prep Platform
+# AI Content Caching System — Cost Optimization Plan
 
-## Overview
-An AI-powered study platform for Indian competitive exams (JEE, NEET, UPSC, SSC, GATE, etc.) that generates personalized daily study plans, tracks progress, and quizzes students daily with MCQs — all with a colorful, motivational design.
+## The Idea
 
----
+Create a shared cache layer in the database. When any user generates study material, quizzes, or mock tests, the output is stored keyed by **(exam_name + topic + subtopics + medium)**. Subsequent users requesting the same content get the cached version instantly — zero AI calls.
 
-## 🔐 1. User Authentication
-- **Sign up / Login** with email & password
-- User profile storing name and basic info
-- Secure session management so students can track progress across devices
+## How It Works
 
-## 📝 2. Exam Setup Flow
-- Student enters **exam name** (from a list of popular Indian competitive exams)
-- Student enters **exam date**
-- System calculates and displays **days remaining** with a countdown timer
-- AI automatically loads the **full syllabus** for the selected exam (subjects, topics, subtopics)
+```text
+User A requests Quiz for "UPSC / Indian Polity / Parliament"
+  → No cache exists → Call AI → Save result to cache table → Return to user
 
-## ⏰ 3. Study Availability Input
-- Student inputs:
-  - **Hours per day** available for study
-  - **Days per week** available for study
-- System uses this + days remaining + syllabus size to generate an optimized plan
+User B requests Quiz for "UPSC / Indian Polity / Parliament"  
+  → Cache HIT → Return cached result immediately (no AI call)
+```
 
-## 📅 4. AI-Generated Study Plan
-- AI creates a **day-by-day study schedule** covering the entire syllabus
-- Each day shows specific topics to cover with time allocation
-- Plan adapts to the student's available hours
-- Visual calendar/timeline view with colorful progress indicators
+## Database Changes
 
-## ✅ 5. Daily To-Do & Check-in System
-- Daily to-do list generated from the study plan
-- Student visits daily to **mark topics as completed or not**
-- Visual streak tracker and motivational messages
-- Progress bar showing overall syllabus completion
+**New table: `ai_content_cache`**
 
-## 🧠 6. Daily Quiz (MCQ)
-- When a student marks a topic as **completed ("Yes")**:
-  - AI generates **10 MCQ questions** on that day's topic
-  - Student answers all 10 questions
-  - Shows **score as a percentage**
-- **If score ≥ 50%**: Topic marked as ✅ completed with the percentage
-- **If score < 50%**: 
-  - ⚠️ Warning message to re-study the topic
-  - Topic marked as **pending** and carried forward to the next day
-  - Next day shows both: the pending topic + the originally scheduled topic
+| Column | Type | Purpose |
+|--------|------|---------|
+| id | uuid (PK) | Row ID |
+| content_type | text | `quiz`, `study_material`, `mock_test`, `flashcards` |
+| cache_key | text (unique) | Hash of exam+topic+subtopics+medium |
+| exam_name | text | For querying/admin |
+| topic | text | For querying/admin |
+| medium | text | english/hindi |
+| content | jsonb | The full AI response |
+| hit_count | integer | How many times served from cache |
+| created_at | timestamptz | When generated |
+| expires_at | timestamptz | Optional TTL (e.g. 30 days) |
 
-## 📊 7. Dashboard & Progress Tracking
-- Overall progress percentage
-- Daily streak counter with motivational badges
-- Calendar heatmap showing study activity
-- Subject-wise completion breakdown
-- Performance trends from quiz scores
+RLS: Public SELECT for authenticated users (content is shared). INSERT/UPDATE only via service role in edge functions.
 
-## 🎨 Design Style
-- **Colorful & motivational** theme with bright gradients and progress animations
-- Gamified elements: streaks, badges, progress rings
-- Mobile-responsive design for studying on the go
-- Encouraging messages and celebratory animations on milestones
+## Edge Function Changes
 
-## 🛠️ Technical Approach
-- **Backend**: Lovable Cloud (Supabase) for database, auth, and edge functions
-- **AI**: Lovable AI for syllabus generation, study plan creation, and MCQ generation
-- **Database**: Tables for users, exams, study plans, daily tasks, quiz results, and progress tracking
+Each AI edge function (`generate-quiz`, `generate-study-material`, `generate-mock-test`, `generate-flashcards`) gets the same pattern:
+
+1. Compute a deterministic `cache_key` from inputs (e.g. `SHA-256(exam+topic+subtopics+medium)` or a simple normalized string concatenation)
+2. Check `ai_content_cache` for a matching, non-expired row
+3. If found → increment `hit_count`, return cached content immediately
+4. If not found → call AI as usual → store result in cache → return
+
+## Cost Savings Estimate
+
+- Most competitive exams share the same syllabus topics across thousands of users
+- After the first user generates content for a topic, all subsequent users pay zero AI cost
+- Expected savings: **80-95%** of AI calls eliminated for popular exams
+
+## Additional Considerations
+
+- **Cache expiry**: Set `expires_at` to 30 days so content stays fresh; stale entries get regenerated
+- **Admin control**: Add a "Clear Cache" button in Admin panel to force regeneration
+- **Study material**: Since it streams, the edge function would need to buffer the full response before caching, then return it (slight latency increase on first generation only)
+- **Quiz randomization**: Cache stores 15 questions; the client can shuffle question/option order so each user still gets a varied experience
+- **No impact on personalized features**: Study plans remain per-user since they depend on exam dates and schedules
+
+## Files to Create/Modify
+
+1. **Migration**: New `ai_content_cache` table with RLS
+2. **`supabase/functions/generate-quiz/index.ts`**: Add cache check/store logic
+3. **`supabase/functions/generate-study-material/index.ts`**: Add cache check/store (buffer stream for first gen)
+4. **`supabase/functions/generate-mock-test/index.ts`**: Add cache check/store
+5. **`supabase/functions/generate-flashcards/index.ts`**: Add cache check/store
+6. **Admin panel** (optional): Cache stats view and clear button
 
