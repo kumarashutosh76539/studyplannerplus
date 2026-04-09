@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_content_cache: {
+        Row: {
+          cache_key: string
+          content: Json
+          content_type: string
+          created_at: string
+          exam_name: string
+          expires_at: string
+          hit_count: number
+          id: string
+          medium: string
+          topic: string
+        }
+        Insert: {
+          cache_key: string
+          content: Json
+          content_type: string
+          created_at?: string
+          exam_name: string
+          expires_at?: string
+          hit_count?: number
+          id?: string
+          medium?: string
+          topic: string
+        }
+        Update: {
+          cache_key?: string
+          content?: Json
+          content_type?: string
+          created_at?: string
+          exam_name?: string
+          expires_at?: string
+          hit_count?: number
+          id?: string
+          medium?: string
+          topic?: string
+        }
+        Relationships: []
+      }
       bookmarked_topics: {
         Row: {
           created_at: string
