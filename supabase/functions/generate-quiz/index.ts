@@ -78,12 +78,6 @@ serve(async (req) => {
 
     if (cached) {
       console.log("Cache HIT for quiz:", cacheKey);
-      await supabase.rpc("", {}).catch(() => {});
-      // Increment hit_count
-      await supabase.from("ai_content_cache").update({ hit_count: cached.content.hit_count ?? 0 }).eq("id", cached.id).catch(() => {});
-      // Actually increment properly via raw update
-      await supabase.from("ai_content_cache").update({ hit_count: (cached as any)._hit_count }).eq("id", cached.id).catch(() => {});
-      // Simple approach: just fetch and return
       return new Response(JSON.stringify(cached.content), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
