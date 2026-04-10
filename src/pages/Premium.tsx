@@ -1,29 +1,38 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { useSubscription, PLANS, PlanType } from "@/hooks/useSubscription";
+import { useSubscription, PLANS } from "@/hooks/useSubscription";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
-import { Crown, Check, Clock, IndianRupee, Loader2, Star, Zap, Shield, AlertCircle, CreditCard, ExternalLink } from "lucide-react";
+import { Crown, Check, Clock, IndianRupee, Loader2, Star, Shield, CreditCard, Smartphone, Copy, CheckCircle2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useSearchParams, Link } from "react-router-dom";
 
 type PayablePlan = "monthly" | "quarterly" | "yearly";
+type PaymentMethod = "stripe" | "upi";
+
+const UPI_ID = "your-upi-id@bank"; // Replace with your actual UPI ID
 
 const Premium = () => {
   const { user } = useAuth();
   const { subscription, isPremium, isTrialActive, trialDaysLeft, isExpired, hasPendingPayment, refetch } = useSubscription();
   const [selectedPlan, setSelectedPlan] = useState<PayablePlan>("quarterly");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("upi");
   const [loading, setLoading] = useState(false);
   const [searchParams] = useSearchParams();
 
-  // Handle payment success redirect
+  // UPI state
+  const [utrNumber, setUtrNumber] = useState("");
+  const [upiSubmitted, setUpiSubmitted] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  // Handle Stripe payment success redirect
   useEffect(() => {
     const paymentStatus = searchParams.get("payment");
     if (paymentStatus === "success") {
-      // Verify payment and activate subscription
       const verifyPayment = async () => {
         setLoading(true);
         try {
@@ -67,6 +76,39 @@ const Premium = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleUpiSubmit = async () => {
+    if (!user || !utrNumber.trim()) {
+      toast({ title: "Enter UTR/Transaction ID", variant: "destructive" });
+      return;
+    }
+    setLoading(true);
+    try {
+      const { error } = await supabase.from("payment_requests").insert({
+        user_id: user.id,
+        plan: selectedPlan,
+        amount: PLANS[selectedPlan].price,
+        utr_number: utrNumber.trim(),
+        status: "pending",
+      });
+      if (error) throw error;
+      setUpiSubmitted(true);
+      toast({ title: "Payment submitted! ✅", description: "Your payment will be verified by admin within a few hours." });
+      refetch();
+    } catch (e) {
+      console.error(e);
+      toast({ title: "Error submitting payment", description: "Please try again.", variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const copyUpiId = () => {
+    navigator.clipboard.writeText(UPI_ID);
+    setCopied(true);
+    toast({ title: "UPI ID copied!" });
+    setTimeout(() => setCopied(false), 2000);
   };
 
   const activeEndDate = subscription?.ends_at ? new Date(subscription.ends_at).toLocaleDateString("en-IN", {
@@ -116,6 +158,19 @@ const Premium = () => {
         )}
       </motion.div>
 
+      {/* Pending Payment Banner */}
+      {(hasPendingPayment || upiSubmitted) && (
+        <Card className="border-yellow-500/30 bg-yellow-500/5">
+          <CardContent className="p-4 flex items-center gap-3">
+            <Clock className="h-6 w-6 text-yellow-600" />
+            <div>
+              <p className="font-semibold text-sm text-foreground">Payment Under Review</p>
+              <p className="text-xs text-muted-foreground">Your UPI payment is being verified by admin. This usually takes a few hours.</p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Features */}
       <Card>
         <CardHeader className="pb-3">
@@ -141,9 +196,10 @@ const Premium = () => {
         </CardContent>
       </Card>
 
-      {/* Plans - show if not active */}
-      {subscription?.status !== "active" && (
+      {/* Plans & Payment - show if not active */}
+      {subscription?.status !== "active" && !hasPendingPayment && !upiSubmitted && (
         <>
+          {/* Plan Selection */}
           <div className="grid gap-3">
             {(Object.entries(PLANS) as [PayablePlan, typeof PLANS[PayablePlan]][]).map(([key, plan]) => (
               <motion.div key={key} whileTap={{ scale: 0.98 }}>
@@ -181,21 +237,75 @@ const Premium = () => {
             ))}
           </div>
 
-          <Button
-            className="w-full h-12 text-base"
-            onClick={handleStripeCheckout}
-            disabled={loading}
-          >
-            {loading ? (
-              <Loader2 className="h-5 w-5 animate-spin mr-2" />
-            ) : (
-              <CreditCard className="h-5 w-5 mr-2" />
-            )}
-            Pay ₹{PLANS[selectedPlan].price} securely with Stripe
-          </Button>
+          {/* Payment Method Tabs */}
+          <div className="flex gap-2">
+            <Button
+              variant={paymentMethod === "upi" ? "default" : "outline"}
+              className="flex-1 h-10"
+              onClick={() => setPaymentMethod("upi")}
+            >
+              <Smartphone className="h-4 w-4 mr-2" /> UPI Payment
+            </Button>
+            <Button
+              variant={paymentMethod === "stripe" ? "default" : "outline"}
+              className="flex-1 h-10"
+              onClick={() => setPaymentMethod("stripe")}
+            >
+              <CreditCard className="h-4 w-4 mr-2" /> Card / Stripe
+            </Button>
+          </div>
+
+          {paymentMethod === "upi" ? (
+            <Card>
+              <CardContent className="p-4 space-y-4">
+                <div className="text-center space-y-2">
+                  <p className="text-sm font-semibold">Pay ₹{PLANS[selectedPlan].price} via UPI</p>
+                  <div className="flex items-center justify-center gap-2 bg-muted rounded-lg p-3">
+                    <span className="font-mono text-sm font-bold">{UPI_ID}</span>
+                    <Button size="sm" variant="ghost" className="h-7 px-2" onClick={copyUpiId}>
+                      {copied ? <CheckCircle2 className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
+                    </Button>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">
+                    Open any UPI app (GPay, PhonePe, Paytm), pay ₹{PLANS[selectedPlan].price} to the above UPI ID, then enter the UTR/Transaction ID below.
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <Input
+                    placeholder="Enter UTR / Transaction ID"
+                    value={utrNumber}
+                    onChange={(e) => setUtrNumber(e.target.value)}
+                    className="text-center font-mono"
+                  />
+                  <Button
+                    className="w-full h-11"
+                    onClick={handleUpiSubmit}
+                    disabled={loading || !utrNumber.trim()}
+                  >
+                    {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />}
+                    Submit Payment for Verification
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <Button
+              className="w-full h-12 text-base"
+              onClick={handleStripeCheckout}
+              disabled={loading}
+            >
+              {loading ? (
+                <Loader2 className="h-5 w-5 animate-spin mr-2" />
+              ) : (
+                <CreditCard className="h-5 w-5 mr-2" />
+              )}
+              Pay ₹{PLANS[selectedPlan].price} securely with Stripe
+            </Button>
+          )}
 
           <p className="text-[10px] text-center text-muted-foreground">
-            Secure payment powered by Stripe. By subscribing, you agree to our{" "}
+            By subscribing, you agree to our{" "}
             <Link to="/terms" className="text-primary hover:underline">Terms</Link>,{" "}
             <Link to="/privacy-policy" className="text-primary hover:underline">Privacy Policy</Link> &{" "}
             <Link to="/refund-policy" className="text-primary hover:underline">Refund Policy</Link>.
