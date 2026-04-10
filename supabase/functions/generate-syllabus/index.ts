@@ -57,6 +57,25 @@ serve(async (req) => {
       });
     }
 
+    // --- Global cache check for AI-generated syllabus ---
+    const cacheKey = `syllabus:${(examName || "").trim().toLowerCase()}|${(medium || "english").trim().toLowerCase()}${variant ? `|${variant.trim().toLowerCase()}` : ""}`;
+    const { data: cached } = await supabase
+      .from("ai_content_cache")
+      .select("id, content")
+      .eq("cache_key", cacheKey)
+      .gt("expires_at", new Date().toISOString())
+      .maybeSingle();
+
+    if (cached) {
+      console.log("Cache HIT for syllabus:", cacheKey);
+      const syllabus = cached.content;
+      await supabase.from("exams").update({ syllabus }).eq("id", examId);
+      return new Response(JSON.stringify({ syllabus, source: "cache" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    console.log("Cache MISS for syllabus:", cacheKey);
+
     console.log("No official syllabus found, generating via AI for:", examName);
 
     const langInstruction = medium === "hindi"
