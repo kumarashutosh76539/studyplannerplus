@@ -160,14 +160,15 @@ Be thorough, precise, and exam-oriented. Cover the topic as deeply as a standard
 
     // Store in cache
     if (fullContent.length > 100) {
-      await supabase.from("ai_content_cache").upsert({
+      const { error: cacheErr } = await supabase.from("ai_content_cache").upsert({
         cache_key: cacheKey,
         content_type: "study_material",
         exam_name: examName || "",
         topic: (topics || []).join(", "),
         medium: medium || "english",
         content: fullContent,
-      }, { onConflict: "cache_key" }).catch(e => console.error("Cache store error:", e));
+      }, { onConflict: "cache_key" });
+      if (cacheErr) console.error("Cache store error:", cacheErr);
     }
 
     return new Response(fullBody, {

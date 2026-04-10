@@ -620,7 +620,7 @@ const TodayProgress = () => {
           </div>
         )}
 
-        <div className="max-w-3xl mx-auto p-4 pb-24">
+        <div className="max-w-3xl mx-auto px-5 pt-6 pb-24">
           {materialLoading && !materialContent && (
             <div className="flex items-center justify-center py-20">
               <div className="text-center">
