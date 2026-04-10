@@ -133,14 +133,15 @@ ${langInstruction}`
 
     // --- Store in cache ---
     if (data.flashcards?.length > 0) {
-      await supabase.from("ai_content_cache").upsert({
+      const { error: cacheErr } = await supabase.from("ai_content_cache").upsert({
         cache_key: cacheKey,
         content_type: "flashcards",
         exam_name: examName || "",
         topic: topic || "",
         medium: medium || "english",
         content: data,
-      }, { onConflict: "cache_key" }).catch(e => console.error("Cache store error:", e));
+      }, { onConflict: "cache_key" });
+      if (cacheErr) console.error("Cache store error:", cacheErr);
     }
 
     return new Response(JSON.stringify(data), {

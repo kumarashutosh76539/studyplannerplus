@@ -179,14 +179,15 @@ ${langInstruction}`
 
     // --- Store in cache ---
     if (quizData.questions.length > 0) {
-      await supabase.from("ai_content_cache").upsert({
+      const { error: cacheErr } = await supabase.from("ai_content_cache").upsert({
         cache_key: cacheKey,
         content_type: "mock_test",
         exam_name: examName || "",
         topic: (topics || []).join(", "),
         medium,
         content: quizData,
-      }, { onConflict: "cache_key" }).catch(e => console.error("Cache store error:", e));
+      }, { onConflict: "cache_key" });
+      if (cacheErr) console.error("Cache store error:", cacheErr);
     }
 
     return new Response(JSON.stringify(quizData), {
