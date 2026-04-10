@@ -180,6 +180,19 @@ Return ONLY a valid JSON object with this structure:
 
     await supabase.from("exams").update({ syllabus }).eq("id", examId);
 
+    // Store in global cache
+    if (syllabus?.subjects?.length > 0) {
+      const { error: cacheErr } = await supabase.from("ai_content_cache").upsert({
+        cache_key: cacheKey,
+        content_type: "syllabus",
+        exam_name: examName || "",
+        topic: variant || examName || "",
+        medium: medium || "english",
+        content: syllabus,
+      }, { onConflict: "cache_key" });
+      if (cacheErr) console.error("Cache store error:", cacheErr);
+    }
+
     return new Response(JSON.stringify({ syllabus, source: "ai" }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
