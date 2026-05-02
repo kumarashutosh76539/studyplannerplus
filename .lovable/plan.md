@@ -1,69 +1,78 @@
+# Razorpay Integration — Full Replacement of Stripe & Manual UPI
 
+## New Pricing (replaces current values)
+- **Monthly** — ₹49 / 30 days
+- **Quarterly** — ₹139 / 90 days
+- **Yearly** — ₹499 / 365 days
 
-# AI Content Caching System — Cost Optimization Plan
+## What Will Change
 
-## The Idea
+### 1. Secrets (request after plan approval)
+- `RAZORPAY_KEY_ID` (your Key ID)
+- `RAZORPAY_KEY_SECRET` (your Key Secret)
+- `VITE_RAZORPAY_KEY_ID` — public Key ID exposed to the frontend Checkout script (same value as `RAZORPAY_KEY_ID`, safe to expose; this is how Razorpay Checkout works)
 
-Create a shared cache layer in the database. When any user generates study material, quizzes, or mock tests, the output is stored keyed by **(exam_name + topic + subtopics + medium)**. Subsequent users requesting the same content get the cached version instantly — zero AI calls.
+### 2. Frontend — `src/pages/Premium.tsx`
+- Remove Stripe checkout button, UPI ID copy block, UTR input, payment-method tabs
+- Single clean **"Pay ₹X with Razorpay"** button per plan
+- Load Razorpay Checkout script (`https://checkout.razorpay.com/v1/checkout.js`) on mount
+- Flow:
+  1. User clicks pay → call `create-razorpay-order` edge function → receive `order_id`
+  2. Open Razorpay Checkout modal with `order_id`, user email/name prefilled, brand color
+  3. On success handler → call `verify-razorpay-payment` with `razorpay_payment_id`, `razorpay_order_id`, `razorpay_signature`
+  4. Backend verifies HMAC signature → activates subscription → frontend shows success toast + refetch
+- Remove `payment_requests` insert / "Payment Under Review" banner (no longer needed — Razorpay activates instantly)
 
-## How It Works
+### 3. Frontend — `src/hooks/useSubscription.ts`
+- Update `PLANS` prices: monthly 49, quarterly 139, yearly 499
+- Update `save` labels: quarterly "₹8 saved", yearly "₹89 saved"
+- Remove `hasPendingPayment` query (kept only for admin UPI flow which no longer exists for new payments)
 
-```text
-User A requests Quiz for "UPSC / Indian Polity / Parliament"
-  → No cache exists → Call AI → Save result to cache table → Return to user
+### 4. New Edge Function — `supabase/functions/create-razorpay-order/index.ts`
+- Auth: validate JWT in code (verify_jwt = false in config)
+- Input: `{ plan: "monthly" | "quarterly" | "yearly" }` validated with Zod
+- Calls Razorpay Orders API (`POST https://api.razorpay.com/v1/orders`) with Basic auth (`KEY_ID:KEY_SECRET` base64)
+- Amount in paise (×100), currency INR, receipt = `user_id_timestamp`, notes = `{ user_id, plan }`
+- Returns `{ order_id, amount, currency, key_id }`
 
-User B requests Quiz for "UPSC / Indian Polity / Parliament"  
-  → Cache HIT → Return cached result immediately (no AI call)
+### 5. New Edge Function — `supabase/functions/verify-razorpay-payment/index.ts`
+- Auth: validate JWT
+- Input: `{ razorpay_order_id, razorpay_payment_id, razorpay_signature, plan }` (Zod)
+- Verify HMAC-SHA256 signature: `hmac(KEY_SECRET, order_id + "|" + payment_id) === signature` using Web Crypto SubtleCrypto
+- On valid signature:
+  - Compute `ends_at = now + plan_days`
+  - Upsert into `subscriptions`: status=active, plan, starts_at, ends_at, payment_id=razorpay_payment_id
+  - Insert into `payment_requests` with status='approved' for admin audit trail (utr_number = razorpay_payment_id)
+- Returns `{ activated: true }` or `{ activated: false, error }`
+
+### 6. Delete (clean up)
+- `supabase/functions/create-checkout/index.ts` (Stripe)
+- `supabase/functions/verify-payment/index.ts` (Stripe)
+- Stripe-related logic in Premium.tsx
+- `STRIPE_SECRET_KEY` secret stays (harmless) but unused
+
+### 7. `supabase/config.toml` additions
+```
+[functions.create-razorpay-order]
+verify_jwt = false
+
+[functions.verify-razorpay-payment]
+verify_jwt = false
 ```
 
-## Database Changes
+### 8. Admin Payments Page
+No changes required — `payment_requests` table still receives an `approved` row per Razorpay payment so admin can see transaction history.
 
-**New table: `ai_content_cache`**
+## Security Notes
+- Key Secret never reaches frontend (only used inside edge functions)
+- HMAC signature verification prevents fake activation
+- JWT validation ensures only authenticated users can create orders / verify payments
+- Order amount fixed server-side from PLANS map (never trusts client amount)
 
-| Column | Type | Purpose |
-|--------|------|---------|
-| id | uuid (PK) | Row ID |
-| content_type | text | `quiz`, `study_material`, `mock_test`, `flashcards` |
-| cache_key | text (unique) | Hash of exam+topic+subtopics+medium |
-| exam_name | text | For querying/admin |
-| topic | text | For querying/admin |
-| medium | text | english/hindi |
-| content | jsonb | The full AI response |
-| hit_count | integer | How many times served from cache |
-| created_at | timestamptz | When generated |
-| expires_at | timestamptz | Optional TTL (e.g. 30 days) |
+## Testing Steps After Build
+1. Use Razorpay **test mode** Key ID/Secret first
+2. Use test card `4111 1111 1111 1111`, any future expiry, any CVV
+3. Verify subscription row updates to `active` with correct `ends_at`
+4. Verify `payment_requests` shows `approved` entry
 
-RLS: Public SELECT for authenticated users (content is shared). INSERT/UPDATE only via service role in edge functions.
-
-## Edge Function Changes
-
-Each AI edge function (`generate-quiz`, `generate-study-material`, `generate-mock-test`, `generate-flashcards`) gets the same pattern:
-
-1. Compute a deterministic `cache_key` from inputs (e.g. `SHA-256(exam+topic+subtopics+medium)` or a simple normalized string concatenation)
-2. Check `ai_content_cache` for a matching, non-expired row
-3. If found → increment `hit_count`, return cached content immediately
-4. If not found → call AI as usual → store result in cache → return
-
-## Cost Savings Estimate
-
-- Most competitive exams share the same syllabus topics across thousands of users
-- After the first user generates content for a topic, all subsequent users pay zero AI cost
-- Expected savings: **80-95%** of AI calls eliminated for popular exams
-
-## Additional Considerations
-
-- **Cache expiry**: Set `expires_at` to 30 days so content stays fresh; stale entries get regenerated
-- **Admin control**: Add a "Clear Cache" button in Admin panel to force regeneration
-- **Study material**: Since it streams, the edge function would need to buffer the full response before caching, then return it (slight latency increase on first generation only)
-- **Quiz randomization**: Cache stores 15 questions; the client can shuffle question/option order so each user still gets a varied experience
-- **No impact on personalized features**: Study plans remain per-user since they depend on exam dates and schedules
-
-## Files to Create/Modify
-
-1. **Migration**: New `ai_content_cache` table with RLS
-2. **`supabase/functions/generate-quiz/index.ts`**: Add cache check/store logic
-3. **`supabase/functions/generate-study-material/index.ts`**: Add cache check/store (buffer stream for first gen)
-4. **`supabase/functions/generate-mock-test/index.ts`**: Add cache check/store
-5. **`supabase/functions/generate-flashcards/index.ts`**: Add cache check/store
-6. **Admin panel** (optional): Cache stats view and clear button
-
+After you approve, I'll request the two secrets via the secret tool, then implement everything in one pass.
