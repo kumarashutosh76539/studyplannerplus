@@ -19,9 +19,9 @@ export interface Subscription {
 }
 
 export const PLANS = {
-  monthly: { label: "Monthly", price: 49, duration: "1 Month", days: 30 },
-  quarterly: { label: "Quarterly", price: 149, duration: "3 Months", days: 90, save: "₹49 saved" },
-  yearly: { label: "Yearly", price: 399, duration: "12 Months", days: 365, save: "₹189 saved" },
+  monthly: { label: "Monthly", price: 49, duration: "30 Days", days: 30 },
+  quarterly: { label: "Quarterly", price: 139, duration: "90 Days", days: 90, save: "₹8 saved" },
+  yearly: { label: "Yearly", price: 499, duration: "365 Days", days: 365, save: "₹89 saved" },
 } as const;
 
 const TRIAL_DAYS = 3;
