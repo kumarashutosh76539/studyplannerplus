@@ -151,12 +151,15 @@ const Premium = () => {
           <Card className="border-primary/30 bg-gradient-to-r from-primary/5 to-primary/10">
             <CardContent className="p-4 flex items-center gap-3">
               <Crown className="h-8 w-8 text-primary" />
-              <div>
+              <div className="flex-1 min-w-0">
                 <p className="font-bold text-foreground">Premium Active ✨</p>
                 <p className="text-sm text-muted-foreground">
                   {subscription!.plan.charAt(0).toUpperCase() + subscription!.plan.slice(1)} plan • Valid till {activeEndDate}
                 </p>
               </div>
+              <Link to="/premium/history" className="text-xs text-primary font-medium hover:underline shrink-0">
+                History
+              </Link>
             </CardContent>
           </Card>
         ) : isTrialActive ? (

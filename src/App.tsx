@@ -28,6 +28,7 @@ import Flashcards from "./pages/Flashcards";
 import DoubtSolver from "./pages/DoubtSolver";
 import NotFound from "./pages/NotFound";
 import Premium from "./pages/Premium";
+import PremiumHistory from "./pages/PremiumHistory";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
@@ -91,6 +92,7 @@ const App = () => (
               <Route path="/flashcards" element={<ProtectedWithLayout><Flashcards /></ProtectedWithLayout>} />
               <Route path="/doubt-solver" element={<ProtectedWithLayout><DoubtSolver /></ProtectedWithLayout>} />
               <Route path="/premium" element={<ProtectedWithLayout><Premium /></ProtectedWithLayout>} />
+              <Route path="/premium/history" element={<ProtectedWithLayout><PremiumHistory /></ProtectedWithLayout>} />
               {/* Public pages - no auth required */}
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/terms" element={<Terms />} />
