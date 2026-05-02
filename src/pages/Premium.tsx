@@ -1,132 +1,160 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription, PLANS } from "@/hooks/useSubscription";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
-import { Crown, Check, Clock, IndianRupee, Loader2, Star, Shield, CreditCard, Smartphone, Copy, CheckCircle2 } from "lucide-react";
+import { Crown, Check, Clock, IndianRupee, Loader2, Star, Shield, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
-import { useSearchParams, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 type PayablePlan = "monthly" | "quarterly" | "yearly";
-type PaymentMethod = "stripe" | "upi";
 
-const UPI_ID = "your-upi-id@bank"; // Replace with your actual UPI ID
+declare global {
+  interface Window {
+    Razorpay?: any;
+  }
+}
+
+const RZP_SCRIPT_URL = "https://checkout.razorpay.com/v1/checkout.js";
+
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (window.Razorpay) return resolve(true);
+    const existing = document.querySelector(`script[src="${RZP_SCRIPT_URL}"]`);
+    if (existing) {
+      existing.addEventListener("load", () => resolve(true));
+      existing.addEventListener("error", () => resolve(false));
+      return;
+    }
+    const s = document.createElement("script");
+    s.src = RZP_SCRIPT_URL;
+    s.async = true;
+    s.onload = () => resolve(true);
+    s.onerror = () => resolve(false);
+    document.body.appendChild(s);
+  });
+}
 
 const Premium = () => {
   const { user } = useAuth();
-  const { subscription, isPremium, isTrialActive, trialDaysLeft, isExpired, hasPendingPayment, refetch } = useSubscription();
+  const { subscription, isTrialActive, trialDaysLeft, refetch } = useSubscription();
   const [selectedPlan, setSelectedPlan] = useState<PayablePlan>("quarterly");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("upi");
   const [loading, setLoading] = useState(false);
-  const [searchParams] = useSearchParams();
 
-  // UPI state
-  const [utrNumber, setUtrNumber] = useState("");
-  const [upiSubmitted, setUpiSubmitted] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  // Handle Stripe payment success redirect
   useEffect(() => {
-    const paymentStatus = searchParams.get("payment");
-    if (paymentStatus === "success") {
-      const verifyPayment = async () => {
-        setLoading(true);
-        try {
-          const { data, error } = await supabase.functions.invoke("verify-payment");
-          if (error) throw error;
-          if (data?.activated) {
-            toast({ title: "Payment Successful! 🎉", description: "Your premium subscription is now active." });
-            refetch();
-          } else {
-            toast({ title: "Payment verification pending", description: "Please wait a moment and refresh." });
-          }
-        } catch (e) {
-          console.error(e);
-          toast({ title: "Verification issue", description: "Please contact support if premium is not activated.", variant: "destructive" });
-        } finally {
-          setLoading(false);
-        }
-      };
-      verifyPayment();
-    } else if (paymentStatus === "cancelled") {
-      toast({ title: "Payment cancelled", description: "You can try again anytime." });
-    }
-  }, [searchParams]);
+    loadRazorpayScript();
+  }, []);
 
-  const handleStripeCheckout = async () => {
-    if (!user) return;
-    setLoading(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: { plan: selectedPlan },
-      });
-      if (error) throw error;
-      if (data?.url) {
-        window.location.href = data.url;
-      } else {
-        throw new Error("No checkout URL received");
-      }
-    } catch (e) {
-      console.error(e);
-      toast({ title: "Error starting payment", description: "Please try again.", variant: "destructive" });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleUpiSubmit = async () => {
-    if (!user || !utrNumber.trim()) {
-      toast({ title: "Enter UTR/Transaction ID", variant: "destructive" });
+  const handlePay = useCallback(async () => {
+    if (!user) {
+      toast({ title: "Please sign in", variant: "destructive" });
       return;
     }
     setLoading(true);
     try {
-      const { error } = await supabase.from("payment_requests").insert({
-        user_id: user.id,
-        plan: selectedPlan,
-        amount: PLANS[selectedPlan].price,
-        utr_number: utrNumber.trim(),
-        status: "pending",
+      const ok = await loadRazorpayScript();
+      if (!ok || !window.Razorpay) throw new Error("Could not load payment gateway. Check your internet.");
+
+      const { data, error } = await supabase.functions.invoke("create-razorpay-order", {
+        body: { plan: selectedPlan },
       });
       if (error) throw error;
-      setUpiSubmitted(true);
-      toast({ title: "Payment submitted! ✅", description: "Your payment will be verified by admin within a few hours." });
-      refetch();
+      if (!data?.order_id) throw new Error(data?.error || "Could not create order");
+
+      const planMeta = PLANS[selectedPlan];
+
+      const rzp = new window.Razorpay({
+        key: data.key_id,
+        amount: data.amount,
+        currency: data.currency,
+        name: "StudyPlanner+",
+        description: `${planMeta.label} Premium • ${planMeta.duration}`,
+        order_id: data.order_id,
+        prefill: {
+          email: user.email || "",
+          name: user.user_metadata?.full_name || "",
+          contact: user.user_metadata?.phone_number || "",
+        },
+        notes: { plan: selectedPlan },
+        theme: { color: "#4F46E5" },
+        modal: {
+          ondismiss: () => {
+            setLoading(false);
+            toast({ title: "Payment cancelled" });
+          },
+        },
+        handler: async (resp: any) => {
+          try {
+            const { data: vData, error: vErr } = await supabase.functions.invoke(
+              "verify-razorpay-payment",
+              {
+                body: {
+                  razorpay_order_id: resp.razorpay_order_id,
+                  razorpay_payment_id: resp.razorpay_payment_id,
+                  razorpay_signature: resp.razorpay_signature,
+                  plan: selectedPlan,
+                },
+              }
+            );
+            if (vErr) throw vErr;
+            if (vData?.activated) {
+              toast({
+                title: "Payment Successful! 🎉",
+                description: `${planMeta.label} Premium is now active.`,
+              });
+              await refetch();
+            } else {
+              throw new Error(vData?.error || "Verification failed");
+            }
+          } catch (e) {
+            const msg = e instanceof Error ? e.message : "Verification failed";
+            toast({ title: "Payment verification issue", description: msg, variant: "destructive" });
+          } finally {
+            setLoading(false);
+          }
+        },
+      });
+
+      rzp.on("payment.failed", (resp: any) => {
+        setLoading(false);
+        toast({
+          title: "Payment failed",
+          description: resp?.error?.description || "Please try again.",
+          variant: "destructive",
+        });
+      });
+
+      rzp.open();
     } catch (e) {
-      console.error(e);
-      toast({ title: "Error submitting payment", description: "Please try again.", variant: "destructive" });
-    } finally {
+      const msg = e instanceof Error ? e.message : "Something went wrong";
+      toast({ title: "Error", description: msg, variant: "destructive" });
       setLoading(false);
     }
-  };
+  }, [user, selectedPlan, refetch]);
 
-  const copyUpiId = () => {
-    navigator.clipboard.writeText(UPI_ID);
-    setCopied(true);
-    toast({ title: "UPI ID copied!" });
-    setTimeout(() => setCopied(false), 2000);
-  };
+  const activeEndDate = subscription?.ends_at
+    ? new Date(subscription.ends_at).toLocaleDateString("en-IN", {
+        day: "numeric", month: "long", year: "numeric",
+      })
+    : null;
 
-  const activeEndDate = subscription?.ends_at ? new Date(subscription.ends_at).toLocaleDateString("en-IN", {
-    day: "numeric", month: "long", year: "numeric"
-  }) : null;
+  const isActive = subscription?.status === "active";
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 pb-8 p-4">
-      {/* Status Banner */}
+      {/* Status banner */}
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-        {subscription?.status === "active" ? (
+        {isActive ? (
           <Card className="border-primary/30 bg-gradient-to-r from-primary/5 to-primary/10">
             <CardContent className="p-4 flex items-center gap-3">
               <Crown className="h-8 w-8 text-primary" />
               <div>
                 <p className="font-bold text-foreground">Premium Active ✨</p>
                 <p className="text-sm text-muted-foreground">
-                  {subscription.plan.charAt(0).toUpperCase() + subscription.plan.slice(1)} plan • Valid till {activeEndDate}
+                  {subscription!.plan.charAt(0).toUpperCase() + subscription!.plan.slice(1)} plan • Valid till {activeEndDate}
                 </p>
               </div>
             </CardContent>
@@ -158,19 +186,6 @@ const Premium = () => {
         )}
       </motion.div>
 
-      {/* Pending Payment Banner */}
-      {(hasPendingPayment || upiSubmitted) && (
-        <Card className="border-yellow-500/30 bg-yellow-500/5">
-          <CardContent className="p-4 flex items-center gap-3">
-            <Clock className="h-6 w-6 text-yellow-600" />
-            <div>
-              <p className="font-semibold text-sm text-foreground">Payment Under Review</p>
-              <p className="text-xs text-muted-foreground">Your UPI payment is being verified by admin. This usually takes a few hours.</p>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
       {/* Features */}
       <Card>
         <CardHeader className="pb-3">
@@ -196,10 +211,9 @@ const Premium = () => {
         </CardContent>
       </Card>
 
-      {/* Plans & Payment - show if not active */}
-      {subscription?.status !== "active" && !hasPendingPayment && !upiSubmitted && (
+      {!isActive && (
         <>
-          {/* Plan Selection */}
+          {/* Plan selection */}
           <div className="grid gap-3">
             {(Object.entries(PLANS) as [PayablePlan, typeof PLANS[PayablePlan]][]).map(([key, plan]) => (
               <motion.div key={key} whileTap={{ scale: 0.98 }}>
@@ -224,7 +238,7 @@ const Premium = () => {
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="font-bold text-lg flex items-center">
+                      <p className="font-bold text-lg flex items-center justify-end">
                         <IndianRupee className="h-4 w-4" />{plan.price}
                       </p>
                       {"save" in plan && (
@@ -237,72 +251,24 @@ const Premium = () => {
             ))}
           </div>
 
-          {/* Payment Method Tabs */}
-          <div className="flex gap-2">
-            <Button
-              variant={paymentMethod === "upi" ? "default" : "outline"}
-              className="flex-1 h-10"
-              onClick={() => setPaymentMethod("upi")}
-            >
-              <Smartphone className="h-4 w-4 mr-2" /> UPI Payment
-            </Button>
-            <Button
-              variant={paymentMethod === "stripe" ? "default" : "outline"}
-              className="flex-1 h-10"
-              onClick={() => setPaymentMethod("stripe")}
-            >
-              <CreditCard className="h-4 w-4 mr-2" /> Card / Stripe
-            </Button>
+          {/* Pay button */}
+          <Button
+            className="w-full h-12 text-base font-semibold"
+            onClick={handlePay}
+            disabled={loading}
+          >
+            {loading ? (
+              <Loader2 className="h-5 w-5 animate-spin mr-2" />
+            ) : (
+              <ShieldCheck className="h-5 w-5 mr-2" />
+            )}
+            Pay ₹{PLANS[selectedPlan].price} Securely with Razorpay
+          </Button>
+
+          <div className="flex items-center justify-center gap-2 text-[11px] text-muted-foreground">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            <span>UPI • Cards • Net Banking • Wallets — Powered by Razorpay</span>
           </div>
-
-          {paymentMethod === "upi" ? (
-            <Card>
-              <CardContent className="p-4 space-y-4">
-                <div className="text-center space-y-2">
-                  <p className="text-sm font-semibold">Pay ₹{PLANS[selectedPlan].price} via UPI</p>
-                  <div className="flex items-center justify-center gap-2 bg-muted rounded-lg p-3">
-                    <span className="font-mono text-sm font-bold">{UPI_ID}</span>
-                    <Button size="sm" variant="ghost" className="h-7 px-2" onClick={copyUpiId}>
-                      {copied ? <CheckCircle2 className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
-                    </Button>
-                  </div>
-                  <p className="text-[11px] text-muted-foreground">
-                    Open any UPI app (GPay, PhonePe, Paytm), pay ₹{PLANS[selectedPlan].price} to the above UPI ID, then enter the UTR/Transaction ID below.
-                  </p>
-                </div>
-
-                <div className="space-y-2">
-                  <Input
-                    placeholder="Enter UTR / Transaction ID"
-                    value={utrNumber}
-                    onChange={(e) => setUtrNumber(e.target.value)}
-                    className="text-center font-mono"
-                  />
-                  <Button
-                    className="w-full h-11"
-                    onClick={handleUpiSubmit}
-                    disabled={loading || !utrNumber.trim()}
-                  >
-                    {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />}
-                    Submit Payment for Verification
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ) : (
-            <Button
-              className="w-full h-12 text-base"
-              onClick={handleStripeCheckout}
-              disabled={loading}
-            >
-              {loading ? (
-                <Loader2 className="h-5 w-5 animate-spin mr-2" />
-              ) : (
-                <CreditCard className="h-5 w-5 mr-2" />
-              )}
-              Pay ₹{PLANS[selectedPlan].price} securely with Stripe
-            </Button>
-          )}
 
           <p className="text-[10px] text-center text-muted-foreground">
             By subscribing, you agree to our{" "}
