@@ -9,9 +9,10 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   ArrowLeft, Crown, Calendar, IndianRupee, ReceiptText, CheckCircle2,
-  Clock, XCircle, Sparkles, ShieldCheck,
+  Clock, XCircle, Sparkles, ShieldCheck, Download,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import jsPDF from "jspdf";
 
 interface PaymentRow {
   id: string;
