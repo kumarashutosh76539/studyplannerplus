@@ -356,32 +356,45 @@ const PremiumHistory = () => {
               <p className="text-xs text-muted-foreground">Your renewal history will appear here</p>
             </div>
           ) : (
-            payments.map((p) => (
-              <motion.div
-                key={p.id}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="border rounded-lg p-3 hover:bg-muted/30 transition-colors"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <p className="font-semibold text-sm">{planLabel(p.plan)} Plan</p>
-                      {statusBadge(p.status)}
+            payments.map((p) => {
+              const isPaid = p.status === "approved" || p.status === "active";
+              return (
+                <motion.div
+                  key={p.id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="border rounded-lg p-3 hover:bg-muted/30 transition-colors"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="font-semibold text-sm">{planLabel(p.plan)} Plan</p>
+                        {statusBadge(p.status)}
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-1">{formatDateTime(p.created_at)}</p>
+                      {p.utr_number && (
+                        <p className="text-[10px] text-muted-foreground mt-1 font-mono truncate">
+                          Txn: {p.utr_number}
+                        </p>
+                      )}
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1">{formatDateTime(p.created_at)}</p>
-                    {p.utr_number && (
-                      <p className="text-[10px] text-muted-foreground mt-1 font-mono truncate">
-                        Txn: {p.utr_number}
-                      </p>
-                    )}
+                    <p className="font-bold text-base flex items-center shrink-0">
+                      <IndianRupee className="h-3.5 w-3.5" />{p.amount}
+                    </p>
                   </div>
-                  <p className="font-bold text-base flex items-center shrink-0">
-                    <IndianRupee className="h-3.5 w-3.5" />{p.amount}
-                  </p>
-                </div>
-              </motion.div>
-            ))
+                  {isPaid && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => downloadReceipt(p)}
+                      className="w-full mt-3 h-8 gap-1.5 text-xs"
+                    >
+                      <Download className="h-3.5 w-3.5" /> Download Receipt
+                    </Button>
+                  )}
+                </motion.div>
+              );
+            })
           )}
         </CardContent>
       </Card>
