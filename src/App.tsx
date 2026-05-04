@@ -8,6 +8,7 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import InstallPWA from "@/components/InstallPWA";
 import AppLayout from "@/components/AppLayout";
+import SubscriptionGuard from "@/components/SubscriptionGuard";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import ExamSetup from "./pages/ExamSetup";
@@ -56,7 +57,9 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 const ProtectedWithLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <ProtectedRoute>
-      <AppLayout>{children}</AppLayout>
+      <AppLayout>
+        <SubscriptionGuard>{children}</SubscriptionGuard>
+      </AppLayout>
     </ProtectedRoute>
   );
 };
