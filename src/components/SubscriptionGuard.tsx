@@ -1,0 +1,84 @@
+import { useLocation, Navigate } from "react-router-dom";
+import { useSubscription } from "@/hooks/useSubscription";
+import { Crown, Lock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { useNavigate } from "react-router-dom";
+
+// Routes always accessible even when trial expired / not premium
+const ALLOWED_WHEN_EXPIRED = [
+  "/premium",
+  "/premium/history",
+  "/profile",
+  "/contact",
+  "/privacy-policy",
+  "/terms",
+  "/refund-policy",
+  "/faq",
+];
+
+const SubscriptionGuard = ({ children }: { children: React.ReactNode }) => {
+  const { isPremium, loading, isExpired, hasPendingPayment } = useSubscription();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="h-8 w-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  const isAllowedRoute = ALLOWED_WHEN_EXPIRED.some(
+    (p) => location.pathname === p || location.pathname.startsWith(p + "/")
+  );
+
+  // Block access if not premium AND not in trial AND route is gated
+  if (!isPremium && !isAllowedRoute) {
+    // If they have a pending payment, show pending screen
+    if (hasPendingPayment) {
+      return (
+        <div className="p-4 max-w-md mx-auto mt-8">
+          <Card className="border-yellow-500/30">
+            <CardContent className="p-6 text-center space-y-4">
+              <Crown className="h-12 w-12 text-yellow-500 mx-auto" />
+              <h2 className="text-xl font-bold">Payment Under Review</h2>
+              <p className="text-sm text-muted-foreground">
+                Your premium will activate as soon as the payment is verified.
+              </p>
+              <Button onClick={() => navigate("/premium/history")} variant="outline" className="w-full">
+                View Payment Status
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      );
+    }
+
+    return (
+      <div className="p-4 max-w-md mx-auto mt-8">
+        <Card className="border-primary/30">
+          <CardContent className="p-6 text-center space-y-4">
+            <Lock className="h-12 w-12 text-primary mx-auto" />
+            <h2 className="text-xl font-bold">
+              {isExpired ? "Trial Expired" : "Premium Required"}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {isExpired
+                ? "Your 3-day free trial has ended. Upgrade to Premium to continue using StudyPlanner+."
+                : "This feature requires an active Premium subscription."}
+            </p>
+            <Button onClick={() => navigate("/premium")} className="w-full gap-2">
+              <Crown className="h-4 w-4" /> Upgrade to Premium
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+};
+
+export default SubscriptionGuard;
