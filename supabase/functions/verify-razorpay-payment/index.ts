@@ -112,6 +112,94 @@ serve(async (req) => {
       admin_note: `Razorpay order ${razorpay_order_id}`,
     });
 
+    // Send premium confirmation email (best-effort, don't block activation)
+    try {
+      const { data: userData } = await admin.auth.admin.getUserById(userId);
+      const email = userData?.user?.email;
+      const fullName =
+        (userData?.user?.user_metadata as any)?.full_name ||
+        email?.split("@")[0] ||
+        "there";
+
+      if (email) {
+        const planLabel =
+          plan === "monthly" ? "Monthly (30 Days)"
+          : plan === "quarterly" ? "Quarterly (90 Days)"
+          : "Yearly (365 Days)";
+        const fmt = (d: Date) =>
+          d.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+
+        const html = `
+<!DOCTYPE html>
+<html><body style="margin:0;background:#f5f6fa;font-family:Arial,sans-serif;color:#222;">
+  <div style="max-width:560px;margin:0 auto;background:#fff;">
+    <div style="background:#4f46e5;padding:32px 28px;color:#fff;">
+      <h1 style="margin:0;font-size:24px;">StudyPlanner+ Premium</h1>
+      <p style="margin:6px 0 0;opacity:.9;font-size:14px;">Welcome aboard, ${fullName}! 🎉</p>
+    </div>
+    <div style="padding:28px;">
+      <p style="font-size:15px;line-height:1.6;">
+        Your premium subscription is now <b style="color:#16a34a;">active</b>. Here are the details:
+      </p>
+      <table style="width:100%;border-collapse:collapse;margin:18px 0;font-size:14px;">
+        <tr><td style="padding:10px 0;color:#666;border-bottom:1px solid #eee;">Plan</td>
+            <td style="padding:10px 0;text-align:right;font-weight:600;border-bottom:1px solid #eee;">${planLabel}</td></tr>
+        <tr><td style="padding:10px 0;color:#666;border-bottom:1px solid #eee;">Amount Paid</td>
+            <td style="padding:10px 0;text-align:right;font-weight:600;border-bottom:1px solid #eee;">₹${PLANS[plan].amount}</td></tr>
+        <tr><td style="padding:10px 0;color:#666;border-bottom:1px solid #eee;">Started On</td>
+            <td style="padding:10px 0;text-align:right;font-weight:600;border-bottom:1px solid #eee;">${fmt(now)}</td></tr>
+        <tr><td style="padding:10px 0;color:#666;border-bottom:1px solid #eee;">Expires On</td>
+            <td style="padding:10px 0;text-align:right;font-weight:600;border-bottom:1px solid #eee;">${fmt(endsAt)}</td></tr>
+        <tr><td style="padding:10px 0;color:#666;">Transaction ID</td>
+            <td style="padding:10px 0;text-align:right;font-family:monospace;font-size:12px;">${razorpay_payment_id}</td></tr>
+      </table>
+      <div style="background:#eef2ff;border-radius:10px;padding:16px;margin:16px 0;">
+        <p style="margin:0 0 8px;font-weight:600;color:#4f46e5;">What's unlocked:</p>
+        <ul style="margin:0;padding-left:20px;font-size:13px;line-height:1.7;color:#444;">
+          <li>Unlimited AI study plans &amp; mock tests</li>
+          <li>Personalized daily quizzes &amp; doubt solver</li>
+          <li>Flashcards, weak-topic insights, full analytics</li>
+          <li>Priority support</li>
+        </ul>
+      </div>
+      <div style="text-align:center;margin:24px 0 8px;">
+        <a href="https://studyplannerplus.lovable.app/premium/history"
+           style="background:#4f46e5;color:#fff;text-decoration:none;padding:12px 24px;border-radius:10px;font-weight:600;display:inline-block;">
+           View Premium History
+        </a>
+      </div>
+      <p style="font-size:12px;color:#888;margin-top:24px;text-align:center;">
+        Need help? Reply to this email or visit our contact page.<br/>
+        Thank you for choosing StudyPlanner+.
+      </p>
+    </div>
+  </div>
+</body></html>`;
+
+        const resendKey = Deno.env.get("RESEND_API_KEY");
+        if (resendKey) {
+          const r = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${resendKey}`,
+            },
+            body: JSON.stringify({
+              from: "StudyPlanner+ <noreply@studyplannerplus.online>",
+              to: [email],
+              subject: `🎉 Premium Activated — ${planLabel}`,
+              html,
+            }),
+          });
+          if (!r.ok) {
+            console.warn("Premium email send failed:", await r.text());
+          }
+        }
+      }
+    } catch (mailErr) {
+      console.warn("Premium email skipped:", mailErr);
+    }
+
     return new Response(JSON.stringify({ activated: true }), {
       status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
