@@ -9,7 +9,7 @@ import {
   CheckCircle2, Clock, BarChart3, Zap, BookMarked, MessageCircle,
   Trophy, CalendarDays, ArrowRight, Star, Shield, Smartphone,
   ChevronDown, Users, TrendingUp, Lightbulb, FileText, Timer,
-  HelpCircle
+  HelpCircle, Languages, UserPlus, ListChecks, Rocket, PlayCircle
 } from "lucide-react";
 
 interface BeforeInstallPromptEvent extends Event {
