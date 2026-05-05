@@ -68,6 +68,13 @@ const Index = () => {
   const navigate = useNavigate();
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isStandalone, setIsStandalone] = useState(false);
+  const [lang, setLang] = useState<"en" | "hi">(() => (localStorage.getItem("landing_lang") as "en" | "hi") || "en");
+  const t = (en: string, hi: string) => (lang === "hi" ? hi : en);
+  const toggleLang = () => {
+    const next = lang === "en" ? "hi" : "en";
+    setLang(next);
+    localStorage.setItem("landing_lang", next);
+  };
 
   useEffect(() => {
     if (!loading && user) navigate("/dashboard");
