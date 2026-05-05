@@ -1,9 +1,10 @@
-import { useLocation, Navigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { useSubscription } from "@/hooks/useSubscription";
 import { Crown, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
+import ExpiredTrialLockScreen from "@/components/ExpiredTrialLockScreen";
 
 // Routes always accessible even when trial expired / not premium
 const ALLOWED_WHEN_EXPIRED = [
