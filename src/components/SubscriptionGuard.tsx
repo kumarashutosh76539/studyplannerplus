@@ -1,9 +1,10 @@
-import { useLocation, Navigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { useSubscription } from "@/hooks/useSubscription";
 import { Crown, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
+import ExpiredTrialLockScreen from "@/components/ExpiredTrialLockScreen";
 
 // Routes always accessible even when trial expired / not premium
 const ALLOWED_WHEN_EXPIRED = [
@@ -36,7 +37,11 @@ const SubscriptionGuard = ({ children }: { children: React.ReactNode }) => {
 
   // Block access if not premium AND not in trial AND route is gated
   if (!isPremium && !isAllowedRoute) {
-    // If they have a pending payment, show pending screen
+    // Expired trial → rich lock screen with their data + upcoming blurred
+    if (isExpired) {
+      return <ExpiredTrialLockScreen pendingPayment={hasPendingPayment} />;
+    }
+
     if (hasPendingPayment) {
       return (
         <div className="p-4 max-w-md mx-auto mt-8">
@@ -61,13 +66,9 @@ const SubscriptionGuard = ({ children }: { children: React.ReactNode }) => {
         <Card className="border-primary/30">
           <CardContent className="p-6 text-center space-y-4">
             <Lock className="h-12 w-12 text-primary mx-auto" />
-            <h2 className="text-xl font-bold">
-              {isExpired ? "Trial Expired" : "Premium Required"}
-            </h2>
+            <h2 className="text-xl font-bold">Premium Required</h2>
             <p className="text-sm text-muted-foreground">
-              {isExpired
-                ? "Your 3-day free trial has ended. Upgrade to Premium to continue using StudyPlanner+."
-                : "This feature requires an active Premium subscription."}
+              This feature requires an active Premium subscription.
             </p>
             <Button onClick={() => navigate("/premium")} className="w-full gap-2">
               <Crown className="h-4 w-4" /> Upgrade to Premium
