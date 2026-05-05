@@ -242,6 +242,95 @@ const Index = () => {
         </div>
       </section>
 
+      {/* How This App Works — Student-friendly Explainer (Bilingual) */}
+      <AnimatedSection className="py-12 md:py-20 max-w-5xl mx-auto px-4">
+        <div className="text-center mb-10 md:mb-14">
+          <motion.span variants={fadeUp} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary/10 text-secondary text-xs font-bold mb-3">
+            <PlayCircle className="w-3 h-3" /> {t("How It Works", "यह ऐप कैसे काम करता है")}
+          </motion.span>
+          <motion.h2 variants={fadeUp} className="text-2xl md:text-4xl font-display font-black text-foreground mb-3 leading-tight">
+            {t("Your Smart Study Buddy in 4 Easy Steps", "4 आसान स्टेप्स में आपका स्मार्ट स्टडी पार्टनर")}
+          </motion.h2>
+          <motion.p variants={fadeUp} className="text-muted-foreground text-sm md:text-base max-w-xl mx-auto leading-relaxed">
+            {t(
+              "No coaching needed. Sign up, pick your exam, and let AI build a complete study plan just for you.",
+              "किसी कोचिंग की ज़रूरत नहीं। साइन अप करें, अपनी परीक्षा चुनें और AI से अपनी पूरी स्टडी प्लान बनवाएँ।"
+            )}
+          </motion.p>
+        </div>
+
+        <motion.div variants={stagger} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+          {[
+            {
+              icon: UserPlus,
+              en: { title: "1. Sign Up Free", desc: "Create your free account in 30 seconds with email or phone." },
+              hi: { title: "1. फ्री साइन अप", desc: "ईमेल या फ़ोन से 30 सेकंड में फ्री अकाउंट बनाएँ।" },
+            },
+            {
+              icon: GraduationCap,
+              en: { title: "2. Pick Your Exam", desc: "Choose from JEE, NEET, UPSC, SSC and 15+ more — set exam date & study hours." },
+              hi: { title: "2. अपनी परीक्षा चुनें", desc: "JEE, NEET, UPSC, SSC और 15+ परीक्षाओं में से चुनें — डेट और घंटे सेट करें।" },
+            },
+            {
+              icon: Brain,
+              en: { title: "3. Get AI Plan", desc: "AI builds a complete syllabus and a day-wise schedule made just for you." },
+              hi: { title: "3. AI प्लान पाएँ", desc: "AI आपके लिए पूरा सिलेबस और रोज़ाना का स्टडी शेड्यूल बनाता है।" },
+            },
+            {
+              icon: Rocket,
+              en: { title: "4. Study & Win", desc: "Read notes, give daily quizzes & mock tests, track streaks — crack the exam." },
+              hi: { title: "4. पढ़ें और जीतें", desc: "नोट्स पढ़ें, डेली क्विज़ और मॉक टेस्ट दें, स्ट्रीक बनाएँ — परीक्षा क्रैक करें।" },
+            },
+          ].map((s, i) => {
+            const c = lang === "hi" ? s.hi : s.en;
+            return (
+              <motion.div key={i} variants={fadeUp} custom={i}
+                className="relative bg-card rounded-2xl p-5 border border-border/50 shadow-sm hover:shadow-lg hover:border-primary/30 transition-all"
+              >
+                <div className="absolute -top-3 -right-3 w-8 h-8 rounded-full gradient-primary flex items-center justify-center shadow-md">
+                  <span className="text-xs font-black text-primary-foreground">{i + 1}</span>
+                </div>
+                <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center mb-3">
+                  <s.icon className="h-6 w-6 text-primary" />
+                </div>
+                <h3 className="font-display font-bold text-foreground text-base mb-1.5">{c.title}</h3>
+                <p className="text-muted-foreground text-xs md:text-sm leading-relaxed">{c.desc}</p>
+              </motion.div>
+            );
+          })}
+        </motion.div>
+
+        {/* Benefits strip */}
+        <motion.div variants={fadeUp} className="mt-10 bg-gradient-to-br from-primary/5 via-card to-secondary/5 rounded-2xl p-5 md:p-8 border border-border/50">
+          <h3 className="font-display font-bold text-foreground text-lg md:text-xl mb-4 text-center">
+            {t("Why students love StudyPlanner+", "स्टूडेंट्स को StudyPlanner+ क्यों पसंद है")}
+          </h3>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {[
+              { en: "Saves 4+ hours daily — no more planning, just studying", hi: "रोज़ 4+ घंटे बचाएँ — प्लानिंग की चिंता छोड़ें, बस पढ़ें" },
+              { en: "Personalized for your exam, your pace, your timing", hi: "आपकी परीक्षा, आपकी रफ़्तार और टाइमिंग के हिसाब से" },
+              { en: "Daily quizzes lock the topic — you remember more", hi: "डेली क्विज़ टॉपिक पक्का करते हैं — ज़्यादा याद रहता है" },
+              { en: "Mock tests just like the real exam — practice fearlessly", hi: "असली परीक्षा जैसे मॉक टेस्ट — डरकर नहीं, आत्मविश्वास से तैयारी" },
+              { en: "AI doubt solver 24/7 — no question goes unanswered", hi: "24/7 AI डाउट सॉल्वर — हर सवाल का जवाब मिलेगा" },
+              { en: "Works on any phone, even offline as a free app", hi: "किसी भी फ़ोन पर चले — ऑफ़लाइन भी, फ्री ऐप की तरह" },
+            ].map((b, i) => (
+              <div key={i} className="flex items-start gap-2.5 text-sm">
+                <CheckCircle2 className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
+                <span className="text-foreground/90 leading-relaxed">{lang === "hi" ? b.hi : b.en}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 text-center">
+            <Button onClick={() => navigate("/auth")} size="lg" className="h-12 px-8 text-base font-display font-bold rounded-xl shadow-lg gap-2">
+              <Sparkles className="h-5 w-5" /> {t("Try It Free Now", "अभी फ्री में आज़माएँ")} <ArrowRight className="h-4 w-4" />
+            </Button>
+            <p className="text-[11px] text-muted-foreground mt-2">
+              {t("3-day free trial · No credit card", "3 दिन का फ्री ट्रायल · कोई कार्ड नहीं चाहिए")}
+            </p>
+          </div>
+        </motion.div>
+      </AnimatedSection>
+
       {/* Stats Bar */}
       <AnimatedSection className="py-8 md:py-10 border-y border-border/50 bg-card/50">
         <div className="max-w-4xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-6">
