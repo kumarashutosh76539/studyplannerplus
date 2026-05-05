@@ -164,13 +164,23 @@ const Index = () => {
           <span className="font-display font-extrabold text-[17px] gradient-text tracking-tight">StudyPlanner+</span>
         </div>
         <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={toggleLang}
+            className="h-9 px-3 text-xs font-bold rounded-xl gap-1.5"
+            aria-label="Change language"
+          >
+            <Languages className="h-3.5 w-3.5" />
+            {lang === "en" ? "हिं" : "EN"}
+          </Button>
           {deferredPrompt && !isStandalone && (
             <Button variant="outline" size="sm" onClick={handleInstall} className="h-9 px-3 text-xs font-bold rounded-xl gap-1.5 hidden sm:inline-flex">
-              <Download className="h-3.5 w-3.5" /> Install App
+              <Download className="h-3.5 w-3.5" /> {t("Install App", "ऐप इंस्टॉल करें")}
             </Button>
           )}
           <Button onClick={() => navigate("/auth")} size="sm" className="h-9 px-4 text-sm font-bold rounded-xl">
-            Sign In
+            {t("Sign In", "साइन इन")}
           </Button>
         </div>
       </header>
