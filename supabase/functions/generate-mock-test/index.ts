@@ -37,21 +37,100 @@ function makeCacheKey(exam: string, topics: string[], subjects: string[], medium
   return `mock_test:${(exam || "").trim().toLowerCase()}|${subStr}|${topicStr}|${(medium || "").trim().toLowerCase()}`;
 }
 
-function validateAndDeduplicateQuestions(questions: any[]): any[] {
+function tokenize(s: string): Set<string> {
+  return new Set(
+    (s || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(w => w.length > 2)
+  );
+}
+function jaccard(a: Set<string>, b: Set<string>): number {
+  if (!a.size || !b.size) return 0;
+  let inter = 0;
+  for (const t of a) if (b.has(t)) inter++;
+  return inter / (a.size + b.size - inter);
+}
+
+function validateAndDeduplicateQuestions(questions: any[], expectedOptions = 5): any[] {
   if (!Array.isArray(questions)) return [];
-  const seen = new Set<string>();
   const validated: any[] = [];
+  const tokenSets: Set<string>[] = [];
   for (const q of questions) {
-    if (!q.question || !Array.isArray(q.options) || q.options.length < 4) continue;
+    if (!q.question || !Array.isArray(q.options) || q.options.length !== expectedOptions) continue;
     if (typeof q.correct !== "number" || q.correct < 0 || q.correct >= q.options.length) continue;
-    const normalized = q.question.trim().toLowerCase().replace(/\s+/g, " ");
-    if (seen.has(normalized)) continue;
-    seen.add(normalized);
+    if (q.options.some((o: string) => !o || !o.trim())) continue;
     const optSet = new Set(q.options.map((o: string) => o.trim().toLowerCase()));
     if (optSet.size < q.options.length) continue;
-    validated.push({ question: q.question, options: q.options, correct: q.correct, explanation: q.explanation || "", topic: q.topic || "" });
+    const tks = tokenize(q.question);
+    let dup = false;
+    for (const prev of tokenSets) {
+      if (jaccard(tks, prev) > 0.6) { dup = true; break; }
+    }
+    if (dup) continue;
+    tokenSets.push(tks);
+    validated.push({
+      question: q.question.trim(),
+      options: q.options.map((o: string) => o.trim()),
+      correct: q.correct,
+      explanation: (q.explanation || "").trim(),
+      topic: q.topic || "",
+    });
   }
   return validated;
+}
+
+async function verifyAnswers(questions: any[], langInstruction: string): Promise<any[]> {
+  if (!questions.length) return questions;
+  const payload = questions.map((q, i) => ({ id: i, question: q.question, options: q.options }));
+  try {
+    const resp = await callAI({
+      model: "google/gemini-2.5-flash",
+      messages: [
+        { role: "system", content: `You are a strict fact-checker for MCQ exam questions. ${langInstruction} For EACH question, identify the SINGLE factually correct option index (0-based). If the only correct option is "None of the above", return that index. If NO option is correct, return correct=-1.` },
+        { role: "user", content: `Verify the correct answer for each MCQ:\n${JSON.stringify(payload)}` },
+      ],
+      tools: [{
+        type: "function",
+        function: {
+          name: "return_verified_answers",
+          description: "Return verified correct index per question",
+          parameters: {
+            type: "object",
+            properties: {
+              answers: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: { id: { type: "number" }, correct: { type: "number" } },
+                  required: ["id", "correct"],
+                  additionalProperties: false,
+                },
+              },
+            },
+            required: ["answers"],
+            additionalProperties: false,
+          },
+        },
+      }],
+      tool_choice: { type: "function", function: { name: "return_verified_answers" } },
+    });
+    const data = await resp.json();
+    const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
+    if (!toolCall) return questions;
+    const parsed = JSON.parse(toolCall.function.arguments);
+    const map = new Map<number, number>();
+    for (const a of parsed.answers || []) map.set(a.id, a.correct);
+    const out: any[] = [];
+    for (let i = 0; i < questions.length; i++) {
+      const v = map.get(i);
+      if (v === undefined) { out.push(questions[i]); continue; }
+      if (v === -1) continue;
+      if (v < 0 || v >= questions[i].options.length) { out.push(questions[i]); continue; }
+      out.push({ ...questions[i], correct: v });
+    }
+    return out;
+  } catch (e) {
+    console.error("verifyAnswers error:", e);
+    return questions;
+  }
 }
 
 serve(async (req) => {
@@ -91,94 +170,107 @@ serve(async (req) => {
 
     const topicList = topics.map((t: string, i: number) => `${i + 1}. ${t} (${subjects[i] || "General"})`).join("\n");
 
-    const response = await callAI({
-      model: "google/gemini-2.5-flash",
-      messages: [
-        {
-          role: "system",
-          content: `You are an expert question paper setter for Indian competitive exams — specifically SSC CGL, SSC CHSL, Railway RRB NTPC, RRB Group D, and similar government exams. ${langInstruction}
+    const TARGET = 30;
+    const MAX_ROUNDS = 3;
+
+    async function generateBatch(needed: number, exclude: string[]): Promise<any[]> {
+      const exclusionBlock = exclude.length
+        ? `\n\nDO NOT repeat or paraphrase any of these already-generated questions:\n${exclude.slice(0, 40).map((q, i) => `${i + 1}. ${q}`).join("\n")}`
+        : "";
+      const response = await callAI({
+        model: "google/gemini-2.5-flash",
+        messages: [
+          {
+            role: "system",
+            content: `You are an expert question paper setter for Indian competitive exams — specifically SSC CGL, SSC CHSL, Railway RRB NTPC, RRB Group D, and similar government exams. ${langInstruction}
 
 ABSOLUTE RULES — VIOLATIONS ARE UNACCEPTABLE:
-1. Every question MUST have EXACTLY ONE correct answer — triple-check factual accuracy
+1. Every question MUST have EXACTLY ONE factually correct answer — triple-check
 2. The "correct" field must be the 0-based index of the ACTUALLY correct option
 3. NEVER mark a wrong answer as correct — if unsure, use well-established facts only
 4. All 5 options must be UNIQUE and DIFFERENT from each other
-5. No two questions should test the same fact, concept, or piece of information
-6. The explanation must clearly state why the marked answer is correct and briefly why others are wrong
-7. Distribute correct answers randomly — don't cluster them on one option index
-8. The 5th option should be "None of the above" — make it correct for 3-4 questions
-9. DO NOT include any hints or clues in the question that give away the answer
-10. For numerical/factual questions, VERIFY the answer before outputting`
-        },
-        {
-          role: "user",
-          content: `Generate a MOCK TEST with exactly 30 UNIQUE MCQ questions.
+5. No two questions should test the same fact, concept, or be paraphrases of each other
+6. The 5th option should be "None of the above"
+7. Distribute correct answers randomly across indices
+8. Return EXACTLY the requested number of questions — count them before responding`
+          },
+          {
+            role: "user",
+            content: `Generate EXACTLY ${needed} UNIQUE MCQ questions for a MOCK TEST.
 
 **Exam Pattern:** ${examName}
 **Today's Topics:**
 ${topicList}
 
 REQUIREMENTS:
-1. EXACTLY 30 questions distributed across all topics — no repeated questions
+1. Return EXACTLY ${needed} questions — count them before responding
 2. Each question MUST have exactly 5 options, 5th being "None of the above"
-3. Questions should look identical to real SSC/Railway previous year papers
-4. Difficulty: 10 easy + 12 medium + 8 hard
-5. Mix formats: direct factual, statement-based (I, II, III), match-the-following, assertion-reason
-6. Each question MUST have a detailed explanation (2-3 sentences)
-7. "None of the above" should be correct for 3-4 questions
-8. EVERY "correct" index MUST point to the actually correct answer — DOUBLE CHECK
-9. Each question must test a DIFFERENT concept — NO similar/repeated questions
+3. Mix difficulty: easy/medium/hard
+4. Each question MUST have a detailed explanation (2-3 sentences)
+5. Each question must test a DIFFERENT concept — NO similar/repeated/paraphrased questions
+6. EVERY "correct" index MUST point to the actually correct answer — verify each${exclusionBlock}
 
 ${langInstruction}`
-        }
-      ],
-      tools: [{
-        type: "function",
-        function: {
-          name: "return_mock_test",
-          description: "Return 30 unique MCQ questions with verified correct answers",
-          parameters: {
-            type: "object",
-            properties: {
-              questions: {
-                type: "array",
-                items: {
-                  type: "object",
-                  properties: {
-                    question: { type: "string" },
-                    options: { type: "array", items: { type: "string" }, minItems: 5, maxItems: 5 },
-                    correct: { type: "number", description: "0-indexed correct option (0-4) — MUST be factually verified" },
-                    explanation: { type: "string" },
-                    topic: { type: "string", description: "Which topic this question belongs to" }
-                  },
-                  required: ["question", "options", "correct", "explanation", "topic"],
-                  additionalProperties: false
-                }
-              }
-            },
-            required: ["questions"],
-            additionalProperties: false
           }
-        }
-      }],
-      tool_choice: { type: "function", function: { name: "return_mock_test" } }
-    });
+        ],
+        tools: [{
+          type: "function",
+          function: {
+            name: "return_mock_test",
+            description: `Return exactly ${needed} unique MCQ questions with verified correct answers`,
+            parameters: {
+              type: "object",
+              properties: {
+                questions: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    properties: {
+                      question: { type: "string" },
+                      options: { type: "array", items: { type: "string" }, minItems: 5, maxItems: 5 },
+                      correct: { type: "number" },
+                      explanation: { type: "string" },
+                      topic: { type: "string" }
+                    },
+                    required: ["question", "options", "correct", "explanation", "topic"],
+                    additionalProperties: false
+                  }
+                }
+              },
+              required: ["questions"],
+              additionalProperties: false
+            }
+          }
+        }],
+        tool_choice: { type: "function", function: { name: "return_mock_test" } }
+      });
 
-    const aiData = await response.json();
-    const toolCall = aiData.choices?.[0]?.message?.tool_calls?.[0];
-    let quizData;
-    if (toolCall) {
-      quizData = JSON.parse(toolCall.function.arguments);
-    } else {
-      const content = aiData.choices?.[0]?.message?.content || "{}";
-      const jsonMatch = content.match(/\{[\s\S]*\}/);
-      quizData = jsonMatch ? JSON.parse(jsonMatch[0]) : { questions: [] };
+      const aiData = await response.json();
+      const toolCall = aiData.choices?.[0]?.message?.tool_calls?.[0];
+      let parsed: any;
+      if (toolCall) parsed = JSON.parse(toolCall.function.arguments);
+      else {
+        const content = aiData.choices?.[0]?.message?.content || "{}";
+        const jsonMatch = content.match(/\{[\s\S]*\}/);
+        parsed = jsonMatch ? JSON.parse(jsonMatch[0]) : { questions: [] };
+      }
+      return parsed.questions || [];
     }
 
-    quizData.questions = validateAndDeduplicateQuestions(quizData.questions);
+    let collected: any[] = [];
+    for (let round = 0; round < MAX_ROUNDS && collected.length < TARGET; round++) {
+      const need = TARGET - collected.length;
+      const raw = await generateBatch(need + 5, collected.map((q: any) => q.question));
+      const merged = validateAndDeduplicateQuestions([...collected, ...raw], 5);
+      collected = merged.slice(0, TARGET);
+    }
 
-    // --- Store in cache ---
-    if (quizData.questions.length > 0) {
+    collected = await verifyAnswers(collected, langInstruction);
+    collected = collected.slice(0, TARGET);
+
+    const quizData = { questions: collected };
+
+    if (quizData.questions.length >= TARGET) {
       const { error: cacheErr } = await supabase.from("ai_content_cache").upsert({
         cache_key: cacheKey,
         content_type: "mock_test",
