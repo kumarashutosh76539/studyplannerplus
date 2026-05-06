@@ -266,9 +266,37 @@ const AdminPayments = () => {
                           <span className="text-xs text-muted-foreground">DOB: {new Date(p.user_dob).toLocaleDateString("en-IN")}</span>
                         </div>
                       )}
-                      <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
-                        <span>Joined: {p.user_joined ? new Date(p.user_joined).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "N/A"}</span>
-                        <span>Exams: {p.exams_count}</span>
+                      <div className="flex items-center gap-3 flex-wrap text-[10px] text-muted-foreground">
+                        <span>Joined: {p.user_joined ? new Date(p.user_joined).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "N/A"}</span>
+                        <span className="flex items-center gap-1"><BookOpen className="h-2.5 w-2.5" />{p.exams_count} exam{p.exams_count === 1 ? "" : "s"}</span>
+                        <span className="flex items-center gap-1"><Activity className="h-2.5 w-2.5" />{p.tasks_completed ?? 0} tasks done</span>
+                      </div>
+                      {p.exam_names && p.exam_names.length > 0 && (
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {p.exam_names.slice(0, 4).map((name, idx) => (
+                            <Badge key={idx} variant="outline" className="text-[9px] py-0 px-1.5 h-4">{name}</Badge>
+                          ))}
+                          {p.exam_names.length > 4 && (
+                            <Badge variant="outline" className="text-[9px] py-0 px-1.5 h-4">+{p.exam_names.length - 4}</Badge>
+                          )}
+                        </div>
+                      )}
+                      <div className="flex items-center gap-3 flex-wrap text-[10px] text-muted-foreground pt-1 border-t border-border/50">
+                        <span className="flex items-center gap-1">
+                          <CreditCard className="h-2.5 w-2.5" />
+                          {p.payment_count ?? 0} paid · ₹{(p.total_spent ?? 0).toLocaleString()}
+                        </span>
+                        {p.sub_status && (
+                          <span className="flex items-center gap-1">
+                            <Clock className="h-2.5 w-2.5" />
+                            <Badge variant={p.sub_status === "active" ? "default" : "secondary"} className="text-[9px] py-0 px-1.5 h-4 capitalize">
+                              {p.sub_status} {p.sub_plan ? `· ${p.sub_plan}` : ""}
+                            </Badge>
+                            {p.sub_ends_at && p.sub_status === "active" && (
+                              <span>till {new Date(p.sub_ends_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
+                            )}
+                          </span>
+                        )}
                       </div>
                     </div>
 
