@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
-import { Check, X, Loader2, IndianRupee, Search, User, Phone, Mail, Calendar } from "lucide-react";
+import { Check, X, Loader2, IndianRupee, Search, User, Phone, Mail, Calendar, BookOpen, Activity, CreditCard, Clock } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 interface PaymentRequest {
@@ -24,6 +24,13 @@ interface PaymentRequest {
   user_dob?: string | null;
   user_joined?: string | null;
   exams_count?: number;
+  exam_names?: string[];
+  total_spent?: number;
+  payment_count?: number;
+  sub_status?: string | null;
+  sub_plan?: string | null;
+  sub_ends_at?: string | null;
+  tasks_completed?: number;
 }
 
 const PLAN_DAYS: Record<string, number> = { monthly: 30, quarterly: 90, yearly: 365 };
