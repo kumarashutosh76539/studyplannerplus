@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
-import { Check, X, Loader2, IndianRupee, Search, User, Phone, Mail, Calendar } from "lucide-react";
+import { Check, X, Loader2, IndianRupee, Search, User, Phone, Mail, Calendar, BookOpen, Activity, CreditCard, Clock } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 interface PaymentRequest {
@@ -24,6 +24,13 @@ interface PaymentRequest {
   user_dob?: string | null;
   user_joined?: string | null;
   exams_count?: number;
+  exam_names?: string[];
+  total_spent?: number;
+  payment_count?: number;
+  sub_status?: string | null;
+  sub_plan?: string | null;
+  sub_ends_at?: string | null;
+  tasks_completed?: number;
 }
 
 const PLAN_DAYS: Record<string, number> = { monthly: 30, quarterly: 90, yearly: 365 };
@@ -50,19 +57,53 @@ const AdminPayments = () => {
         .from("profiles")
         .select("user_id, full_name, phone_number, date_of_birth, created_at")
         .in("user_id", userIds);
-      
-      // Fetch exam counts per user
+
+      // Fetch all exams (with names) per user
       const { data: exams } = await supabase
         .from("exams")
-        .select("user_id")
+        .select("user_id, exam_name")
         .in("user_id", userIds);
-      
+
+      // Fetch all payments per user (for total spent + count)
+      const { data: allPayments } = await supabase
+        .from("payment_requests")
+        .select("user_id, amount, status")
+        .in("user_id", userIds);
+
+      // Fetch subscriptions per user
+      const { data: subs } = await supabase
+        .from("subscriptions")
+        .select("user_id, status, plan, ends_at")
+        .in("user_id", userIds);
+
+      // Fetch tasks completed per user
+      const { data: tasks } = await supabase
+        .from("daily_tasks")
+        .select("user_id")
+        .in("user_id", userIds)
+        .eq("status", "completed");
+
       const profileMap = new Map((profiles || []).map((p: any) => [p.user_id, p]));
+      const examNameMap = new Map<string, string[]>();
       const examCounts = new Map<string, number>();
       (exams || []).forEach((e: any) => {
         examCounts.set(e.user_id, (examCounts.get(e.user_id) || 0) + 1);
+        const arr = examNameMap.get(e.user_id) || [];
+        arr.push(e.exam_name);
+        examNameMap.set(e.user_id, arr);
       });
-      
+      const totalSpent = new Map<string, number>();
+      const paymentCount = new Map<string, number>();
+      (allPayments || []).forEach((pp: any) => {
+        if (pp.status === "approved") {
+          totalSpent.set(pp.user_id, (totalSpent.get(pp.user_id) || 0) + (pp.amount || 0));
+          paymentCount.set(pp.user_id, (paymentCount.get(pp.user_id) || 0) + 1);
+        }
+      });
+      const subMap = new Map((subs || []).map((s: any) => [s.user_id, s]));
+      const taskCount = new Map<string, number>();
+      (tasks || []).forEach((t: any) => taskCount.set(t.user_id, (taskCount.get(t.user_id) || 0) + 1));
+
       // Get emails via admin-users edge function
       let emailMap = new Map<string, string>();
       try {
@@ -73,9 +114,10 @@ const AdminPayments = () => {
           });
         }
       } catch { /* ignore */ }
-      
+
       const enriched = data.map((p: any) => {
         const profile = profileMap.get(p.user_id);
+        const sub: any = subMap.get(p.user_id);
         return {
           ...p,
           user_name: profile?.full_name || "Unknown",
@@ -84,9 +126,16 @@ const AdminPayments = () => {
           user_dob: profile?.date_of_birth || null,
           user_joined: profile?.created_at || null,
           exams_count: examCounts.get(p.user_id) || 0,
+          exam_names: examNameMap.get(p.user_id) || [],
+          total_spent: totalSpent.get(p.user_id) || 0,
+          payment_count: paymentCount.get(p.user_id) || 0,
+          sub_status: sub?.status || null,
+          sub_plan: sub?.plan || null,
+          sub_ends_at: sub?.ends_at || null,
+          tasks_completed: taskCount.get(p.user_id) || 0,
         };
       });
-      
+
       setPayments(enriched as PaymentRequest[]);
     }
     setLoading(false);
@@ -217,9 +266,37 @@ const AdminPayments = () => {
                           <span className="text-xs text-muted-foreground">DOB: {new Date(p.user_dob).toLocaleDateString("en-IN")}</span>
                         </div>
                       )}
-                      <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
-                        <span>Joined: {p.user_joined ? new Date(p.user_joined).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "N/A"}</span>
-                        <span>Exams: {p.exams_count}</span>
+                      <div className="flex items-center gap-3 flex-wrap text-[10px] text-muted-foreground">
+                        <span>Joined: {p.user_joined ? new Date(p.user_joined).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "N/A"}</span>
+                        <span className="flex items-center gap-1"><BookOpen className="h-2.5 w-2.5" />{p.exams_count} exam{p.exams_count === 1 ? "" : "s"}</span>
+                        <span className="flex items-center gap-1"><Activity className="h-2.5 w-2.5" />{p.tasks_completed ?? 0} tasks done</span>
+                      </div>
+                      {p.exam_names && p.exam_names.length > 0 && (
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {p.exam_names.slice(0, 4).map((name, idx) => (
+                            <Badge key={idx} variant="outline" className="text-[9px] py-0 px-1.5 h-4">{name}</Badge>
+                          ))}
+                          {p.exam_names.length > 4 && (
+                            <Badge variant="outline" className="text-[9px] py-0 px-1.5 h-4">+{p.exam_names.length - 4}</Badge>
+                          )}
+                        </div>
+                      )}
+                      <div className="flex items-center gap-3 flex-wrap text-[10px] text-muted-foreground pt-1 border-t border-border/50">
+                        <span className="flex items-center gap-1">
+                          <CreditCard className="h-2.5 w-2.5" />
+                          {p.payment_count ?? 0} paid · ₹{(p.total_spent ?? 0).toLocaleString()}
+                        </span>
+                        {p.sub_status && (
+                          <span className="flex items-center gap-1">
+                            <Clock className="h-2.5 w-2.5" />
+                            <Badge variant={p.sub_status === "active" ? "default" : "secondary"} className="text-[9px] py-0 px-1.5 h-4 capitalize">
+                              {p.sub_status} {p.sub_plan ? `· ${p.sub_plan}` : ""}
+                            </Badge>
+                            {p.sub_ends_at && p.sub_status === "active" && (
+                              <span>till {new Date(p.sub_ends_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
+                            )}
+                          </span>
+                        )}
                       </div>
                     </div>
 
