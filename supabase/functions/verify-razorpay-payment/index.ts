@@ -162,12 +162,6 @@ serve(async (req) => {
           <li>Priority support</li>
         </ul>
       </div>
-      <div style="text-align:center;margin:24px 0 8px;">
-        <a href="https://studyplannerplus.lovable.app/premium/history"
-           style="background:#4f46e5;color:#fff;text-decoration:none;padding:12px 24px;border-radius:10px;font-weight:600;display:inline-block;">
-           View Premium History
-        </a>
-      </div>
       <p style="font-size:12px;color:#888;margin-top:24px;text-align:center;">
         Need help? Reply to this email or visit our contact page.<br/>
         Thank you for choosing StudyPlanner+.
