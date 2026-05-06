@@ -39,6 +39,7 @@ import AdminExams from "./pages/admin/AdminExams";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminNotifications from "./pages/admin/AdminNotifications";
 import AdminPayments from "./pages/admin/AdminPayments";
+import AdminVisitors from "./pages/admin/AdminVisitors";
 
 const queryClient = new QueryClient();
 
@@ -113,6 +114,7 @@ const App = () => (
               <Route path="/admin/notifications" element={<AdminRoute><AdminNotifications /></AdminRoute>} />
               <Route path="/admin/analytics" element={<AdminRoute><AdminAnalytics /></AdminRoute>} />
               <Route path="/admin/payments" element={<AdminRoute><AdminPayments /></AdminRoute>} />
+              <Route path="/admin/visitors" element={<AdminRoute><AdminVisitors /></AdminRoute>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
             <InstallPWA />
