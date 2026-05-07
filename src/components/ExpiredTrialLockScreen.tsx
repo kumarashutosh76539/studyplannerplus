@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Crown, Lock, CheckCircle2, Flame, Trophy, AlertTriangle, Clock, BookOpen, Sparkles } from "lucide-react";
+import { Crown, Lock, CheckCircle2, Flame, Trophy, AlertTriangle, Clock, BookOpen, Sparkles, ShieldAlert } from "lucide-react";
 
 interface CompletedItem {
   topic: string;
@@ -110,13 +110,25 @@ const ExpiredTrialLockScreen = ({ pendingPayment = false }: { pendingPayment?: b
             <Badge variant="destructive" className="font-bold">FREE TRIAL ENDED</Badge>
           </div>
           <h1 className="text-2xl font-bold leading-tight">
-            Don't lose your {streak > 0 ? `${streak}-day streak` : "progress"} 🔥
+            Your 7-day trial progress is locked 🔒
           </h1>
           <p className="text-sm text-muted-foreground">
             {pendingPayment
               ? "Your payment is being verified. Premium will activate shortly."
-              : "Your study plan is paused. Upgrade now to keep your syllabus, streak and progress alive."}
+              : "You can still see what you built, but the remaining syllabus stays incomplete until Premium is active."}
           </p>
+          {!pendingPayment && (
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="rounded-lg bg-destructive/10 border border-destructive/20 px-3 py-2">
+                <ShieldAlert className="h-3.5 w-3.5 text-destructive mb-1" />
+                <span className="font-semibold">Plan paused</span>
+              </div>
+              <div className="rounded-lg bg-primary/10 border border-primary/20 px-3 py-2">
+                <Crown className="h-3.5 w-3.5 text-primary mb-1" />
+                <span className="font-semibold">Resume from ₹49</span>
+              </div>
+            </div>
+          )}
           <div className="flex items-center gap-2 text-xs bg-background/60 rounded-lg px-3 py-2 w-fit">
             <Clock className="h-3.5 w-3.5 text-destructive" />
             <span className="font-mono font-bold">{fmtTime(secondsLeft)}</span>
@@ -175,7 +187,7 @@ const ExpiredTrialLockScreen = ({ pendingPayment = false }: { pendingPayment?: b
               </div>
               <Progress value={progressPct} className="h-2" />
               <p className="text-xs text-muted-foreground">
-                {totalTopics - completedCount} topics remaining. Don't let your progress reset.
+                {totalTopics - completedCount} topics are still hidden. Upgrade to complete the plan without restarting.
               </p>
             </CardContent>
           </Card>
