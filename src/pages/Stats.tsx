@@ -142,12 +142,12 @@ const Stats = () => {
   // Topic-wise analysis
   const topicStats = useMemo(() => {
     const map = new Map<string, { topic: string; subject: string; scores: number[]; passed: boolean }>();
-    tasks.forEach(t => {
+    // Only consider COMPLETED tasks for stats — a topic that wasn't studied is not a "weak topic"
+    tasks.filter(t => t.status === "completed").forEach(t => {
       const key = `${t.subject || "General"}::${t.topic}`;
-      if (!map.has(key)) map.set(key, { topic: t.topic, subject: t.subject || "General", scores: [], passed: t.status === "completed" });
+      if (!map.has(key)) map.set(key, { topic: t.topic, subject: t.subject || "General", scores: [], passed: true });
       const entry = map.get(key)!;
       if (t.quiz_score !== null) entry.scores.push(t.quiz_score);
-      if (t.status === "completed") entry.passed = true;
     });
 
     relevantQuizzes.forEach(q => {
@@ -161,7 +161,9 @@ const Stats = () => {
 
     const stats: TopicStat[] = [];
     map.forEach(v => {
-      const avgScore = v.scores.length > 0 ? Math.round(v.scores.reduce((a, b) => a + b, 0) / v.scores.length) : (v.passed ? 70 : 30);
+      // Only include topics with actual quiz/test attempts — otherwise we cannot judge strength
+      if (v.scores.length === 0) return;
+      const avgScore = Math.round(v.scores.reduce((a, b) => a + b, 0) / v.scores.length);
       let strength: "weak" | "average" | "strong" = "average";
       if (avgScore >= 75) strength = "strong";
       else if (avgScore < 50) strength = "weak";
