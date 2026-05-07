@@ -24,7 +24,7 @@ export const PLANS = {
   yearly: { label: "Yearly", price: 499, duration: "365 Days", days: 365, save: "₹89 saved" },
 } as const;
 
-const TRIAL_DAYS = 3;
+const TRIAL_DAYS = 7;
 
 // Module-level cache to prevent multiple fetches across hook instances
 let cachedSub: Subscription | null = null;

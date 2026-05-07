@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
-import { Crown, Check, Clock, IndianRupee, Loader2, Star, Shield, ShieldCheck } from "lucide-react";
+import { Crown, Check, Clock, IndianRupee, Loader2, Star, Shield, ShieldCheck, LockKeyhole, Flame } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 
@@ -167,9 +167,9 @@ const Premium = () => {
             <CardContent className="p-4 flex items-center gap-3">
               <Clock className="h-8 w-8 text-yellow-500" />
               <div>
-                <p className="font-bold text-foreground">Free Trial Active</p>
+                <p className="font-bold text-foreground">7-Day Free Trial Active</p>
                 <p className="text-sm text-muted-foreground">
-                  {trialDaysLeft} day{trialDaysLeft !== 1 ? "s" : ""} remaining • Upgrade now to continue
+                  {trialDaysLeft} day{trialDaysLeft !== 1 ? "s" : ""} remaining • Lock today’s price before your syllabus pauses
                 </p>
               </div>
             </CardContent>
@@ -188,6 +188,26 @@ const Premium = () => {
           </Card>
         )}
       </motion.div>
+
+      {!isActive && (
+        <Card className="border-primary/30 bg-primary/5">
+          <CardContent className="p-4 grid gap-3 sm:grid-cols-3">
+            {[
+              { icon: LockKeyhole, title: "Incomplete syllabus", text: "Locked topics reopen only with Premium." },
+              { icon: Flame, title: "Keep momentum", text: "Protect your streak, plan and daily flow." },
+              { icon: ShieldCheck, title: "Lowest entry", text: "Resume instantly from ₹49." },
+            ].map((item) => (
+              <div key={item.title} className="flex gap-2 sm:flex-col">
+                <item.icon className="h-5 w-5 text-primary shrink-0" />
+                <div>
+                  <p className="text-sm font-bold">{item.title}</p>
+                  <p className="text-xs text-muted-foreground leading-snug">{item.text}</p>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Features */}
       <Card>
@@ -265,7 +285,7 @@ const Premium = () => {
             ) : (
               <ShieldCheck className="h-5 w-5 mr-2" />
             )}
-            Pay ₹{PLANS[selectedPlan].price} Securely with Razorpay
+            Unlock Full Syllabus — Pay ₹{PLANS[selectedPlan].price}
           </Button>
 
           <div className="flex items-center justify-center gap-2 text-[11px] text-muted-foreground">
