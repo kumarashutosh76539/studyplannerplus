@@ -91,6 +91,10 @@ export function useSubscription() {
             effectiveStatus = "expired";
           } else if (data.status === "active" && data.ends_at && new Date(data.ends_at) < now) {
             effectiveStatus = "expired";
+          } else if (data.status === "expired" && data.plan === "trial" && data.trial_ends_at && new Date(data.trial_ends_at) > now) {
+            // Auto-recover: trial was wrongly marked expired but is still valid
+            effectiveStatus = "trial";
+            supabase.from("subscriptions").update({ status: "trial" }).eq("id", data.id).then(() => {});
           }
           // "pending" status stays as-is (payment submitted, awaiting admin)
 
