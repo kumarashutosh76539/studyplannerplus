@@ -1,0 +1,1 @@
+DELETE FROM public.ai_content_cache WHERE content_type IN ('quiz','mock_test');
