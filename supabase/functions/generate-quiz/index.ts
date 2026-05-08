@@ -48,6 +48,19 @@ function jaccard(a: Set<string>, b: Set<string>): number {
   return inter / (a.size + b.size - inter);
 }
 
+function shuffleOptions(q: any): any {
+  if (!q || !Array.isArray(q.options)) return q;
+  const indices = q.options.map((_: any, i: number) => i);
+  // Fisher-Yates
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+  const newOptions = indices.map((i: number) => q.options[i]);
+  const newCorrect = indices.indexOf(q.correct);
+  return { ...q, options: newOptions, correct: newCorrect };
+}
+
 function validateAndDeduplicateQuestions(questions: any[], expectedOptions = 4): any[] {
   if (!Array.isArray(questions)) return [];
   const validated: any[] = [];
@@ -204,7 +217,9 @@ ABSOLUTE RULES — VIOLATIONS ARE UNACCEPTABLE:
 5. No two questions should test the same fact, concept, or be paraphrases of each other
 6. The explanation must clearly justify why the marked answer is correct
 7. If unsure about a fact, use a well-established, universally accepted fact instead
-8. Return EXACTLY the requested number of questions — count them before responding`
+8. Return EXACTLY the requested number of questions — count them before responding
+9. DIFFICULTY: HARD level — match the toughest questions seen in the actual ${examName} exam. Use multi-step reasoning, tricky distractors, application-based and analytical questions. NO trivial/textbook-definition questions.
+10. DISTRIBUTION: Randomly distribute correct answers across ALL option positions (A/B/C/D) — do NOT bias toward option A. Aim for roughly equal distribution.`
           },
           {
             role: "user",
@@ -277,6 +292,8 @@ ${langInstruction}`
 
     collected = await verifyAnswers(collected, langInstruction);
     collected = collected.slice(0, TARGET);
+    // Shuffle options so correct answer isn't biased toward index 0/A
+    collected = collected.map(shuffleOptions);
 
     const quizData = { questions: collected };
 

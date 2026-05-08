@@ -49,6 +49,24 @@ function jaccard(a: Set<string>, b: Set<string>): number {
   return inter / (a.size + b.size - inter);
 }
 
+function shuffleOptions(q: any): any {
+  if (!q || !Array.isArray(q.options)) return q;
+  // Keep "None of the above" pinned at last position if present
+  const lastOpt = (q.options[q.options.length - 1] || "").toLowerCase();
+  const pinLast = lastOpt.includes("none of the above") || lastOpt.includes("इनमें से कोई नहीं");
+  const movableCount = pinLast ? q.options.length - 1 : q.options.length;
+  const indices = Array.from({ length: movableCount }, (_, i) => i);
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+  if (pinLast) indices.push(q.options.length - 1);
+  const newOptions = indices.map((i) => q.options[i]);
+  const newCorrect = indices.indexOf(q.correct);
+  if (newCorrect === -1) return q;
+  return { ...q, options: newOptions, correct: newCorrect };
+}
+
 function validateAndDeduplicateQuestions(questions: any[], expectedOptions = 5): any[] {
   if (!Array.isArray(questions)) return [];
   const validated: any[] = [];
@@ -192,7 +210,9 @@ ABSOLUTE RULES — VIOLATIONS ARE UNACCEPTABLE:
 5. No two questions should test the same fact, concept, or be paraphrases of each other
 6. The 5th option should be "None of the above"
 7. Distribute correct answers randomly across indices
-8. Return EXACTLY the requested number of questions — count them before responding`
+8. Return EXACTLY the requested number of questions — count them before responding
+9. DIFFICULTY: HARD level — match the actual difficulty of ${examName}. Include multi-step reasoning, tricky calculations, conceptual application, and confusing distractors. AVOID easy textbook-definition questions.
+10. ANSWER DISTRIBUTION: Spread correct answers RANDOMLY across positions A/B/C/D — never bias toward option A. Aim for roughly even distribution.`
           },
           {
             role: "user",
@@ -267,6 +287,8 @@ ${langInstruction}`
 
     collected = await verifyAnswers(collected, langInstruction);
     collected = collected.slice(0, TARGET);
+    // Shuffle options to remove bias toward option A (keeps "None of the above" last)
+    collected = collected.map(shuffleOptions);
 
     const quizData = { questions: collected };
 
