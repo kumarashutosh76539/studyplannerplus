@@ -123,14 +123,22 @@ export function useSubscription() {
 
   useEffect(() => {
     if (!isReady) return;
-    
-    // Use cache if available for this user
+
+    // If cached data belongs to a different user, clear it
+    if (cachedUserId && cachedUserId !== user?.id) {
+      cachedSub = null;
+      cachedUserId = null;
+      hasExpiredRef.current = false;
+    }
+
+    // Use cache only when it matches the CURRENT user
     if (cachedSub && cachedUserId === user?.id) {
       setSubscription(cachedSub);
       setLoading(false);
       return;
     }
 
+    setLoading(true);
     fetchSubscription();
   }, [isReady, user?.id]);
 
