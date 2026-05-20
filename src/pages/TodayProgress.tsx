@@ -1116,7 +1116,7 @@ const TodayProgress = () => {
                 prose-th:bg-primary/10 prose-th:text-foreground prose-th:font-bold prose-th:px-3 prose-th:py-2 prose-th:text-left prose-th:border prose-th:border-border
                 prose-td:px-3 prose-td:py-2 prose-td:border prose-td:border-border prose-td:text-foreground/80
               ">
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>{planContent}</ReactMarkdown>
+                <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{normalizeMath(planContent)}</ReactMarkdown>
               </div>
             )}
             {planLoading && planContent && (
