@@ -9,6 +9,10 @@ import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import { Loader2, Send, MessageCircle, Bot, User, Trash2 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import { normalizeMath } from "@/lib/normalizeMath";
 
 interface Msg {
   role: "user" | "assistant";
@@ -194,7 +198,7 @@ const DoubtSolver = () => {
             }`}>
               {msg.role === "assistant" ? (
                 <div className="prose prose-sm dark:prose-invert max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
-                  <ReactMarkdown>{msg.content}</ReactMarkdown>
+                  <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{normalizeMath(msg.content)}</ReactMarkdown>
                 </div>
               ) : (
                 <p>{msg.content}</p>

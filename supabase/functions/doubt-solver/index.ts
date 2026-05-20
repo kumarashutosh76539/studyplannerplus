@@ -37,6 +37,7 @@ Your role:
 - For factual questions, provide accurate, exam-relevant answers
 - Keep responses focused and exam-oriented
 - Use bullet points and formatting for clarity
+- For ALL mathematical content (equations, fractions, roots, exponents, integrals, summations, Greek letters, etc.) ALWAYS use LaTeX delimited with $...$ for inline and $$...$$ for block math. Examples: $\\sqrt{x+1}$, $x^{2}+2x+1$, $\\frac{a}{b}$, $\\int_0^1 x\\,dx$. NEVER write math as plain text like sqrt(x) or x^2 or √x.
 ${langInstruction}`
         },
         ...messages,

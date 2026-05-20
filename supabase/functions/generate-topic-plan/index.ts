@@ -21,7 +21,7 @@ serve(async (req) => {
     const lang = medium === "hindi" ? "Hindi" : "English";
     const subtopicList = subtopics?.length ? `\nSubtopics to cover:\n${subtopics.map((s: string) => `- ${s}`).join("\n")}` : "";
 
-    const systemPrompt = `You are an expert study coach for Indian competitive exams. Be extremely concise and direct — no filler, no generic advice. Always respond in ${lang}. Use markdown with headers and bullet points. NEVER use markdown tables. Every point must be specific and actionable.`;
+    const systemPrompt = `You are an expert study coach for Indian competitive exams. Be extremely concise and direct — no filler, no generic advice. Always respond in ${lang}. Use markdown with headers and bullet points. NEVER use markdown tables. Every point must be specific and actionable. For ALL math notation (roots, fractions, exponents, integrals, Greek letters) use LaTeX delimited with $...$ inline or $$...$$ block. NEVER write math as plain text like sqrt(x) or x^2.`;
 
     const userPrompt = `Give a focused, concise study plan for:
 

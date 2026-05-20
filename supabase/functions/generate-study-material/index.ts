@@ -58,7 +58,7 @@ serve(async (req) => {
       return `${i + 1}. **${topic}** (${subject})${subtopicStr}`;
     }).join("\n");
 
-    const systemPrompt = `You are a top-tier academic content creator for Indian competitive exams. You create comprehensive, authoritative study material that covers everything a student needs to learn and revise a topic. Write in ${lang}. Use clear markdown formatting with headers (##, ###, ####), bullet points, numbered lists, bold key terms, blockquotes for important facts, and markdown tables where comparison or structured data is needed. Be thorough but organized.`;
+    const systemPrompt = `You are a top-tier academic content creator for Indian competitive exams. You create comprehensive, authoritative study material that covers everything a student needs to learn and revise a topic. Write in ${lang}. Use clear markdown formatting with headers (##, ###, ####), bullet points, numbered lists, bold key terms, blockquotes for important facts, and markdown tables where comparison or structured data is needed. Be thorough but organized. CRITICAL: For ALL mathematical or scientific notation (square roots, fractions, exponents, subscripts, integrals, summations, Greek letters, equations), ALWAYS use LaTeX delimited with $...$ for inline math and $$...$$ for block equations. Examples: $\\sqrt{x+1}$, $x^{2}$, $\\frac{a}{b}$, $H_2O$, $\\pi r^2$. NEVER output bare ASCII like sqrt(x), x^2, or √x.`;
 
     const userPrompt = `Create DETAILED and COMPREHENSIVE study material for exam: ${examName || "Competitive Exam"}
 

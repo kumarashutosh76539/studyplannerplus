@@ -1,6 +1,9 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 import { cn } from "@/lib/utils";
+import { normalizeMath } from "@/lib/normalizeMath";
 
 interface Props {
   children: string;
@@ -8,15 +11,18 @@ interface Props {
 }
 
 /**
- * Renders MCQ question / explanation text. Supports GFM markdown tables so
- * AI-generated questions that include tabular data display correctly.
- * Plain text without markdown still renders normally.
+ * Renders MCQ question / explanation text. Supports GFM markdown tables and
+ * LaTeX math (via $...$ / $$...$$ / \(...\) / \[...\]). Also normalizes
+ * common non-LaTeX patterns like sqrt(x), √x, x^2 into proper math so they
+ * render as symbols instead of code-like text.
  */
 export const QuestionContent = ({ children, className }: Props) => {
+  const content = normalizeMath(children || "");
   return (
     <div className={cn("prose prose-sm max-w-none dark:prose-invert prose-p:my-0 prose-p:leading-relaxed", className)}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={[remarkGfm, remarkMath]}
+        rehypePlugins={[rehypeKatex]}
         components={{
           table: ({ node, ...props }) => (
             <div className="my-2 overflow-x-auto -mx-1">
@@ -33,7 +39,7 @@ export const QuestionContent = ({ children, className }: Props) => {
           p: ({ node, ...props }) => <p className="my-1" {...props} />,
         }}
       >
-        {children || ""}
+        {content}
       </ReactMarkdown>
     </div>
   );

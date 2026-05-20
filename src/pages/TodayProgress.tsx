@@ -14,6 +14,9 @@ import MockTest from "@/components/MockTest";
 import BookmarkButton from "@/components/BookmarkButton";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import { normalizeMath } from "@/lib/normalizeMath";
 import { cn } from "@/lib/utils";
 
 const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
@@ -677,7 +680,7 @@ const TodayProgress = () => {
               prose-td:px-3 prose-td:py-2 prose-td:border prose-td:border-border prose-td:text-foreground/80
               prose-hr:border-border prose-hr:my-6
             ">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{materialContent}</ReactMarkdown>
+              <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{normalizeMath(materialContent)}</ReactMarkdown>
             </div>
           )}
           {materialLoading && materialContent && (
@@ -1113,7 +1116,7 @@ const TodayProgress = () => {
                 prose-th:bg-primary/10 prose-th:text-foreground prose-th:font-bold prose-th:px-3 prose-th:py-2 prose-th:text-left prose-th:border prose-th:border-border
                 prose-td:px-3 prose-td:py-2 prose-td:border prose-td:border-border prose-td:text-foreground/80
               ">
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>{planContent}</ReactMarkdown>
+                <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{normalizeMath(planContent)}</ReactMarkdown>
               </div>
             )}
             {planLoading && planContent && (

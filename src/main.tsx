@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+import "katex/dist/katex.min.css";
 
 // Guard: unregister service workers in iframe/preview contexts to prevent 404s
 const isInIframe = (() => {

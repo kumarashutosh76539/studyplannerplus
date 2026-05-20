@@ -9,6 +9,10 @@ import { motion } from "framer-motion";
 import { Sparkles, Trash2, Loader2, BookOpen } from "lucide-react";
 import { format } from "date-fns";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import { normalizeMath } from "@/lib/normalizeMath";
 
 interface SavedPlan {
   id: string;
@@ -136,7 +140,7 @@ const SavedPlans = ({ filterPrefix }: { filterPrefix?: string }) => {
                 prose-strong:text-foreground
                 prose-ul:my-1 prose-ol:my-1
               ">
-                <ReactMarkdown>{viewPlan.plan_content}</ReactMarkdown>
+                <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{normalizeMath(viewPlan.plan_content)}</ReactMarkdown>
               </div>
             )}
           </div>
