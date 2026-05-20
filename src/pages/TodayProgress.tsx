@@ -185,36 +185,50 @@ const TodayProgress = () => {
       // Find the next available date (tomorrow or later) that doesn't have too many tasks
       const tomorrow = new Date();
       tomorrow.setDate(tomorrow.getDate() + 1);
-      
-      // Check next 7 days for the lightest day
+
+      // Exam date upper bound — never reschedule beyond exam date
+      const examDateStr = examDates[task.exam_id];
+      const examDate = examDateStr ? new Date(examDateStr + "T00:00:00") : null;
+
+      // Check next 7 days, but stay strictly before exam date
       const dates: string[] = [];
       for (let i = 0; i < 7; i++) {
         const d = new Date(tomorrow);
         d.setDate(d.getDate() + i);
+        if (examDate && d >= examDate) break;
         dates.push(format(d, "yyyy-MM-dd"));
       }
-      
+
+      if (dates.length === 0) {
+        toast({
+          title: "Cannot reschedule",
+          description: "No days left before the exam date.",
+          variant: "destructive",
+        });
+        return;
+      }
+
       const { data: futureTasks } = await supabase
         .from("daily_tasks")
         .select("task_date")
         .eq("user_id", user.id)
         .eq("exam_id", task.exam_id)
         .in("task_date", dates);
-      
+
       // Count tasks per date, pick lightest
       const counts: Record<string, number> = {};
       dates.forEach(d => counts[d] = 0);
       (futureTasks || []).forEach(t => { counts[t.task_date] = (counts[t.task_date] || 0) + 1; });
-      
+
       const bestDate = dates.reduce((best, d) => counts[d] < counts[best] ? d : best, dates[0]);
-      
+
       await supabase.from("daily_tasks").update({
         task_date: bestDate,
         status: "pending",
         failed_at: null,
         quiz_score: null,
       }).eq("id", task.id);
-      
+
       toast({ title: `Rescheduled to ${format(new Date(bestDate + "T00:00:00"), "MMM d")} 📅` });
       setMissedTasks(prev => prev.filter(t => t.id !== task.id));
     } catch {
