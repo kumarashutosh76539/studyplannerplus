@@ -442,8 +442,8 @@ const Auth = () => {
 
         <p className="text-center text-[11px] text-muted-foreground mt-4">
           By continuing, you agree to our{" "}
-          <a href="/terms" className="text-primary hover:underline">Terms</a> &{" "}
-          <a href="/privacy-policy" className="text-primary hover:underline">Privacy Policy</a>
+          <Link to="/terms" className="text-primary hover:underline">Terms</Link> &{" "}
+          <Link to="/privacy-policy" className="text-primary hover:underline">Privacy Policy</Link>
         </p>
       </motion.div>
     </div>
