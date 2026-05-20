@@ -6,29 +6,12 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+import { callAI as _callAI } from "../_shared/ai.ts";
+
+const FUNCTION_NAME = "generate-mock-test";
+let CURRENT_USER_ID: string | null = null;
 async function callAI(body: any): Promise<Response> {
-  const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-  const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
-  if (LOVABLE_API_KEY) {
-    try {
-      const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      if (resp.ok) return resp;
-      console.log("Lovable AI failed:", resp.status, "- falling back to Gemini");
-    } catch (e) { console.log("Lovable AI error, fallback:", e); }
-  }
-  if (!GEMINI_API_KEY) throw new Error("No AI API key available");
-  const geminiModel = body.model?.includes("flash") ? "gemini-2.5-flash" : "gemini-2.5-pro";
-  const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${GEMINI_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ ...body, model: geminiModel }),
-  });
-  if (!resp.ok) { const t = await resp.text(); console.error("Gemini error:", resp.status, t); throw new Error("AI failed"); }
-  return resp;
+  return _callAI(body, FUNCTION_NAME, CURRENT_USER_ID);
 }
 
 function makeCacheKey(exam: string, topics: string[], subjects: string[], medium: string): string {
