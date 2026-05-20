@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, CheckCircle2, XCircle, Info, Clock, Brain, TrendingUp, Timer, FileText, ChevronLeft, ChevronRight, Send } from "lucide-react";
+import { QuestionContent } from "@/components/QuestionContent";
 
 interface MockMCQ {
   question: string;
