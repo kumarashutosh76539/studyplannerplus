@@ -77,6 +77,7 @@ const TodayProgress = () => {
   const { toast } = useToast();
   const [tasks, setTasks] = useState<DailyTask[]>([]);
   const [missedTasks, setMissedTasks] = useState<DailyTask[]>([]);
+  const [upcomingTasks, setUpcomingTasks] = useState<DailyTask[]>([]);
   const [reschedulingIds, setReschedulingIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [quizTask, setQuizTask] = useState<DailyTask | null>(null);
@@ -138,8 +139,20 @@ const TodayProgress = () => {
     const missedList = (missed || []).filter(t => !isRestDay(t.topic) && !isSpecialDay(t.topic)) as DailyTask[];
     setMissedTasks(missedList);
 
-    // Collect all exam IDs from both lists
-    const allTasks = [...taskList, ...missedList];
+    // Fetch upcoming tasks (next 14 days, pending, not special)
+    const { data: upcoming } = await supabase
+      .from("daily_tasks")
+      .select("*")
+      .eq("user_id", user.id)
+      .gt("task_date", today)
+      .eq("status", "pending")
+      .order("task_date", { ascending: true })
+      .limit(30);
+    const upcomingList = (upcoming || []).filter(t => !isRestDay(t.topic) && !isSpecialDay(t.topic)) as DailyTask[];
+    setUpcomingTasks(upcomingList);
+
+    // Collect all exam IDs from all lists
+    const allTasks = [...taskList, ...missedList, ...upcomingList];
     if (allTasks.length > 0) {
       const examIds = [...new Set(allTasks.map((t) => t.exam_id))];
       const { data: exams } = await supabase
@@ -948,32 +961,98 @@ const TodayProgress = () => {
             </div>
             <div className="space-y-2">
               {missedTasks.slice(0, 5).map((task) => (
-                <div key={task.id} className="flex items-center justify-between gap-2 bg-muted/50 rounded-lg p-2.5">
+                <div key={task.id} className="bg-muted/50 rounded-lg p-2.5 space-y-2">
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium truncate">{task.topic}</p>
+                    <p className="text-xs font-medium">{task.topic}</p>
                     <p className="text-[10px] text-muted-foreground">
                       {format(new Date(task.task_date + "T00:00:00"), "MMM d")}
                       {examNames[task.exam_id] && ` · ${examNames[task.exam_id]}`}
                     </p>
                   </div>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-7 text-[10px] gap-1 border-accent/40"
-                    onClick={() => rescheduleTask(task)}
-                    disabled={reschedulingIds.has(task.id)}
-                  >
-                    {reschedulingIds.has(task.id) ? (
-                      <Loader2 className="h-3 w-3 animate-spin" />
-                    ) : (
-                      <RefreshCw className="h-3 w-3" />
-                    )}
-                    Reschedule
-                  </Button>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-7 text-[10px] gap-1 border-primary/40 text-primary"
+                      onClick={() => generateTopicPlan(task)}
+                    >
+                      <Sparkles className="h-3 w-3" /> Study Plan
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="h-7 text-[10px] gap-1 gradient-primary"
+                      onClick={() => handleMarkCompleted(task)}
+                    >
+                      <BookCheck className="h-3 w-3" /> Study Now
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-7 text-[10px] gap-1 border-accent/40"
+                      onClick={() => rescheduleTask(task)}
+                      disabled={reschedulingIds.has(task.id)}
+                    >
+                      {reschedulingIds.has(task.id) ? (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      ) : (
+                        <RefreshCw className="h-3 w-3" />
+                      )}
+                      Reschedule
+                    </Button>
+                  </div>
                 </div>
               ))}
               {missedTasks.length > 5 && (
                 <p className="text-[10px] text-muted-foreground text-center">+{missedTasks.length - 5} more missed topics</p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Bonus: study upcoming topics early */}
+      {upcomingTasks.length > 0 && (
+        <Card className="border-0 shadow-lg border-l-4 border-l-primary">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-1">
+              <Sparkles className="h-4 w-4 text-primary" />
+              <h3 className="text-sm font-display font-bold">Got extra time? Study ahead</h3>
+            </div>
+            <p className="text-[11px] text-muted-foreground mb-3">
+              Finish today early? Get a head start on upcoming topics.
+            </p>
+            <div className="space-y-2">
+              {upcomingTasks.slice(0, 5).map((task) => (
+                <div key={task.id} className="bg-muted/50 rounded-lg p-2.5 space-y-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium">{task.topic}</p>
+                    <p className="text-[10px] text-muted-foreground">
+                      {format(new Date(task.task_date + "T00:00:00"), "MMM d")}
+                      {task.subject && ` · ${task.subject}`}
+                      {examNames[task.exam_id] && ` · ${examNames[task.exam_id]}`}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-7 text-[10px] gap-1 border-primary/40 text-primary"
+                      onClick={() => generateTopicPlan(task)}
+                    >
+                      <Sparkles className="h-3 w-3" /> Study Plan
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="h-7 text-[10px] gap-1 gradient-primary"
+                      onClick={() => handleMarkCompleted(task)}
+                    >
+                      <BookCheck className="h-3 w-3" /> Study Now
+                    </Button>
+                  </div>
+                </div>
+              ))}
+              {upcomingTasks.length > 5 && (
+                <p className="text-[10px] text-muted-foreground text-center">+{upcomingTasks.length - 5} more upcoming topics</p>
               )}
             </div>
           </CardContent>
