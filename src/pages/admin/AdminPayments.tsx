@@ -107,7 +107,7 @@ const AdminPayments = () => {
       // Get emails via admin-users edge function
       let emailMap = new Map<string, string>();
       try {
-        const res = await supabase.functions.invoke("admin-users", { body: { action: "list" } });
+        const res = await supabase.functions.invoke("admin-users", { body: { action: "list_users" } });
         if (res.data?.users) {
           (res.data.users as any[]).forEach((u: any) => {
             emailMap.set(u.id, u.email);
