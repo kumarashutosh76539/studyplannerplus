@@ -435,7 +435,8 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
           <Card className="border-0 shadow-lg mb-3">
             <CardHeader className="pb-2 md:pb-3">
               <CardTitle className="text-sm md:text-lg font-display leading-relaxed">
-                Q{currentQ + 1}. {q.question}
+                <span className="font-bold">Q{currentQ + 1}.</span>
+                <QuestionContent className="mt-1">{q.question}</QuestionContent>
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 md:space-y-2.5">
