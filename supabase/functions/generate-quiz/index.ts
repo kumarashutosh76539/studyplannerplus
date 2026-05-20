@@ -90,28 +90,43 @@ function validateAndDeduplicateQuestions(questions: any[], expectedOptions = 4):
   return validated;
 }
 
-// Verifies the correct option index for each question by re-asking the AI.
-// If the AI's answer differs and is confident, updates the correct index.
-// If the AI says "none correct" it drops the question.
+function normalizeText(s: string): string {
+  return (s || "").toLowerCase().replace(/\s+/g, " ").replace(/[^\p{L}\p{N}\s]/gu, "").trim();
+}
+
+function findOptionIndexByText(options: string[], text: string): number {
+  const target = normalizeText(text);
+  if (!target) return -1;
+  // 1. exact match
+  for (let i = 0; i < options.length; i++) {
+    if (normalizeText(options[i]) === target) return i;
+  }
+  // 2. substring match (either direction)
+  for (let i = 0; i < options.length; i++) {
+    const opt = normalizeText(options[i]);
+    if (opt && (opt.includes(target) || target.includes(opt))) return i;
+  }
+  return -1;
+}
+
+// Verifies the correct option by asking the AI to return the TEXT of the correct option
+// (not the index). Index-based verification is fragile because the AI sometimes confuses
+// position when options are listed. Text matching is robust against that.
 async function verifyAnswers(questions: any[], langInstruction: string): Promise<any[]> {
   if (!questions.length) return questions;
-  const payload = questions.map((q, i) => ({
-    id: i,
-    question: q.question,
-    options: q.options,
-  }));
+  const payload = questions.map((q, i) => ({ id: i, question: q.question, options: q.options }));
   try {
     const resp = await callAI({
       model: "google/gemini-2.5-flash",
       messages: [
-        { role: "system", content: `You are a fact-checker for MCQ exam questions. ${langInstruction} For EACH question, identify the SINGLE factually correct option index (0-based). If NO option is correct, return correct=-1. Be strict and accurate.` },
+        { role: "system", content: `You are a strict fact-checker for MCQ exam questions. ${langInstruction} For EACH question, identify the SINGLE factually correct option and return its EXACT TEXT (copy the option verbatim from the provided options array). If NO option is correct, return correct_text="NONE". Do NOT return position letters like A/B/C/D — always return the literal option text.` },
         { role: "user", content: `Verify the correct answer for each MCQ:\n${JSON.stringify(payload)}` }
       ],
       tools: [{
         type: "function",
         function: {
           name: "return_verified_answers",
-          description: "Return verified correct index per question",
+          description: "Return verified correct option text per question",
           parameters: {
             type: "object",
             properties: {
@@ -121,9 +136,9 @@ async function verifyAnswers(questions: any[], langInstruction: string): Promise
                   type: "object",
                   properties: {
                     id: { type: "number" },
-                    correct: { type: "number", description: "0-based index of correct option, or -1 if none correct" },
+                    correct_text: { type: "string", description: "Verbatim text of the correct option, or 'NONE' if none correct" },
                   },
-                  required: ["id", "correct"],
+                  required: ["id", "correct_text"],
                   additionalProperties: false,
                 },
               },
@@ -139,15 +154,16 @@ async function verifyAnswers(questions: any[], langInstruction: string): Promise
     const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
     if (!toolCall) return questions;
     const parsed = JSON.parse(toolCall.function.arguments);
-    const map = new Map<number, number>();
-    for (const a of parsed.answers || []) map.set(a.id, a.correct);
+    const map = new Map<number, string>();
+    for (const a of parsed.answers || []) map.set(a.id, a.correct_text);
     const out: any[] = [];
     for (let i = 0; i < questions.length; i++) {
-      const verified = map.get(i);
-      if (verified === undefined) { out.push(questions[i]); continue; }
-      if (verified === -1) continue; // drop
-      if (verified < 0 || verified >= questions[i].options.length) { out.push(questions[i]); continue; }
-      out.push({ ...questions[i], correct: verified });
+      const txt = map.get(i);
+      if (txt === undefined) { out.push(questions[i]); continue; }
+      if (!txt || txt.trim().toUpperCase() === "NONE") continue; // drop bad question
+      const idx = findOptionIndexByText(questions[i].options, txt);
+      if (idx === -1) { out.push(questions[i]); continue; }
+      out.push({ ...questions[i], correct: idx });
     }
     return out;
   } catch (e) {
@@ -219,7 +235,9 @@ ABSOLUTE RULES — VIOLATIONS ARE UNACCEPTABLE:
 7. If unsure about a fact, use a well-established, universally accepted fact instead
 8. Return EXACTLY the requested number of questions — count them before responding
 9. DIFFICULTY: HARD level — match the toughest questions seen in the actual ${examName} exam. Use multi-step reasoning, tricky distractors, application-based and analytical questions. NO trivial/textbook-definition questions.
-10. DISTRIBUTION: Randomly distribute correct answers across ALL option positions (A/B/C/D) — do NOT bias toward option A. Aim for roughly equal distribution.`
+10. DISTRIBUTION: Randomly distribute correct answers across ALL option positions (A/B/C/D) — do NOT bias toward option A. Aim for roughly equal distribution.
+11. EXPLANATION RULE: In the explanation, refer to the correct answer by its CONTENT/VALUE only (e.g. "The correct answer is 1947 because..."). NEVER use position letters like "Option A is correct" or "(A) is right" — positions may change when options are shuffled.
+12. TABLES: If a question naturally needs tabular data (comparison, matching, time-distance, dates-events, data sets, statement-reason pairs, etc.), INCLUDE a clean GitHub-Flavored Markdown table directly inside the question text. Use proper | column | column | syntax with a header separator row. Tables must be small (max 5 columns, 6 rows) and render cleanly on mobile.`
           },
           {
             role: "user",

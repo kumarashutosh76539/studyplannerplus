@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, CheckCircle2, XCircle, Info, Clock, Brain, TrendingUp, Timer, FileText, ChevronLeft, ChevronRight, Send } from "lucide-react";
+import { QuestionContent } from "@/components/QuestionContent";
 
 interface MockMCQ {
   question: string;
@@ -270,7 +271,10 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
               <CardContent className="p-3 md:p-4 space-y-2">
                 <div className="flex items-start gap-2">
                   {isCorrect ? <CheckCircle2 className="h-4 w-4 text-success flex-shrink-0 mt-0.5" /> : <XCircle className="h-4 w-4 text-destructive flex-shrink-0 mt-0.5" />}
-                  <p className="text-sm md:text-base font-medium leading-relaxed flex-1">Q{qi + 1}. {q.question}</p>
+                  <div className="flex-1 text-sm md:text-base font-medium leading-relaxed">
+                    <span className="font-semibold">Q{qi + 1}.</span>{" "}
+                    <QuestionContent>{q.question}</QuestionContent>
+                  </div>
                 </div>
                 <div className="space-y-1.5 pl-6">
                   {q.options.map((opt, oi) => {
@@ -286,7 +290,9 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
                   <div className="ml-6 mt-2 p-2.5 bg-accent/10 rounded-lg border border-accent/20">
                     <div className="flex items-start gap-1.5">
                       <Info className="h-3.5 w-3.5 text-accent flex-shrink-0 mt-0.5" />
-                      <p className="text-xs md:text-sm text-accent-foreground leading-relaxed">{q.explanation}</p>
+                      <div className="text-xs md:text-sm text-accent-foreground leading-relaxed">
+                        <QuestionContent>{q.explanation}</QuestionContent>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -429,7 +435,8 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
           <Card className="border-0 shadow-lg mb-3">
             <CardHeader className="pb-2 md:pb-3">
               <CardTitle className="text-sm md:text-lg font-display leading-relaxed">
-                Q{currentQ + 1}. {q.question}
+                <span className="font-bold">Q{currentQ + 1}.</span>
+                <QuestionContent className="mt-1">{q.question}</QuestionContent>
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 md:space-y-2.5">

@@ -95,6 +95,23 @@ function validateAndDeduplicateQuestions(questions: any[], expectedOptions = 5):
   return validated;
 }
 
+function normalizeText(s: string): string {
+  return (s || "").toLowerCase().replace(/\s+/g, " ").replace(/[^\p{L}\p{N}\s]/gu, "").trim();
+}
+
+function findOptionIndexByText(options: string[], text: string): number {
+  const target = normalizeText(text);
+  if (!target) return -1;
+  for (let i = 0; i < options.length; i++) {
+    if (normalizeText(options[i]) === target) return i;
+  }
+  for (let i = 0; i < options.length; i++) {
+    const opt = normalizeText(options[i]);
+    if (opt && (opt.includes(target) || target.includes(opt))) return i;
+  }
+  return -1;
+}
+
 async function verifyAnswers(questions: any[], langInstruction: string): Promise<any[]> {
   if (!questions.length) return questions;
   const payload = questions.map((q, i) => ({ id: i, question: q.question, options: q.options }));
@@ -102,14 +119,14 @@ async function verifyAnswers(questions: any[], langInstruction: string): Promise
     const resp = await callAI({
       model: "google/gemini-2.5-flash",
       messages: [
-        { role: "system", content: `You are a strict fact-checker for MCQ exam questions. ${langInstruction} For EACH question, identify the SINGLE factually correct option index (0-based). If the only correct option is "None of the above", return that index. If NO option is correct, return correct=-1.` },
+        { role: "system", content: `You are a strict fact-checker for MCQ exam questions. ${langInstruction} For EACH question, identify the SINGLE factually correct option and return its EXACT TEXT (copy verbatim from the options array, including "None of the above" if that is the correct one). If NO option is correct, return correct_text="NONE". NEVER return position letters like A/B/C/D.` },
         { role: "user", content: `Verify the correct answer for each MCQ:\n${JSON.stringify(payload)}` },
       ],
       tools: [{
         type: "function",
         function: {
           name: "return_verified_answers",
-          description: "Return verified correct index per question",
+          description: "Return verified correct option text per question",
           parameters: {
             type: "object",
             properties: {
@@ -117,8 +134,11 @@ async function verifyAnswers(questions: any[], langInstruction: string): Promise
                 type: "array",
                 items: {
                   type: "object",
-                  properties: { id: { type: "number" }, correct: { type: "number" } },
-                  required: ["id", "correct"],
+                  properties: {
+                    id: { type: "number" },
+                    correct_text: { type: "string", description: "Verbatim text of the correct option, or 'NONE'" },
+                  },
+                  required: ["id", "correct_text"],
                   additionalProperties: false,
                 },
               },
@@ -134,15 +154,16 @@ async function verifyAnswers(questions: any[], langInstruction: string): Promise
     const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
     if (!toolCall) return questions;
     const parsed = JSON.parse(toolCall.function.arguments);
-    const map = new Map<number, number>();
-    for (const a of parsed.answers || []) map.set(a.id, a.correct);
+    const map = new Map<number, string>();
+    for (const a of parsed.answers || []) map.set(a.id, a.correct_text);
     const out: any[] = [];
     for (let i = 0; i < questions.length; i++) {
-      const v = map.get(i);
-      if (v === undefined) { out.push(questions[i]); continue; }
-      if (v === -1) continue;
-      if (v < 0 || v >= questions[i].options.length) { out.push(questions[i]); continue; }
-      out.push({ ...questions[i], correct: v });
+      const txt = map.get(i);
+      if (txt === undefined) { out.push(questions[i]); continue; }
+      if (!txt || txt.trim().toUpperCase() === "NONE") continue;
+      const idx = findOptionIndexByText(questions[i].options, txt);
+      if (idx === -1) { out.push(questions[i]); continue; }
+      out.push({ ...questions[i], correct: idx });
     }
     return out;
   } catch (e) {
@@ -212,7 +233,9 @@ ABSOLUTE RULES — VIOLATIONS ARE UNACCEPTABLE:
 7. Distribute correct answers randomly across indices
 8. Return EXACTLY the requested number of questions — count them before responding
 9. DIFFICULTY: HARD level — match the actual difficulty of ${examName}. Include multi-step reasoning, tricky calculations, conceptual application, and confusing distractors. AVOID easy textbook-definition questions.
-10. ANSWER DISTRIBUTION: Spread correct answers RANDOMLY across positions A/B/C/D — never bias toward option A. Aim for roughly even distribution.`
+10. ANSWER DISTRIBUTION: Spread correct answers RANDOMLY across positions A/B/C/D — never bias toward option A. Aim for roughly even distribution.
+11. EXPLANATION RULE: In the explanation, refer to the correct answer by its CONTENT/VALUE only (e.g. "The correct answer is 1947 because..."). NEVER use position letters like "Option A" or "(A)" — positions change after shuffling.
+12. TABLES: When a question naturally needs tabular data (comparison, matching, dates, data sets, statement-reason, time-distance, etc.), INCLUDE a clean GitHub-Flavored Markdown table inside the question text. Use | column | column | syntax with a header separator row. Keep tables compact (max 5 columns, 6 rows) to render cleanly on mobile.`
           },
           {
             role: "user",

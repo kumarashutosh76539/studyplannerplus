@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, CheckCircle2, XCircle, Loader2, Info, Clock, Zap, Brain, TrendingUp, Timer } from "lucide-react";
+import { QuestionContent } from "@/components/QuestionContent";
 
 interface MCQ {
   question: string;
@@ -287,9 +288,10 @@ const DailyQuiz = ({ task, onComplete, onBack }: DailyQuizProps) => {
                   ) : (
                     <XCircle className="h-4 w-4 md:h-5 md:w-5 text-destructive flex-shrink-0 mt-0.5" />
                   )}
-                  <p className="text-sm md:text-base font-medium leading-relaxed flex-1">
-                    Q{qi + 1}. {q.question}
-                  </p>
+                  <div className="flex-1 text-sm md:text-base font-medium leading-relaxed">
+                    <span className="font-semibold">Q{qi + 1}.</span>{" "}
+                    <QuestionContent>{q.question}</QuestionContent>
+                  </div>
                   <div className="flex items-center gap-1 flex-shrink-0">
                     <Timer className="h-3 w-3 text-muted-foreground" />
                     <span className={`text-[10px] md:text-xs font-medium ${speed.color}`}>
@@ -319,7 +321,9 @@ const DailyQuiz = ({ task, onComplete, onBack }: DailyQuizProps) => {
                   <div className="ml-6 md:ml-7 mt-2 p-2.5 md:p-3 bg-accent/10 rounded-lg border border-accent/20">
                     <div className="flex items-start gap-1.5">
                       <Info className="h-3.5 w-3.5 text-accent flex-shrink-0 mt-0.5" />
-                      <p className="text-xs md:text-sm text-accent-foreground leading-relaxed">{q.explanation}</p>
+                      <div className="text-xs md:text-sm text-accent-foreground leading-relaxed">
+                        <QuestionContent>{q.explanation}</QuestionContent>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -507,7 +511,8 @@ const DailyQuiz = ({ task, onComplete, onBack }: DailyQuizProps) => {
           <Card className="border-0 shadow-lg mb-3 md:mb-4">
             <CardHeader className="pb-2 md:pb-3">
               <CardTitle className="text-sm md:text-lg font-display leading-relaxed">
-                Q{currentQ + 1}. {q.question}
+                <span className="font-bold">Q{currentQ + 1}.</span>
+                <QuestionContent className="mt-1">{q.question}</QuestionContent>
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 md:space-y-3">
@@ -562,7 +567,9 @@ const DailyQuiz = ({ task, onComplete, onBack }: DailyQuizProps) => {
                     <Info className="h-4 w-4 text-accent flex-shrink-0 mt-0.5" />
                     <div>
                       <p className="text-xs font-bold text-accent mb-1">Explanation</p>
-                      <p className="text-xs md:text-sm text-foreground/80 leading-relaxed">{q.explanation}</p>
+                      <div className="text-xs md:text-sm text-foreground/80 leading-relaxed">
+                        <QuestionContent>{q.explanation}</QuestionContent>
+                      </div>
                     </div>
                   </div>
                 </CardContent>
