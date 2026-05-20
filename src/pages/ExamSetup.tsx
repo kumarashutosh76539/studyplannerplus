@@ -265,9 +265,199 @@ const EXAM_VARIANTS: Record<string, ExamVariantConfig> = {
       { value: "Prelims + Mains", label: "Both (Full)", description: "Complete preparation" },
     ],
   },
+  "MPSC (Maharashtra)": {
+    label: "Select Stage",
+    description: "MPSC examination stages",
+    options: [
+      { value: "Prelims", label: "Prelims", description: "Preliminary exam" },
+      { value: "Mains", label: "Mains", description: "Main examination" },
+      { value: "Prelims + Mains", label: "Both (Full)", description: "Complete preparation" },
+    ],
+  },
+  "TNPSC Group 1": {
+    label: "Select Stage",
+    description: "TNPSC Group 1 stages",
+    options: [
+      { value: "Prelims", label: "Prelims", description: "Preliminary exam" },
+      { value: "Mains", label: "Mains", description: "Main examination" },
+      { value: "Prelims + Mains", label: "Both (Full)", description: "Complete preparation" },
+    ],
+  },
+  "WBPSC WBCS": {
+    label: "Select Stage",
+    description: "WBCS examination stages",
+    options: [
+      { value: "Prelims", label: "Prelims", description: "Preliminary exam" },
+      { value: "Mains", label: "Mains", description: "Main examination" },
+      { value: "Prelims + Mains", label: "Both (Full)", description: "Complete preparation" },
+    ],
+  },
+  "CA Foundation": {
+    label: "Select Paper Focus",
+    description: "CA Foundation has 4 papers",
+    options: [
+      { value: "All 4 Papers", label: "All 4 Papers (Full)", description: "Accounting, BL, QA, BE & BCK" },
+      { value: "Accounting + BL", label: "Accounting + Business Laws", description: "Paper 1 & 2 focus" },
+      { value: "QA + BE/BCK", label: "QA + BE & BCK", description: "Paper 3 & 4 focus" },
+    ],
+  },
+  "CA Intermediate": {
+    label: "Select Group",
+    description: "CA Intermediate has 2 groups",
+    options: [
+      { value: "Group 1", label: "Group 1", description: "Papers 1-3" },
+      { value: "Group 2", label: "Group 2", description: "Papers 4-6" },
+      { value: "Both Groups", label: "Both Groups (Full)", description: "Complete preparation" },
+    ],
+  },
+  "CMA Intermediate": {
+    label: "Select Group",
+    description: "CMA Inter has 2 groups",
+    options: [
+      { value: "Group 1", label: "Group 1", description: "Papers 5-8" },
+      { value: "Group 2", label: "Group 2", description: "Papers 9-12" },
+      { value: "Both Groups", label: "Both Groups (Full)", description: "Complete preparation" },
+    ],
+  },
+  "BITSAT": {
+    label: "Select Session",
+    description: "Choose your BITSAT attempt session",
+    options: [
+      { value: "Session 1", label: "Session 1 (May)", description: "First session" },
+      { value: "Session 2", label: "Session 2 (June)", description: "Second session" },
+      { value: "Both Sessions", label: "Both Sessions", description: "Two attempts" },
+    ],
+  },
+  "NEET PG": {
+    label: "Select Focus",
+    description: "Preparation focus for NEET PG",
+    options: [
+      { value: "Full Syllabus", label: "Full Syllabus", description: "All 19 subjects" },
+      { value: "Clinical Subjects", label: "Clinical Subjects", description: "Medicine, Surgery, OBG, Paeds etc." },
+      { value: "Pre & Para Clinical", label: "Pre & Para Clinical", description: "Anatomy, Physio, Biochem, Pharma, Path etc." },
+    ],
+  },
+  "CAT": {
+    label: "Select Section Focus",
+    description: "Which section needs most focus?",
+    options: [
+      { value: "Full (VARC + DILR + QA)", label: "Full Mock Prep", description: "All three sections" },
+      { value: "VARC Focus", label: "VARC Focus", description: "Verbal Ability & RC" },
+      { value: "DILR Focus", label: "DILR Focus", description: "Data Interpretation & LR" },
+      { value: "QA Focus", label: "QA Focus", description: "Quantitative Ability" },
+    ],
+  },
+  "CLAT": {
+    label: "Select Level",
+    description: "Undergraduate or Postgraduate",
+    options: [
+      { value: "CLAT UG", label: "CLAT UG", description: "5-year integrated law" },
+      { value: "CLAT PG", label: "CLAT PG", description: "LLM admission" },
+    ],
+  },
+  "REET (Rajasthan)": {
+    label: "Select Level",
+    description: "REET teaching levels",
+    options: [
+      { value: "Level 1", label: "Level 1 (Class 1-5)", description: "Primary teacher" },
+      { value: "Level 2", label: "Level 2 (Class 6-8)", description: "Upper primary teacher" },
+      { value: "Both Levels", label: "Both Levels (Full)", description: "Complete preparation" },
+    ],
+  },
+  "HTET (Haryana)": {
+    label: "Select Level",
+    description: "HTET teaching levels",
+    options: [
+      { value: "Level 1 (PRT)", label: "Level 1 — PRT", description: "Class 1-5" },
+      { value: "Level 2 (TGT)", label: "Level 2 — TGT", description: "Class 6-8" },
+      { value: "Level 3 (PGT)", label: "Level 3 — PGT", description: "Class 9-12" },
+    ],
+  },
+  "BTET (Bihar)": {
+    label: "Select Paper",
+    description: "BTET papers",
+    options: [
+      { value: "Paper 1", label: "Paper 1 (Class 1-5)", description: "Primary level" },
+      { value: "Paper 2", label: "Paper 2 (Class 6-8)", description: "Upper primary level" },
+      { value: "Both Papers", label: "Both Papers (Full)", description: "Complete preparation" },
+    ],
+  },
+  "Agniveer Army (CEE)": {
+    label: "Select Trade",
+    description: "Choose your Agniveer trade",
+    options: [
+      { value: "GD (General Duty)", label: "Agniveer GD", description: "General Duty soldier" },
+      { value: "Technical", label: "Agniveer Technical", description: "Technical trade" },
+      { value: "Clerk / SKT", label: "Agniveer Clerk/SKT", description: "Clerk / Store Keeper Technical" },
+      { value: "Tradesman", label: "Agniveer Tradesman", description: "Tradesman roles" },
+    ],
+  },
+  "Agniveer Navy (SSR/MR)": {
+    label: "Select Branch",
+    description: "Choose Agniveer Navy branch",
+    options: [
+      { value: "SSR", label: "SSR (Senior Secondary Recruit)", description: "10+2 level" },
+      { value: "MR", label: "MR (Matric Recruit)", description: "10th level" },
+    ],
+  },
+  "Indian Coast Guard Navik": {
+    label: "Select Branch",
+    description: "Choose Navik branch",
+    options: [
+      { value: "GD", label: "Navik GD (General Duty)", description: "General Duty" },
+      { value: "DB", label: "Navik DB (Domestic Branch)", description: "Domestic Branch" },
+      { value: "Yantrik", label: "Yantrik", description: "Technical/Engineering" },
+    ],
+  },
+  "IBPS RRB PO": {
+    label: "Select Stage",
+    description: "IBPS RRB Officer Scale 1 stages",
+    options: [
+      { value: "Prelims", label: "Prelims", description: "Preliminary exam" },
+      { value: "Mains", label: "Mains", description: "Main examination" },
+      { value: "Prelims + Mains", label: "Both (Full)", description: "Complete preparation" },
+    ],
+  },
+  "IBPS RRB Clerk": {
+    label: "Select Stage",
+    description: "IBPS RRB Office Assistant stages",
+    options: [
+      { value: "Prelims", label: "Prelims", description: "Preliminary exam" },
+      { value: "Mains", label: "Mains", description: "Main examination" },
+      { value: "Prelims + Mains", label: "Both (Full)", description: "Complete preparation" },
+    ],
+  },
+  "NABARD Grade A": {
+    label: "Select Phase",
+    description: "NABARD Grade A exam phases",
+    options: [
+      { value: "Phase 1", label: "Phase 1", description: "Preliminary" },
+      { value: "Phase 2", label: "Phase 2", description: "Mains (descriptive)" },
+      { value: "Phase 1 + Phase 2", label: "Both (Full)", description: "Complete preparation" },
+    ],
+  },
+  "SBI SO": {
+    label: "Select Post",
+    description: "SBI Specialist Officer post",
+    options: [
+      { value: "IT Officer", label: "IT Officer", description: "Systems / IT roles" },
+      { value: "Law Officer", label: "Law Officer", description: "Legal post" },
+      { value: "Manager (Marketing)", label: "Manager (Marketing)", description: "Marketing & Sales" },
+      { value: "Other Specialist", label: "Other Specialist", description: "Generic SO prep" },
+    ],
+  },
+  "IBPS SO": {
+    label: "Select Post",
+    description: "IBPS Specialist Officer post",
+    options: [
+      { value: "IT Officer", label: "IT Officer (Scale 1)", description: "Systems / IT" },
+      { value: "Agriculture Officer", label: "Agriculture Officer", description: "Agri Field Officer" },
+      { value: "Law Officer", label: "Law Officer", description: "Legal post" },
+      { value: "HR/Personnel Officer", label: "HR / Personnel Officer", description: "HR specialist" },
+      { value: "Marketing Officer", label: "Marketing Officer", description: "Marketing post" },
+    ],
+  },
 };
-
-const ALL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 // Sub-option field renderer
 const SubOptionField = ({ subOption, value, onChange }: {
