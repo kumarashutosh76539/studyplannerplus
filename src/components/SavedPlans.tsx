@@ -9,6 +9,10 @@ import { motion } from "framer-motion";
 import { Sparkles, Trash2, Loader2, BookOpen } from "lucide-react";
 import { format } from "date-fns";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import { normalizeMath } from "@/lib/normalizeMath";
 
 interface SavedPlan {
   id: string;
