@@ -53,6 +53,63 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_usage_log: {
+        Row: {
+          created_at: string
+          error: string | null
+          function_name: string
+          id: string
+          model: string | null
+          provider: string
+          status_code: number | null
+          success: boolean
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          error?: string | null
+          function_name: string
+          id?: string
+          model?: string | null
+          provider: string
+          status_code?: number | null
+          success?: boolean
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          function_name?: string
+          id?: string
+          model?: string | null
+          provider?: string
+          status_code?: number | null
+          success?: boolean
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      app_api_keys: {
+        Row: {
+          key_name: string
+          key_value: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          key_name: string
+          key_value: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          key_name?: string
+          key_value?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       bookmarked_topics: {
         Row: {
           created_at: string
