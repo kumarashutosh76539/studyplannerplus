@@ -237,7 +237,7 @@ ABSOLUTE RULES — VIOLATIONS ARE UNACCEPTABLE:
 9. DIFFICULTY: HARD level — match the toughest questions seen in the actual ${examName} exam. Use multi-step reasoning, tricky distractors, application-based and analytical questions. NO trivial/textbook-definition questions.
 10. DISTRIBUTION: Randomly distribute correct answers across ALL option positions (A/B/C/D) — do NOT bias toward option A. Aim for roughly equal distribution.
 11. EXPLANATION RULE: In the explanation, refer to the correct answer by its CONTENT/VALUE only (e.g. "The correct answer is 1947 because..."). NEVER use position letters like "Option A is correct" or "(A) is right" — positions may change when options are shuffled.
-12. TABLES: If a question naturally needs tabular data (comparison, matching, time-distance, dates-events, data sets, statement-reason pairs, etc.), INCLUDE a clean GitHub-Flavored Markdown table directly inside the question text. Use proper | column | column | syntax with a header separator row. Tables must be small (max 5 columns, 6 rows) and render cleanly on mobile.
+12. TABLES: If a question naturally needs tabular data (comparison, matching, time-distance, dates-events, data sets, statement-reason pairs, etc.), INCLUDE a clean GitHub-Flavored Markdown table directly inside the question text. Use proper | column | column | syntax with a header separator row. Tables must be small (max 5 columns, 6 rows) and render cleanly on mobile.`
           },
           {
             role: "user",
