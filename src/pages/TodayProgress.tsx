@@ -499,14 +499,31 @@ const TodayProgress = () => {
     }
   };
 
+  const getMaterialCacheKey = (task: DailyTask) => {
+    const medium = examMediums[task.exam_id] || "english";
+    return `material:${user?.id || "anon"}:${task.exam_id}:${task.id}:${medium}`;
+  };
+
   const generateStudyMaterialForTask = async (task: DailyTask) => {
     const examIdForMaterial = task.exam_id;
     setMaterialExamId(examIdForMaterial);
     setMaterialActiveTasks([task]);
+    setMaterialSaved(false);
+    setShowMaterial(true);
+
+    // Check local cache first
+    const cacheKey = getMaterialCacheKey(task);
+    try {
+      const cached = localStorage.getItem(cacheKey);
+      if (cached && cached.length > 50) {
+        setMaterialContent(cached);
+        setMaterialLoading(false);
+        return;
+      }
+    } catch {}
+
     setMaterialContent("");
     setMaterialLoading(true);
-    setShowMaterial(true);
-    setMaterialSaved(false);
     try {
       const subtopicsMapData: Record<string, string[]> = {};
       const info = subtopicMap[task.id];
@@ -563,6 +580,19 @@ const TodayProgress = () => {
           }
         }
       }
+      // Persist to local cache for instant reopen
+      if (content && content.length > 50) {
+        try {
+          localStorage.setItem(cacheKey, content);
+        } catch (e) {
+          // Quota exceeded — try to clear oldest material entries
+          try {
+            const keys = Object.keys(localStorage).filter(k => k.startsWith("material:"));
+            keys.slice(0, Math.max(1, Math.floor(keys.length / 2))).forEach(k => localStorage.removeItem(k));
+            localStorage.setItem(cacheKey, content);
+          } catch {}
+        }
+      }
     } catch (e) {
       console.error("Study material error:", e);
       toast({ title: "Failed to generate study material", variant: "destructive" });
@@ -570,6 +600,7 @@ const TodayProgress = () => {
       setMaterialLoading(false);
     }
   };
+
 
   const generateStudyMaterial = async (examIdForMaterial: string) => {
     setMaterialExamPicker(false);
