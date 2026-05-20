@@ -511,16 +511,40 @@ const TodayProgress = () => {
     setMaterialSaved(false);
     setShowMaterial(true);
 
-    // Check local cache first
+    // Check local cache first (exact medium match)
     const cacheKey = getMaterialCacheKey(task);
-    try {
-      const cached = localStorage.getItem(cacheKey);
-      if (cached && cached.length > 50) {
-        setMaterialContent(cached);
-        setMaterialLoading(false);
-        return;
-      }
-    } catch {}
+    const readCache = (k: string) => {
+      try {
+        const v = localStorage.getItem(k);
+        return v && v.length > 50 ? v : null;
+      } catch { return null; }
+    };
+    let cached = readCache(cacheKey);
+    // Offline fallback: accept any cached medium for this task
+    if (!cached && typeof navigator !== "undefined" && !navigator.onLine) {
+      try {
+        const prefix = `material:${user?.id || "anon"}:${task.exam_id}:${task.id}:`;
+        const altKey = Object.keys(localStorage).find(k => k.startsWith(prefix));
+        if (altKey) cached = readCache(altKey);
+      } catch {}
+    }
+    if (cached) {
+      setMaterialContent(cached);
+      setMaterialLoading(false);
+      return;
+    }
+
+    // No cache — require network
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      setMaterialContent("");
+      setMaterialLoading(false);
+      toast({
+        title: "You're offline",
+        description: "This topic's study material isn't cached yet. Connect to the internet to generate it.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     setMaterialContent("");
     setMaterialLoading(true);
