@@ -9,6 +9,10 @@ import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import { Loader2, Send, MessageCircle, Bot, User, Trash2 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import { normalizeMath } from "@/lib/normalizeMath";
 
 interface Msg {
   role: "user" | "assistant";
