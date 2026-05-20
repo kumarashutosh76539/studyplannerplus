@@ -40,8 +40,8 @@ const Profile = () => {
   const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) {
-      toast({ title: "File too large", description: "Max 2MB allowed.", variant: "destructive" });
+    if (file.size > 30 * 1024) {
+      toast({ title: "File too large", description: `Max 30KB allowed. Your file is ${(file.size / 1024).toFixed(1)}KB.`, variant: "destructive" });
       return;
     }
     if (!file.type.startsWith("image/")) {
