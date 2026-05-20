@@ -42,6 +42,7 @@ import AdminNotifications from "./pages/admin/AdminNotifications";
 import AdminPayments from "./pages/admin/AdminPayments";
 import AdminVisitors from "./pages/admin/AdminVisitors";
 import AdminGuardAudit from "./pages/admin/AdminGuardAudit";
+import AdminAIUsage from "./pages/admin/AdminAIUsage";
 
 const queryClient = new QueryClient();
 
