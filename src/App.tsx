@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import InstallPWA from "@/components/InstallPWA";
+import InstallRequiredModal from "@/components/InstallRequiredModal";
 import PageViewTracker from "@/components/PageViewTracker";
 import ScrollToTop from "@/components/ScrollToTop";
 import AppLayout from "@/components/AppLayout";
