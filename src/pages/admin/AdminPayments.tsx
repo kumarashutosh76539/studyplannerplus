@@ -232,6 +232,35 @@ const AdminPayments = () => {
         <Input placeholder="Search by name, email, phone, UTR..." value={filter} onChange={e => setFilter(e.target.value)} className="pl-9" />
       </div>
 
+      <div className="flex flex-wrap gap-1.5">
+        {(["all", "pending", "approved", "rejected"] as const).map(s => (
+          <Button
+            key={s}
+            size="sm"
+            variant={statusFilter === s ? "default" : "outline"}
+            onClick={() => setStatusFilter(s)}
+            className="h-7 text-xs capitalize"
+          >
+            {s} {s !== "all" && <span className="ml-1 opacity-70">({statusCount(s)})</span>}
+          </Button>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap gap-1.5">
+        {(["all", "monthly", "quarterly", "yearly"] as const).map(pl => (
+          <Button
+            key={pl}
+            size="sm"
+            variant={planFilter === pl ? "secondary" : "outline"}
+            onClick={() => setPlanFilter(pl)}
+            className="h-7 text-xs capitalize"
+          >
+            {pl}
+          </Button>
+        ))}
+      </div>
+
+
       {loading ? (
         <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>
       ) : filtered.length === 0 ? (
