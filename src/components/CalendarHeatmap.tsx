@@ -119,11 +119,13 @@ const CalendarHeatmap = ({ tasks, examDate, syllabus }: CalendarHeatmapProps) =>
     todayObj.setHours(0, 0, 0, 0);
     const isFuture = isAfter(dateObj, todayObj);
     const ratio = data.completed / data.total;
-    // Future days with pending tasks show as soft primary tint, not red
+    // Future days with pending tasks → soft primary tint
     if (ratio === 0 && isFuture) return "bg-primary/15";
-    if (ratio === 0) return "bg-destructive/20";
-    if (ratio < 0.5) return "bg-accent/40";
-    if (ratio < 1) return "bg-accent/70";
+    // Past missed days → soft destructive
+    if (ratio === 0) return "bg-destructive/25";
+    // Progress scale uses brand success (teal-green) for a coherent GitHub-style ramp
+    if (ratio < 0.5) return "bg-success/30";
+    if (ratio < 1) return "bg-success/60";
     return "bg-success";
   };
 
@@ -310,9 +312,9 @@ const CalendarHeatmap = ({ tasks, examDate, syllabus }: CalendarHeatmapProps) =>
             <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
               <span>Less</span>
               <div className="w-3 h-3 rounded-sm bg-muted" />
-              <div className="w-3 h-3 rounded-sm bg-destructive/20" />
-              <div className="w-3 h-3 rounded-sm bg-accent/40" />
-              <div className="w-3 h-3 rounded-sm bg-accent/70" />
+              <div className="w-3 h-3 rounded-sm bg-destructive/25" title="Missed" />
+              <div className="w-3 h-3 rounded-sm bg-success/30" />
+              <div className="w-3 h-3 rounded-sm bg-success/60" />
               <div className="w-3 h-3 rounded-sm bg-success" />
               <span>More</span>
             </div>
