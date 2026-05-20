@@ -77,6 +77,7 @@ const TodayProgress = () => {
   const { toast } = useToast();
   const [tasks, setTasks] = useState<DailyTask[]>([]);
   const [missedTasks, setMissedTasks] = useState<DailyTask[]>([]);
+  const [upcomingTasks, setUpcomingTasks] = useState<DailyTask[]>([]);
   const [reschedulingIds, setReschedulingIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [quizTask, setQuizTask] = useState<DailyTask | null>(null);
