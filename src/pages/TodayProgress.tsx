@@ -680,7 +680,7 @@ const TodayProgress = () => {
               prose-td:px-3 prose-td:py-2 prose-td:border prose-td:border-border prose-td:text-foreground/80
               prose-hr:border-border prose-hr:my-6
             ">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{materialContent}</ReactMarkdown>
+              <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{normalizeMath(materialContent)}</ReactMarkdown>
             </div>
           )}
           {materialLoading && materialContent && (
