@@ -290,7 +290,9 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
                   <div className="ml-6 mt-2 p-2.5 bg-accent/10 rounded-lg border border-accent/20">
                     <div className="flex items-start gap-1.5">
                       <Info className="h-3.5 w-3.5 text-accent flex-shrink-0 mt-0.5" />
-                      <p className="text-xs md:text-sm text-accent-foreground leading-relaxed">{q.explanation}</p>
+                      <div className="text-xs md:text-sm text-accent-foreground leading-relaxed">
+                        <QuestionContent>{q.explanation}</QuestionContent>
+                      </div>
                     </div>
                   </div>
                 )}
