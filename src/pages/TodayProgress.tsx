@@ -1118,18 +1118,10 @@ const TodayProgress = () => {
                     </Button>
                     <Button
                       size="sm"
-                      variant="outline"
-                      className="h-7 text-[10px] gap-1 border-accent/40 text-accent-foreground"
-                      onClick={() => generateStudyMaterialForTask(task)}
-                    >
-                      <BookOpen className="h-3 w-3" /> Material
-                    </Button>
-                    <Button
-                      size="sm"
                       className="h-7 text-[10px] gap-1 gradient-primary"
                       onClick={() => handleMarkCompleted(task)}
                     >
-                      <BookCheck className="h-3 w-3" /> Study Now
+                      <BookCheck className="h-3 w-3" /> Mark Done
                     </Button>
                     <Button
                       size="sm"
@@ -1189,10 +1181,18 @@ const TodayProgress = () => {
                     </Button>
                     <Button
                       size="sm"
+                      variant="outline"
+                      className="h-7 text-[10px] gap-1 border-accent/40 text-accent-foreground"
+                      onClick={() => generateStudyMaterialForTask(task)}
+                    >
+                      <BookOpen className="h-3 w-3" /> Material
+                    </Button>
+                    <Button
+                      size="sm"
                       className="h-7 text-[10px] gap-1 gradient-primary"
                       onClick={() => handleMarkCompleted(task)}
                     >
-                      <BookCheck className="h-3 w-3" /> Study Now
+                      <BookCheck className="h-3 w-3" /> Mark Done
                     </Button>
                   </div>
                 </div>
