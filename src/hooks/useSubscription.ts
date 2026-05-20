@@ -33,8 +33,10 @@ let fetchPromise: Promise<void> | null = null;
 
 export function useSubscription() {
   const { user, isReady } = useAuth();
-  const [subscription, setSubscription] = useState<Subscription | null>(cachedUserId === user?.id ? cachedSub : null);
-  const [loading, setLoading] = useState(true);
+  const hasCache = cachedUserId === user?.id && !!cachedSub;
+  const [subscription, setSubscription] = useState<Subscription | null>(hasCache ? cachedSub : null);
+  // Skip the initial spinner when cache is already warm — avoids flicker on every navigation.
+  const [loading, setLoading] = useState(!hasCache);
   const hasExpiredRef = useRef(false);
 
   const fetchSubscription = useCallback(async () => {
