@@ -16,19 +16,48 @@ import { cn } from "@/lib/utils";
 import { EXAM_SUB_OPTIONS, shouldShowSubOption, areSubOptionsComplete, buildSubOptionSuffix, type SubOption } from "@/config/examSubOptions";
 
 const EXAMS = [
-  "JEE Main", "JEE Advanced", "NEET", "GATE",
-  "UPSC CSE", "UPSC IES", "UPPSC PCS", "BPSC", "MPPSC", "RPSC RAS",
-  "SSC CGL", "SSC CHSL", "SSC MTS", "SSC GD Constable", "SSC CPO", "SSC Stenographer",
-  "IBPS PO", "IBPS Clerk", "IBPS SO", "SBI PO", "SBI Clerk", "RBI Grade B", "LIC AAO", "NIACL AO",
-  "RRB NTPC", "RRB Group D", "RRB ALP", "RRB JE",
+  // Engineering / Medical / Science
+  "JEE Main", "JEE Advanced", "BITSAT", "VITEEE", "WBJEE", "MHT CET", "KCET", "COMEDK",
+  "NEET", "NEET PG", "AIIMS PG (INI-CET)", "FMGE", "GPAT", "NEST", "IISER Aptitude Test",
+  "GATE", "ESE (UPSC IES)", "ISRO Scientist", "DRDO Scientist (RAC)", "BARC OCES",
+  // UPSC & Central Civil Services
+  "UPSC CSE", "UPSC CAPF", "UPSC NDA", "UPSC CDS", "UPSC EPFO", "UPSC CMS",
+  // State PSCs
+  "UPPSC PCS", "BPSC", "MPPSC", "RPSC RAS", "MPSC (Maharashtra)", "TNPSC Group 1", "TNPSC Group 2",
+  "KPSC KAS", "WBPSC WBCS", "APPSC Group 1", "TSPSC Group 1", "HPSC HCS", "JKPSC", "JPSC", "OPSC OAS", "GPSC",
+  // SSC
+  "SSC CGL", "SSC CHSL", "SSC MTS", "SSC GD Constable", "SSC CPO", "SSC Stenographer", "SSC JE", "SSC Selection Post",
+  // Banking & Insurance
+  "IBPS PO", "IBPS Clerk", "IBPS SO", "IBPS RRB PO", "IBPS RRB Clerk",
+  "SBI PO", "SBI Clerk", "SBI SO", "RBI Grade B", "RBI Assistant",
+  "LIC AAO", "LIC ADO", "NIACL AO", "NIACL Assistant", "NABARD Grade A",
+  // Railways
+  "RRB NTPC", "RRB Group D", "RRB ALP", "RRB JE", "RRB Technician", "RPF Constable", "RPF SI",
+  // Teaching
   "UPTET", "CTET", "SUPER TET", "KVS PGT/TGT", "NVS PGT/TGT", "DSSSB TGT/PGT",
+  "REET (Rajasthan)", "HTET (Haryana)", "MPTET", "BTET (Bihar)", "TET (Tamil Nadu)",
+  "UGC NET", "CSIR NET", "SET / SLET",
+  // State Police & Constabulary
   "UP Police Constable (UPP)", "UP SI", "UP Lekhpal", "UP VDO", "UP RO/ARO", "UP Junior Assistant",
-  "Bihar Police SI", "MP Police Constable", "Rajasthan Police Constable", "Delhi Police Constable",
-  "NDA", "CDS", "AFCAT",
-  "CAT", "CLAT", "MAT", "XAT",
-  "UGC NET", "CSIR NET",
-  "DRDO MTS", "FCI Manager", "EPFO Assistant", "ESIC UDC",
+  "Bihar Police SI", "Bihar Police Constable", "MP Police Constable", "MP Police SI",
+  "Rajasthan Police Constable", "Rajasthan Police SI", "Delhi Police Constable", "Delhi Police Head Constable",
+  "Haryana Police Constable", "Maharashtra Police Constable", "Punjab Police Constable",
+  // Defence
+  "NDA", "CDS", "AFCAT", "INET (Indian Navy)", "Indian Coast Guard Navik", "Agniveer Army (CEE)",
+  "Agniveer Navy (SSR/MR)", "Agniveer Air Force",
+  // Management / Law / Design
+  "CAT", "XAT", "MAT", "CMAT", "SNAP", "NMAT", "IIFT", "TISSNET",
+  "CLAT", "AILET", "LSAT India",
+  "NID DAT", "NIFT Entrance", "UCEED", "CEED",
+  // Commerce / Accounts
+  "CA Foundation", "CA Intermediate", "CA Final", "CS Executive", "CS Professional", "CMA Foundation", "CMA Intermediate",
+  // Government / PSU / Misc
+  "DRDO MTS", "FCI Manager", "FCI Assistant Grade III", "EPFO Assistant", "ESIC UDC", "ESIC MTS",
+  "Income Tax Inspector", "Intelligence Bureau (IB ACIO)", "CAPF Assistant Commandant", "DSSSB Group B/C",
+  // Other competitive
+  "GRE", "GMAT", "IELTS", "TOEFL", "SAT",
 ];
+
 
 // Exams that have paper/stage/tier variants the user must choose from
 interface ExamVariantConfig {
