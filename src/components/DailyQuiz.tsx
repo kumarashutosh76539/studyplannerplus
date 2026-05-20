@@ -288,9 +288,10 @@ const DailyQuiz = ({ task, onComplete, onBack }: DailyQuizProps) => {
                   ) : (
                     <XCircle className="h-4 w-4 md:h-5 md:w-5 text-destructive flex-shrink-0 mt-0.5" />
                   )}
-                  <p className="text-sm md:text-base font-medium leading-relaxed flex-1">
-                    Q{qi + 1}. {q.question}
-                  </p>
+                  <div className="flex-1 text-sm md:text-base font-medium leading-relaxed">
+                    <span className="font-semibold">Q{qi + 1}.</span>{" "}
+                    <QuestionContent>{q.question}</QuestionContent>
+                  </div>
                   <div className="flex items-center gap-1 flex-shrink-0">
                     <Timer className="h-3 w-3 text-muted-foreground" />
                     <span className={`text-[10px] md:text-xs font-medium ${speed.color}`}>
