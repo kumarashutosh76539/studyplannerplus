@@ -1,14 +1,19 @@
 {
   "name": "StudyPlanner+ - Smart Exam Prep",
   "short_name": "StudyPlanner+",
-  "description": "Smart study plans for Indian competitive exams",
+  "description": "AI-powered personalized study plans, daily quizzes, mock tests and revision schedules for UPSC, SSC, JEE, NEET, CTET, banking and other Indian competitive exams.",
+  "id": "/dashboard",
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "background_color": "#ffffff",
   "theme_color": "#4f46e5",
-  "orientation": "natural",
-  "categories": ["education", "productivity"],
+  "orientation": "portrait",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "categories": ["education", "productivity", "books"],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "/pwa-192x192.png",
@@ -33,6 +38,49 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/dashboard.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Personalized daily study dashboard"
+    },
+    {
+      "src": "/screenshots/today.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Today's tasks with AI study material"
+    },
+    {
+      "src": "/screenshots/mock-test.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Full-length mock tests with analytics"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today's Plan",
+      "short_name": "Today",
+      "url": "/today",
+      "description": "Open today's study tasks"
+    },
+    {
+      "name": "Mock Test",
+      "short_name": "Mock",
+      "url": "/mock-test",
+      "description": "Start a mock test"
+    },
+    {
+      "name": "Doubt Solver",
+      "short_name": "Doubts",
+      "url": "/doubt-solver",
+      "description": "Ask an AI doubt"
     }
   ]
 }
