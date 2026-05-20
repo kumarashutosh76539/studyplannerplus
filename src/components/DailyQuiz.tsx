@@ -565,7 +565,9 @@ const DailyQuiz = ({ task, onComplete, onBack }: DailyQuizProps) => {
                     <Info className="h-4 w-4 text-accent flex-shrink-0 mt-0.5" />
                     <div>
                       <p className="text-xs font-bold text-accent mb-1">Explanation</p>
-                      <p className="text-xs md:text-sm text-foreground/80 leading-relaxed">{q.explanation}</p>
+                      <div className="text-xs md:text-sm text-foreground/80 leading-relaxed">
+                        <QuestionContent>{q.explanation}</QuestionContent>
+                      </div>
                     </div>
                   </div>
                 </CardContent>
