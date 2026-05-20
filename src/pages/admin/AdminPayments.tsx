@@ -199,14 +199,20 @@ const AdminPayments = () => {
     }
   };
 
-  const filtered = payments.filter(p =>
-    !filter || 
-    p.utr_number?.toLowerCase().includes(filter.toLowerCase()) || 
-    p.user_name?.toLowerCase().includes(filter.toLowerCase()) ||
-    p.user_email?.toLowerCase().includes(filter.toLowerCase()) ||
-    p.user_phone?.includes(filter) ||
-    p.plan.includes(filter.toLowerCase())
-  );
+  const filtered = payments.filter(p => {
+    const matchesText = !filter ||
+      p.utr_number?.toLowerCase().includes(filter.toLowerCase()) ||
+      p.user_name?.toLowerCase().includes(filter.toLowerCase()) ||
+      p.user_email?.toLowerCase().includes(filter.toLowerCase()) ||
+      p.user_phone?.includes(filter) ||
+      p.plan.includes(filter.toLowerCase());
+    const matchesStatus = statusFilter === "all" || p.status === statusFilter;
+    const matchesPlan = planFilter === "all" || p.plan === planFilter;
+    return matchesText && matchesStatus && matchesPlan;
+  });
+
+  const statusCount = (s: string) => payments.filter(p => p.status === s).length;
+
 
   const statusColor = (s: string) => {
     if (s === "approved") return "default";
