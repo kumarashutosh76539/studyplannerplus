@@ -139,8 +139,20 @@ const TodayProgress = () => {
     const missedList = (missed || []).filter(t => !isRestDay(t.topic) && !isSpecialDay(t.topic)) as DailyTask[];
     setMissedTasks(missedList);
 
-    // Collect all exam IDs from both lists
-    const allTasks = [...taskList, ...missedList];
+    // Fetch upcoming tasks (next 14 days, pending, not special)
+    const { data: upcoming } = await supabase
+      .from("daily_tasks")
+      .select("*")
+      .eq("user_id", user.id)
+      .gt("task_date", today)
+      .eq("status", "pending")
+      .order("task_date", { ascending: true })
+      .limit(30);
+    const upcomingList = (upcoming || []).filter(t => !isRestDay(t.topic) && !isSpecialDay(t.topic)) as DailyTask[];
+    setUpcomingTasks(upcomingList);
+
+    // Collect all exam IDs from all lists
+    const allTasks = [...taskList, ...missedList, ...upcomingList];
     if (allTasks.length > 0) {
       const examIds = [...new Set(allTasks.map((t) => t.exam_id))];
       const { data: exams } = await supabase
