@@ -257,7 +257,13 @@ const StudyTimer = ({ examId, topic }: StudyTimerProps) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className={cn("fixed inset-0 z-[9999] flex flex-col items-center justify-center p-6", focusDark ? "dark bg-[hsl(222,22%,6%)]" : "bg-background")}
+            style={{
+              paddingTop: "max(1.5rem, env(safe-area-inset-top))",
+              paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
+              paddingLeft: "max(1.5rem, env(safe-area-inset-left))",
+              paddingRight: "max(1.5rem, env(safe-area-inset-right))",
+            }}
+            className={cn("fixed inset-0 z-[9999] flex flex-col items-center justify-center w-screen h-[100dvh]", focusDark ? "dark bg-[hsl(222,22%,6%)]" : "bg-background")}
           >
             {/* Top-right buttons */}
             <div className="absolute top-4 right-4 flex items-center gap-2">

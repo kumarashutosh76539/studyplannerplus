@@ -349,8 +349,8 @@ const Dashboard = () => {
         </motion.div>
       )}
 
-      {/* Exam selector */}
-      {exams.length > 1 && (
+      {/* Exam selector / single exam display */}
+      {exams.length > 1 ? (
         <Select value={selectedExamId} onValueChange={handleExamSwitch}>
           <SelectTrigger className="h-10 text-sm font-medium">
             <SelectValue />
@@ -363,7 +363,14 @@ const Dashboard = () => {
             ))}
           </SelectContent>
         </Select>
-      )}
+      ) : exam ? (
+        <div className="flex items-center justify-between gap-2 h-10 px-3 rounded-md border border-input bg-background text-sm font-medium">
+          <span className="truncate">{exam.exam_name}</span>
+          <span className="text-muted-foreground text-xs whitespace-nowrap">
+            {format(parseISO(exam.exam_date), "MMM d, yyyy")}
+          </span>
+        </div>
+      ) : null}
 
       {/* Stats */}
       <div className="grid grid-cols-4 gap-2.5">
