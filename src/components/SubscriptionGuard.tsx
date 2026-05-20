@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSubscription } from "@/hooks/useSubscription";
 import { Crown, Lock } from "lucide-react";
@@ -7,6 +7,49 @@ import { Card, CardContent } from "@/components/ui/card";
 import ExpiredTrialLockScreen from "@/components/ExpiredTrialLockScreen";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+
+type GuardDecision =
+  | "allowed"
+  | "allowed_public_route"
+  | "verified_valid"
+  | "blocked_expired"
+  | "blocked_pending_payment"
+  | "blocked_premium_required";
+
+// Throttle: don't spam log on every re-render — at most one entry per
+// (decision + path) per minute per session.
+const recentLogKey = (d: string, p: string) => `${d}|${p}`;
+const recentLogTimestamps = new Map<string, number>();
+
+async function logGuardDecision(params: {
+  userId: string;
+  decision: GuardDecision;
+  status: string | null | undefined;
+  plan: string | null | undefined;
+  trialEndsAt: string | null | undefined;
+  endsAt: string | null | undefined;
+  path: string;
+}) {
+  const key = recentLogKey(params.decision, params.path);
+  const now = Date.now();
+  const last = recentLogTimestamps.get(key) || 0;
+  if (now - last < 60_000) return;
+  recentLogTimestamps.set(key, now);
+  try {
+    await supabase.from("guard_audit_log").insert({
+      user_id: params.userId,
+      decision: params.decision,
+      status: params.status ?? null,
+      plan: params.plan ?? null,
+      trial_ends_at: params.trialEndsAt ?? null,
+      ends_at: params.endsAt ?? null,
+      path: params.path,
+    });
+  } catch {
+    /* non-blocking */
+  }
+}
+
 
 // Routes always accessible even when trial expired / not premium
 const ALLOWED_WHEN_EXPIRED = [
