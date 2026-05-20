@@ -198,7 +198,7 @@ const DoubtSolver = () => {
             }`}>
               {msg.role === "assistant" ? (
                 <div className="prose prose-sm dark:prose-invert max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
-                  <ReactMarkdown>{msg.content}</ReactMarkdown>
+                  <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{normalizeMath(msg.content)}</ReactMarkdown>
                 </div>
               ) : (
                 <p>{msg.content}</p>
