@@ -245,7 +245,115 @@ export const EXAM_SUB_OPTIONS: Record<string, ExamSubOptionsConfig> = {
       },
     ],
   },
+  "REET (Rajasthan)": {
+    subOptions: [
+      {
+        type: "dropdown",
+        key: "language_1",
+        label: "Language 1",
+        placeholder: "Select Language 1...",
+        options: ["Hindi", "English", "Sanskrit", "Urdu", "Punjabi", "Sindhi", "Gujarati"],
+        required: true,
+      },
+      {
+        type: "dropdown",
+        key: "language_2",
+        label: "Language 2",
+        placeholder: "Select Language 2...",
+        options: ["Hindi", "English", "Sanskrit", "Urdu", "Punjabi", "Sindhi", "Gujarati"],
+        required: true,
+      },
+      {
+        type: "toggle",
+        key: "level2_subject",
+        label: "Level 2 — Subject Group",
+        description: "Choose your teaching specialisation",
+        options: [
+          { value: "Maths & Science", label: "Maths & Science" },
+          { value: "Social Studies", label: "Social Studies" },
+          { value: "Language", label: "Language (Hindi/English/Sanskrit/Urdu)" },
+        ],
+        required: true,
+        showWhen: ["Level 2", "Both Levels"],
+      },
+    ],
+  },
+  "HTET (Haryana)": {
+    subOptions: [
+      {
+        type: "dropdown",
+        key: "teaching_subject",
+        label: "Teaching Subject (TGT/PGT)",
+        placeholder: "Select your subject...",
+        options: [
+          "Hindi", "English", "Mathematics", "Science", "Social Studies", "Sanskrit",
+          "Punjabi", "Urdu", "Physics", "Chemistry", "Biology", "History", "Geography",
+          "Political Science", "Economics", "Commerce", "Computer Science", "Physical Education",
+        ],
+        required: true,
+        showWhen: ["Level 2 (TGT)", "Level 3 (PGT)"],
+      },
+    ],
+  },
+  "MPSC (Maharashtra)": {
+    subOptions: [
+      {
+        type: "dropdown",
+        key: "optional_subject",
+        label: "Optional Subject (Mains)",
+        placeholder: "Select optional subject...",
+        options: [
+          "Marathi Literature", "History", "Geography", "Public Administration",
+          "Political Science", "Sociology", "Economics", "Law", "Anthropology",
+          "Psychology", "Philosophy", "Mathematics", "Agriculture",
+        ],
+        required: false,
+        showWhen: ["Mains", "Prelims + Mains"],
+      },
+    ],
+  },
+  "CAT": {
+    subOptions: [
+      {
+        type: "checkboxes",
+        key: "target_colleges",
+        label: "Target Colleges (optional)",
+        description: "Helps tailor mock difficulty",
+        options: [
+          { value: "IIM A/B/C", label: "IIM A / B / C" },
+          { value: "IIM L/I/K", label: "IIM L / I / K" },
+          { value: "New IIMs", label: "Newer IIMs" },
+          { value: "FMS / MDI / SPJIMR", label: "FMS / MDI / SPJIMR" },
+          { value: "IITs / NITIE", label: "IITs (DMS) / NITIE" },
+          { value: "Other Top B-Schools", label: "Other Top B-Schools" },
+        ],
+        minSelect: 0,
+        required: false,
+      },
+    ],
+  },
+  "CA Intermediate": {
+    subOptions: [
+      {
+        type: "checkboxes",
+        key: "focus_papers",
+        label: "Focus Papers (optional)",
+        description: "Pick papers you want extra emphasis on",
+        options: [
+          { value: "Advanced Accounting", label: "Advanced Accounting" },
+          { value: "Corporate & Other Laws", label: "Corporate & Other Laws" },
+          { value: "Taxation", label: "Taxation (DT + IDT)" },
+          { value: "Cost & Management Accounting", label: "Cost & Management Accounting" },
+          { value: "Auditing & Ethics", label: "Auditing & Ethics" },
+          { value: "Financial Management & SM", label: "Financial Management & SM" },
+        ],
+        minSelect: 0,
+        required: false,
+      },
+    ],
+  },
 };
+
 
 /**
  * Check if a sub-option should be visible given the current variant selection
