@@ -84,6 +84,7 @@ const TodayProgress = () => {
   const [subtopicMap, setSubtopicMap] = useState<Record<string, SubtopicInfo>>({});
   const [examMediums, setExamMediums] = useState<Record<string, string>>({});
   const [examNames, setExamNames] = useState<Record<string, string>>({});
+  const [examDates, setExamDates] = useState<Record<string, string>>({});
   
   // Mock test state - auto triggered after quiz pass
   const [showMockTest, setShowMockTest] = useState(false);
