@@ -251,63 +251,74 @@ const StudyTimer = ({ examId, topic }: StudyTimerProps) => {
         </CardContent>
       </Card>
 
-      {/* Fullscreen overlay */}
-      <AnimatePresence>
-        {isFullscreen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            style={{
-              paddingTop: "max(1.5rem, env(safe-area-inset-top))",
-              paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
-              paddingLeft: "max(1.5rem, env(safe-area-inset-left))",
-              paddingRight: "max(1.5rem, env(safe-area-inset-right))",
-            }}
-            className={cn("fixed inset-0 z-[9999] flex flex-col items-center justify-center w-screen h-[100dvh]", focusDark ? "dark bg-[hsl(222,22%,6%)]" : "bg-background")}
-          >
-            {/* Top-right buttons */}
-            <div className="absolute top-4 right-4 flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-10 w-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
-                onClick={() => setFocusDark(!focusDark)}
-                title={focusDark ? "Light mode" : "Dark mode"}
-              >
-                {focusDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-10 w-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
-                onClick={() => { setIsFullscreen(false); setFocusDark(false); }}
-              >
-                <X className="h-5 w-5" />
-              </Button>
-            </div>
+      {/* Fullscreen overlay (portaled to body to escape any ancestor transforms/stacking) */}
+      {createPortal(
+        <AnimatePresence>
+          {isFullscreen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              style={{
+                position: "fixed",
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                width: "100vw",
+                height: "100dvh",
+                paddingTop: "max(1.5rem, env(safe-area-inset-top))",
+                paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
+                paddingLeft: "max(1.5rem, env(safe-area-inset-left))",
+                paddingRight: "max(1.5rem, env(safe-area-inset-right))",
+              }}
+              className={cn("z-[9999] flex flex-col items-center justify-center", focusDark ? "dark bg-[hsl(222,22%,6%)]" : "bg-background")}
+            >
+              {/* Top-right buttons */}
+              <div className="absolute top-4 right-4 flex items-center gap-2" style={{ top: "max(1rem, env(safe-area-inset-top))" }}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-10 w-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
+                  onClick={() => setFocusDark(!focusDark)}
+                  title={focusDark ? "Light mode" : "Dark mode"}
+                >
+                  {focusDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-10 w-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
+                  onClick={() => { setIsFullscreen(false); setFocusDark(false); }}
+                >
+                  <X className="h-5 w-5" />
+                </Button>
+              </div>
 
-            {/* Fullscreen header */}
-            <div className="flex items-center gap-2 mb-2">
-              {isBreak ? <Coffee className="h-6 w-6 text-accent" /> : <Brain className="h-6 w-6 text-primary" />}
-              <h2 className="font-display font-extrabold text-lg">
-                {isBreak ? "Break Time" : "Focus Mode"}
-              </h2>
-            </div>
-            {topic && (
-              <p className="text-xs text-muted-foreground mb-6 text-center max-w-xs truncate">{topic}</p>
-            )}
+              {/* Fullscreen header */}
+              <div className="flex items-center gap-2 mb-2">
+                {isBreak ? <Coffee className="h-6 w-6 text-accent" /> : <Brain className="h-6 w-6 text-primary" />}
+                <h2 className="font-display font-extrabold text-lg">
+                  {isBreak ? "Break Time" : "Focus Mode"}
+                </h2>
+              </div>
+              {topic && (
+                <p className="text-xs text-muted-foreground mb-6 text-center max-w-xs truncate">{topic}</p>
+              )}
 
-            <div className="space-y-6 w-full max-w-sm">
-              {timerContent(true)}
-            </div>
+              <div className="space-y-6 w-full max-w-sm">
+                {timerContent(true)}
+              </div>
 
-            {/* Motivational text */}
-            <p className="text-xs text-muted-foreground mt-8 text-center italic">
-              {isBreak ? "Recharge and come back stronger ☕" : "Stay focused, you've got this! 💪"}
-            </p>
-          </motion.div>
-        )}
+              {/* Motivational text */}
+              <p className="text-xs text-muted-foreground mt-8 text-center italic">
+                {isBreak ? "Recharge and come back stronger ☕" : "Stay focused, you've got this! 💪"}
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
       </AnimatePresence>
     </>
   );
