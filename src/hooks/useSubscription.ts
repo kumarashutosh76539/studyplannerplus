@@ -78,10 +78,36 @@ export function useSubscription() {
               trial_ends_at: trialEnd.toISOString(),
             })
             .select()
-            .single();
+            .maybeSingle();
 
-          if (insertErr) throw insertErr;
-          cachedSub = newSub as Subscription;
+          if (insertErr || !newSub) {
+            // Likely a race (duplicate row) — refetch existing row instead of leaving null
+            const { data: existing } = await supabase
+              .from("subscriptions")
+              .select("*")
+              .eq("user_id", user.id)
+              .maybeSingle();
+            if (existing) {
+              cachedSub = existing as Subscription;
+            } else {
+              // Fallback: synthesize an in-memory trial so the app doesn't lock the user out
+              cachedSub = {
+                id: "local-trial",
+                user_id: user.id,
+                plan: "trial",
+                status: "trial",
+                trial_ends_at: trialEnd.toISOString(),
+                starts_at: null,
+                ends_at: null,
+                payment_id: null,
+                created_at: new Date().toISOString(),
+                updated_at: new Date().toISOString(),
+              };
+            }
+          } else {
+            cachedSub = newSub as Subscription;
+          }
+
         } else {
           // Check expiry - compute locally without DB write on every render
           const now = new Date();
