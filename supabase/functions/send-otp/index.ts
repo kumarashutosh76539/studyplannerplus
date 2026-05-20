@@ -40,6 +40,19 @@ serve(async (req) => {
       return jsonResponse({ error: "An account with this email already exists" });
     }
 
+    // Check if phone number already linked to another account
+    if (phoneNumber) {
+      const { data: phoneOwner } = await supabase
+        .from("profiles")
+        .select("user_id")
+        .eq("phone_number", phoneNumber)
+        .maybeSingle();
+      if (phoneOwner) {
+        return jsonResponse({ error: "This phone number is already registered with another account" });
+      }
+    }
+
+
     // Generate 6-digit OTP
     const otp = String(Math.floor(100000 + Math.random() * 900000));
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000);

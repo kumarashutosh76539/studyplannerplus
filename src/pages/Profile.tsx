@@ -76,6 +76,20 @@ const Profile = () => {
   const handleSave = async () => {
     if (!user) return;
     setLoading(true);
+    // Enforce phone uniqueness — block if number is linked to another account
+    if (phoneNumber) {
+      const { data: phoneOwner } = await supabase
+        .from("profiles")
+        .select("user_id")
+        .eq("phone_number", phoneNumber)
+        .neq("user_id", user.id)
+        .maybeSingle();
+      if (phoneOwner) {
+        toast({ title: "Phone already in use", description: "This phone number is already linked to another account.", variant: "destructive" });
+        setLoading(false);
+        return;
+      }
+    }
     const { error } = await supabase
       .from("profiles")
       .update({ full_name: fullName, phone_number: phoneNumber, date_of_birth: dateOfBirth || null } as any)
@@ -87,6 +101,7 @@ const Profile = () => {
     }
     setLoading(false);
   };
+
 
   const handleChangePassword = async () => {
     if (!oldPassword) {

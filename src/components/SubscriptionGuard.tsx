@@ -19,11 +19,13 @@ const ALLOWED_WHEN_EXPIRED = [
 ];
 
 const SubscriptionGuard = ({ children }: { children: React.ReactNode }) => {
-  const { isPremium, loading, isExpired, hasPendingPayment } = useSubscription();
+  const { isPremium, loading, isExpired, hasPendingPayment, subscription } = useSubscription();
   const location = useLocation();
   const navigate = useNavigate();
 
-  if (loading) {
+  // Treat "no subscription row yet" as still loading to avoid false "premium required"
+  // flash on first install / right after signup before the trial row is created.
+  if (loading || !subscription) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="h-8 w-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />

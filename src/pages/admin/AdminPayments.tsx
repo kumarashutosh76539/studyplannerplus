@@ -41,6 +41,8 @@ const AdminPayments = () => {
   const [loading, setLoading] = useState(true);
   const [actionId, setActionId] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("all");
+  const [planFilter, setPlanFilter] = useState<"all" | "monthly" | "quarterly" | "yearly">("all");
 
   const fetchPayments = async () => {
     setLoading(true);
@@ -197,14 +199,20 @@ const AdminPayments = () => {
     }
   };
 
-  const filtered = payments.filter(p =>
-    !filter || 
-    p.utr_number?.toLowerCase().includes(filter.toLowerCase()) || 
-    p.user_name?.toLowerCase().includes(filter.toLowerCase()) ||
-    p.user_email?.toLowerCase().includes(filter.toLowerCase()) ||
-    p.user_phone?.includes(filter) ||
-    p.plan.includes(filter.toLowerCase())
-  );
+  const filtered = payments.filter(p => {
+    const matchesText = !filter ||
+      p.utr_number?.toLowerCase().includes(filter.toLowerCase()) ||
+      p.user_name?.toLowerCase().includes(filter.toLowerCase()) ||
+      p.user_email?.toLowerCase().includes(filter.toLowerCase()) ||
+      p.user_phone?.includes(filter) ||
+      p.plan.includes(filter.toLowerCase());
+    const matchesStatus = statusFilter === "all" || p.status === statusFilter;
+    const matchesPlan = planFilter === "all" || p.plan === planFilter;
+    return matchesText && matchesStatus && matchesPlan;
+  });
+
+  const statusCount = (s: string) => payments.filter(p => p.status === s).length;
+
 
   const statusColor = (s: string) => {
     if (s === "approved") return "default";
@@ -223,6 +231,35 @@ const AdminPayments = () => {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input placeholder="Search by name, email, phone, UTR..." value={filter} onChange={e => setFilter(e.target.value)} className="pl-9" />
       </div>
+
+      <div className="flex flex-wrap gap-1.5">
+        {(["all", "pending", "approved", "rejected"] as const).map(s => (
+          <Button
+            key={s}
+            size="sm"
+            variant={statusFilter === s ? "default" : "outline"}
+            onClick={() => setStatusFilter(s)}
+            className="h-7 text-xs capitalize"
+          >
+            {s} {s !== "all" && <span className="ml-1 opacity-70">({statusCount(s)})</span>}
+          </Button>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap gap-1.5">
+        {(["all", "monthly", "quarterly", "yearly"] as const).map(pl => (
+          <Button
+            key={pl}
+            size="sm"
+            variant={planFilter === pl ? "secondary" : "outline"}
+            onClick={() => setPlanFilter(pl)}
+            className="h-7 text-xs capitalize"
+          >
+            {pl}
+          </Button>
+        ))}
+      </div>
+
 
       {loading ? (
         <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin" /></div>
