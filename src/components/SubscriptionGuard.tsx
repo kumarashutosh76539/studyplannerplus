@@ -1,10 +1,12 @@
-import { useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useSubscription } from "@/hooks/useSubscription";
 import { Crown, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { useNavigate } from "react-router-dom";
 import ExpiredTrialLockScreen from "@/components/ExpiredTrialLockScreen";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 
 // Routes always accessible even when trial expired / not premium
 const ALLOWED_WHEN_EXPIRED = [
@@ -19,13 +21,60 @@ const ALLOWED_WHEN_EXPIRED = [
 ];
 
 const SubscriptionGuard = ({ children }: { children: React.ReactNode }) => {
-  const { isPremium, loading, isExpired, hasPendingPayment, subscription } = useSubscription();
+  const { isPremium, loading, isExpired, hasPendingPayment, subscription, refetch } = useSubscription();
+  const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
+  // Real-time verification: before showing any premium-required/expired screen,
+  // re-check the DB directly to make sure we're not blocking on stale cache.
+  const [verifying, setVerifying] = useState(false);
+  const [verifiedValid, setVerifiedValid] = useState(false);
+
+  const isAllowedRoute = ALLOWED_WHEN_EXPIRED.some(
+    (p) => location.pathname === p || location.pathname.startsWith(p + "/")
+  );
+  const wouldBlock = !loading && !!subscription && !isPremium && !isAllowedRoute;
+
+  useEffect(() => {
+    if (!wouldBlock || !user) {
+      setVerifiedValid(false);
+      return;
+    }
+    let cancelled = false;
+    setVerifying(true);
+    (async () => {
+      const { data } = await supabase
+        .from("subscriptions")
+        .select("status, plan, trial_ends_at, ends_at")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (cancelled) return;
+      const now = Date.now();
+      const trialValid =
+        data?.plan === "trial" &&
+        data?.trial_ends_at &&
+        new Date(data.trial_ends_at).getTime() > now;
+      const activeValid =
+        data?.status === "active" &&
+        (!data?.ends_at || new Date(data.ends_at).getTime() > now);
+      if (trialValid || activeValid) {
+        setVerifiedValid(true);
+        // Sync cache with truth
+        refetch();
+      } else {
+        setVerifiedValid(false);
+      }
+      setVerifying(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [wouldBlock, user?.id, refetch]);
+
   // Treat "no subscription row yet" as still loading to avoid false "premium required"
   // flash on first install / right after signup before the trial row is created.
-  if (loading || !subscription) {
+  if (loading || !subscription || (wouldBlock && verifying)) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="h-8 w-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
@@ -33,9 +82,10 @@ const SubscriptionGuard = ({ children }: { children: React.ReactNode }) => {
     );
   }
 
-  const isAllowedRoute = ALLOWED_WHEN_EXPIRED.some(
-    (p) => location.pathname === p || location.pathname.startsWith(p + "/")
-  );
+  // Real-time check says they're actually valid → let them through
+  if (verifiedValid) {
+    return <>{children}</>;
+  }
 
   // Block access if not premium AND not in trial AND route is gated
   if (!isPremium && !isAllowedRoute) {
