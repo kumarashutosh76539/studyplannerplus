@@ -499,6 +499,78 @@ const TodayProgress = () => {
     }
   };
 
+  const generateStudyMaterialForTask = async (task: DailyTask) => {
+    const examIdForMaterial = task.exam_id;
+    setMaterialExamId(examIdForMaterial);
+    setMaterialActiveTasks([task]);
+    setMaterialContent("");
+    setMaterialLoading(true);
+    setShowMaterial(true);
+    setMaterialSaved(false);
+    try {
+      const subtopicsMapData: Record<string, string[]> = {};
+      const info = subtopicMap[task.id];
+      if (info?.subtopics?.length) subtopicsMapData[task.topic] = info.subtopics;
+      const medium = examMediums[examIdForMaterial] || "english";
+      const examName = examNames[examIdForMaterial] || "Exam";
+      const resp = await fetch(MATERIAL_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({
+          topics: [task.topic],
+          subjects: [task.subject || "General"],
+          subtopicsMap: subtopicsMapData,
+          medium,
+          examName,
+        }),
+      });
+      if (!resp.ok || !resp.body) {
+        const err = await resp.json().catch(() => ({ error: "Failed to generate study material" }));
+        toast({ title: err.error || "Failed to generate material", variant: "destructive" });
+        setMaterialLoading(false);
+        return;
+      }
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let content = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let newlineIdx: number;
+        while ((newlineIdx = buffer.indexOf("\n")) !== -1) {
+          let line = buffer.slice(0, newlineIdx);
+          buffer = buffer.slice(newlineIdx + 1);
+          if (line.endsWith("\r")) line = line.slice(0, -1);
+          if (line.startsWith(":") || line.trim() === "") continue;
+          if (!line.startsWith("data: ")) continue;
+          const jsonStr = line.slice(6).trim();
+          if (jsonStr === "[DONE]") break;
+          try {
+            const parsed = JSON.parse(jsonStr);
+            const delta = parsed.choices?.[0]?.delta?.content;
+            if (delta) {
+              content += delta;
+              setMaterialContent(content);
+            }
+          } catch {
+            buffer = line + "\n" + buffer;
+            break;
+          }
+        }
+      }
+    } catch (e) {
+      console.error("Study material error:", e);
+      toast({ title: "Failed to generate study material", variant: "destructive" });
+    } finally {
+      setMaterialLoading(false);
+    }
+  };
+
   const generateStudyMaterial = async (examIdForMaterial: string) => {
     setMaterialExamPicker(false);
     setMaterialExamId(examIdForMaterial);
@@ -980,6 +1052,22 @@ const TodayProgress = () => {
                       onClick={() => generateTopicPlan(task)}
                     >
                       <Sparkles className="h-3 w-3" /> Study Plan
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-7 text-[10px] gap-1 border-accent/40 text-accent-foreground"
+                      onClick={() => generateStudyMaterialForTask(task)}
+                    >
+                      <BookOpen className="h-3 w-3" /> Material
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-7 text-[10px] gap-1 border-accent/40 text-accent-foreground"
+                      onClick={() => generateStudyMaterialForTask(task)}
+                    >
+                      <BookOpen className="h-3 w-3" /> Material
                     </Button>
                     <Button
                       size="sm"
