@@ -84,6 +84,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <AuthProvider>
+            <ScrollToTop />
             <PageViewTracker />
             <Routes>
               <Route path="/" element={<Index />} />
