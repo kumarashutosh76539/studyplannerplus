@@ -119,11 +119,13 @@ const CalendarHeatmap = ({ tasks, examDate, syllabus }: CalendarHeatmapProps) =>
     todayObj.setHours(0, 0, 0, 0);
     const isFuture = isAfter(dateObj, todayObj);
     const ratio = data.completed / data.total;
-    // Future days with pending tasks show as soft primary tint, not red
+    // Future days with pending tasks → soft primary tint
     if (ratio === 0 && isFuture) return "bg-primary/15";
-    if (ratio === 0) return "bg-destructive/20";
-    if (ratio < 0.5) return "bg-accent/40";
-    if (ratio < 1) return "bg-accent/70";
+    // Past missed days → soft destructive
+    if (ratio === 0) return "bg-destructive/25";
+    // Progress scale uses brand success (teal-green) for a coherent GitHub-style ramp
+    if (ratio < 0.5) return "bg-success/30";
+    if (ratio < 1) return "bg-success/60";
     return "bg-success";
   };
 
