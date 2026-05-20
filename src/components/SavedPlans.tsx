@@ -140,7 +140,7 @@ const SavedPlans = ({ filterPrefix }: { filterPrefix?: string }) => {
                 prose-strong:text-foreground
                 prose-ul:my-1 prose-ol:my-1
               ">
-                <ReactMarkdown>{viewPlan.plan_content}</ReactMarkdown>
+                <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{normalizeMath(viewPlan.plan_content)}</ReactMarkdown>
               </div>
             )}
           </div>
