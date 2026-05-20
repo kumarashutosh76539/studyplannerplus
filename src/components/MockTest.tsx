@@ -271,7 +271,10 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
               <CardContent className="p-3 md:p-4 space-y-2">
                 <div className="flex items-start gap-2">
                   {isCorrect ? <CheckCircle2 className="h-4 w-4 text-success flex-shrink-0 mt-0.5" /> : <XCircle className="h-4 w-4 text-destructive flex-shrink-0 mt-0.5" />}
-                  <p className="text-sm md:text-base font-medium leading-relaxed flex-1">Q{qi + 1}. {q.question}</p>
+                  <div className="flex-1 text-sm md:text-base font-medium leading-relaxed">
+                    <span className="font-semibold">Q{qi + 1}.</span>{" "}
+                    <QuestionContent>{q.question}</QuestionContent>
+                  </div>
                 </div>
                 <div className="space-y-1.5 pl-6">
                   {q.options.map((opt, oi) => {
