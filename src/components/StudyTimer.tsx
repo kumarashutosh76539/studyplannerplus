@@ -319,7 +319,6 @@ const StudyTimer = ({ examId, topic }: StudyTimerProps) => {
         </AnimatePresence>,
         document.body
       )}
-      </AnimatePresence>
     </>
   );
 };
