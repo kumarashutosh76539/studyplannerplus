@@ -977,25 +977,34 @@ const TodayProgress = () => {
                         className={cn(
                           "font-medium text-sm leading-snug",
                           rest ? "text-[hsl(var(--rest-day))]" : "",
-                          !special ? "cursor-pointer hover:text-primary transition-colors" : ""
+                          !rest ? "cursor-pointer hover:text-primary transition-colors" : ""
                         )}
-                        onClick={() => !special && generateTopicPlan(task)}
+                        onClick={() => !rest && generateTopicPlan(task)}
                       >
                         {rest ? "🌿 Rest Day — Recharge & Relax" : task.topic}
                       </p>
                       {rest && (
                         <p className="text-[11px] text-muted-foreground mt-0.5 italic">Take a break. You deserve it! 💤</p>
                       )}
-                      {!special && (
+                      {!rest && (
                         <>
                           <BookmarkButton examId={task.exam_id} subject={task.subject || "General"} topic={task.topic} />
-                          <button
-                            onClick={() => generateTopicPlan(task)}
-                            className="flex items-center gap-1 mt-1 text-[10px] text-accent hover:text-accent/80 transition-colors font-medium"
-                          >
-                            <Sparkles className="h-3 w-3" />
-                            <span>Study Plan</span>
-                          </button>
+                          <div className="flex items-center gap-3 mt-1 flex-wrap">
+                            <button
+                              onClick={() => generateTopicPlan(task)}
+                              className="flex items-center gap-1 text-[10px] text-accent hover:text-accent/80 transition-colors font-medium"
+                            >
+                              <Sparkles className="h-3 w-3" />
+                              <span>Study Plan</span>
+                            </button>
+                            <button
+                              onClick={() => generateStudyMaterialForTask(task)}
+                              className="flex items-center gap-1 text-[10px] text-primary hover:text-primary/80 transition-colors font-medium"
+                            >
+                              <BookOpen className="h-3 w-3" />
+                              <span>Material</span>
+                            </button>
+                          </div>
                         </>
                       )}
                       {task.quiz_score !== null && !rest && (
