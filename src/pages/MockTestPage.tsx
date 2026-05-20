@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -27,6 +28,7 @@ interface PendingTest {
 
 const MockTestPage = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [todayTasks, setTodayTasks] = useState<any[]>([]);
   const [allCompleted, setAllCompleted] = useState(false);
@@ -245,7 +247,7 @@ const MockTestPage = () => {
                 ))}
               </div>
 
-              <Button onClick={() => window.location.href = "/today"} variant="outline" className="w-full mt-2 text-sm gap-2">
+              <Button onClick={() => navigate("/today")} variant="outline" className="w-full mt-2 text-sm gap-2">
                 Go to Today's Progress <ArrowRight className="h-4 w-4" />
               </Button>
             </CardContent>

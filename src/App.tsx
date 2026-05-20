@@ -8,6 +8,7 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import InstallPWA from "@/components/InstallPWA";
 import PageViewTracker from "@/components/PageViewTracker";
+import ScrollToTop from "@/components/ScrollToTop";
 import AppLayout from "@/components/AppLayout";
 import SubscriptionGuard from "@/components/SubscriptionGuard";
 import Index from "./pages/Index";
@@ -83,6 +84,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <AuthProvider>
+            <ScrollToTop />
             <PageViewTracker />
             <Routes>
               <Route path="/" element={<Index />} />
