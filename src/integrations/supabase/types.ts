@@ -252,6 +252,42 @@ export type Database = {
         }
         Relationships: []
       }
+      guard_audit_log: {
+        Row: {
+          created_at: string
+          decision: string
+          ends_at: string | null
+          id: string
+          path: string | null
+          plan: string | null
+          status: string | null
+          trial_ends_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          decision: string
+          ends_at?: string | null
+          id?: string
+          path?: string | null
+          plan?: string | null
+          status?: string | null
+          trial_ends_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          decision?: string
+          ends_at?: string | null
+          id?: string
+          path?: string | null
+          plan?: string | null
+          status?: string | null
+          trial_ends_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       mock_test_results: {
         Row: {
           accuracy: number

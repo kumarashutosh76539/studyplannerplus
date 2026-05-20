@@ -174,6 +174,53 @@ export function useSubscription() {
     fetchSubscription();
   }, [isReady, user?.id]);
 
+  // Background recheck: every 60s, on tab focus, and right when trial would expire,
+  // silently re-fetch from DB so premium/expired status updates without a page refresh.
+  useEffect(() => {
+    if (!isReady || !user) return;
+
+    const silentRefetch = async () => {
+      const prev = cachedSub;
+      cachedSub = null;
+      await fetchSubscription();
+      // If nothing changed, restore previous reference to avoid unnecessary re-renders
+      if (
+        prev &&
+        cachedSub &&
+        (cachedSub as Subscription).status === prev.status &&
+        (cachedSub as Subscription).trial_ends_at === prev.trial_ends_at &&
+        (cachedSub as Subscription).ends_at === prev.ends_at
+      ) {
+        // identical — no-op
+      }
+    };
+
+    const intervalId = window.setInterval(silentRefetch, 60_000);
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") silentRefetch();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    // Schedule a recheck exactly at trial expiry time (within next 24h window)
+    let expiryTimeoutId: number | undefined;
+    const sub = cachedSub;
+    const expiryStr = sub?.trial_ends_at || sub?.ends_at;
+    if (expiryStr) {
+      const ms = new Date(expiryStr).getTime() - Date.now();
+      if (ms > 0 && ms < 24 * 60 * 60 * 1000) {
+        expiryTimeoutId = window.setTimeout(silentRefetch, ms + 1000);
+      }
+    }
+
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", onVisibility);
+      if (expiryTimeoutId) window.clearTimeout(expiryTimeoutId);
+    };
+  }, [isReady, user?.id, subscription?.trial_ends_at, subscription?.ends_at, fetchSubscription]);
+
+
   const isPremium = subscription?.status === "active" || subscription?.status === "trial";
 
   const isTrialActive = subscription?.status === "trial" &&

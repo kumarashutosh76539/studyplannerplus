@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSubscription } from "@/hooks/useSubscription";
 import { Crown, Lock } from "lucide-react";
@@ -7,6 +7,49 @@ import { Card, CardContent } from "@/components/ui/card";
 import ExpiredTrialLockScreen from "@/components/ExpiredTrialLockScreen";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+
+type GuardDecision =
+  | "allowed"
+  | "allowed_public_route"
+  | "verified_valid"
+  | "blocked_expired"
+  | "blocked_pending_payment"
+  | "blocked_premium_required";
+
+// Throttle: don't spam log on every re-render — at most one entry per
+// (decision + path) per minute per session.
+const recentLogKey = (d: string, p: string) => `${d}|${p}`;
+const recentLogTimestamps = new Map<string, number>();
+
+async function logGuardDecision(params: {
+  userId: string;
+  decision: GuardDecision;
+  status: string | null | undefined;
+  plan: string | null | undefined;
+  trialEndsAt: string | null | undefined;
+  endsAt: string | null | undefined;
+  path: string;
+}) {
+  const key = recentLogKey(params.decision, params.path);
+  const now = Date.now();
+  const last = recentLogTimestamps.get(key) || 0;
+  if (now - last < 60_000) return;
+  recentLogTimestamps.set(key, now);
+  try {
+    await supabase.from("guard_audit_log").insert({
+      user_id: params.userId,
+      decision: params.decision,
+      status: params.status ?? null,
+      plan: params.plan ?? null,
+      trial_ends_at: params.trialEndsAt ?? null,
+      ends_at: params.endsAt ?? null,
+      path: params.path,
+    });
+  } catch {
+    /* non-blocking */
+  }
+}
+
 
 // Routes always accessible even when trial expired / not premium
 const ALLOWED_WHEN_EXPIRED = [
@@ -72,6 +115,34 @@ const SubscriptionGuard = ({ children }: { children: React.ReactNode }) => {
     };
   }, [wouldBlock, user?.id, refetch]);
 
+  // Compute decision once so we can both render and log it consistently.
+  let decision: GuardDecision | null = null;
+  if (!loading && !!subscription) {
+    if (verifiedValid) decision = "verified_valid";
+    else if (isPremium) decision = "allowed";
+    else if (isAllowedRoute) decision = "allowed_public_route";
+    else if (isExpired) decision = "blocked_expired";
+    else if (hasPendingPayment) decision = "blocked_pending_payment";
+    else decision = "blocked_premium_required";
+  }
+
+  const lastLoggedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!decision || !user) return;
+    const sig = `${decision}|${location.pathname}`;
+    if (lastLoggedRef.current === sig) return;
+    lastLoggedRef.current = sig;
+    logGuardDecision({
+      userId: user.id,
+      decision,
+      status: subscription?.status,
+      plan: subscription?.plan,
+      trialEndsAt: subscription?.trial_ends_at,
+      endsAt: subscription?.ends_at,
+      path: location.pathname,
+    });
+  }, [decision, user?.id, location.pathname, subscription?.status, subscription?.plan, subscription?.trial_ends_at, subscription?.ends_at]);
+
   // Treat "no subscription row yet" as still loading to avoid false "premium required"
   // flash on first install / right after signup before the trial row is created.
   if (loading || !subscription || (wouldBlock && verifying)) {
@@ -82,37 +153,34 @@ const SubscriptionGuard = ({ children }: { children: React.ReactNode }) => {
     );
   }
 
-  // Real-time check says they're actually valid → let them through
-  if (verifiedValid) {
+  if (decision === "verified_valid" || decision === "allowed" || decision === "allowed_public_route") {
     return <>{children}</>;
   }
 
-  // Block access if not premium AND not in trial AND route is gated
-  if (!isPremium && !isAllowedRoute) {
-    // Expired trial → rich lock screen with their data + upcoming blurred
-    if (isExpired) {
-      return <ExpiredTrialLockScreen pendingPayment={hasPendingPayment} />;
-    }
+  if (decision === "blocked_expired") {
+    return <ExpiredTrialLockScreen pendingPayment={hasPendingPayment} />;
+  }
 
-    if (hasPendingPayment) {
-      return (
-        <div className="p-4 max-w-md mx-auto mt-8">
-          <Card className="border-yellow-500/30">
-            <CardContent className="p-6 text-center space-y-4">
-              <Crown className="h-12 w-12 text-yellow-500 mx-auto" />
-              <h2 className="text-xl font-bold">Payment Under Review</h2>
-              <p className="text-sm text-muted-foreground">
-                Your premium will activate as soon as the payment is verified.
-              </p>
-              <Button onClick={() => navigate("/premium/history")} variant="outline" className="w-full">
-                View Payment Status
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      );
-    }
+  if (decision === "blocked_pending_payment") {
+    return (
+      <div className="p-4 max-w-md mx-auto mt-8">
+        <Card className="border-yellow-500/30">
+          <CardContent className="p-6 text-center space-y-4">
+            <Crown className="h-12 w-12 text-yellow-500 mx-auto" />
+            <h2 className="text-xl font-bold">Payment Under Review</h2>
+            <p className="text-sm text-muted-foreground">
+              Your premium will activate as soon as the payment is verified.
+            </p>
+            <Button onClick={() => navigate("/premium/history")} variant="outline" className="w-full">
+              View Payment Status
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
+  if (decision === "blocked_premium_required") {
     return (
       <div className="p-4 max-w-md mx-auto mt-8">
         <Card className="border-primary/30">
@@ -135,3 +203,4 @@ const SubscriptionGuard = ({ children }: { children: React.ReactNode }) => {
 };
 
 export default SubscriptionGuard;
+
