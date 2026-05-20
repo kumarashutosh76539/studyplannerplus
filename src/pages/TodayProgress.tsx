@@ -144,17 +144,19 @@ const TodayProgress = () => {
       const examIds = [...new Set(allTasks.map((t) => t.exam_id))];
       const { data: exams } = await supabase
         .from("exams")
-        .select("id, exam_name, syllabus, medium")
+        .select("id, exam_name, syllabus, medium, exam_date")
         .in("id", examIds);
 
       const map: Record<string, SubtopicInfo> = {};
       const mediums: Record<string, string> = {};
       const names: Record<string, string> = {};
+      const datesMap: Record<string, string> = {};
       allTasks.forEach((task) => {
         const exam = exams?.find((e) => e.id === task.exam_id);
         if (exam) {
           mediums[task.exam_id] = exam.medium || "english";
           names[task.exam_id] = exam.exam_name;
+          datesMap[task.exam_id] = exam.exam_date;
           if (exam.syllabus) {
             const syllabus = exam.syllabus as { subjects?: { name: string; topics: { name: string; subtopics?: string[] }[] }[] };
             syllabus.subjects?.forEach((subject) => {
@@ -170,6 +172,7 @@ const TodayProgress = () => {
       setSubtopicMap(map);
       setExamMediums(mediums);
       setExamNames(names);
+      setExamDates(datesMap);
     }
 
     setLoading(false);
