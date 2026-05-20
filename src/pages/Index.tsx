@@ -189,21 +189,33 @@ const Index = () => {
       </header>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent pointer-events-none" />
-        <div className="max-w-4xl mx-auto px-4 pt-12 pb-8 md:pt-20 md:pb-16 text-center relative">
+      <section className="relative overflow-hidden min-h-[88vh] flex items-center">
+        <AuroraBackground />
+        <div className="absolute inset-0 opacity-70 mix-blend-screen dark:mix-blend-normal">
+          <Suspense fallback={null}>
+            <Hero3D />
+          </Suspense>
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/10 to-background/80 pointer-events-none" />
+
+        <div className="max-w-4xl mx-auto px-4 pt-12 pb-8 md:pt-20 md:pb-16 text-center relative w-full">
           <motion.div initial="hidden" animate="visible" variants={stagger}>
             <motion.div variants={fadeUp} custom={0}
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-bold mb-6"
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 backdrop-blur-sm border border-primary/20 text-primary text-xs font-bold mb-6 shadow-lg shadow-primary/10"
             >
-              <Sparkles className="w-3.5 h-3.5" /> India's Smartest Exam Prep Platform
+              <Sparkles className="w-3.5 h-3.5 animate-pulse" /> India's Smartest Exam Prep Platform
             </motion.div>
 
             <motion.h1 variants={fadeUp} custom={1}
-              className="text-4xl md:text-6xl lg:text-7xl font-display font-black text-foreground mb-4 leading-[1.1] tracking-tight"
+              className="text-4xl md:text-6xl lg:text-7xl font-display font-black text-foreground mb-4 leading-[1.1] tracking-tight drop-shadow-sm"
             >
               Study Smarter,{" "}
-              <span className="gradient-text">Score Higher</span>
+              <span
+                className="bg-gradient-to-r from-primary via-accent to-secondary bg-clip-text text-transparent bg-[length:200%_auto] animate-shimmer"
+                style={{ backgroundImage: "linear-gradient(90deg, hsl(var(--primary)), hsl(var(--accent)), hsl(var(--secondary)), hsl(var(--primary)))" }}
+              >
+                Score Higher
+              </span>
             </motion.h1>
 
             <motion.p variants={fadeUp} custom={2}
@@ -214,17 +226,22 @@ const Index = () => {
             </motion.p>
 
             <motion.div variants={fadeUp} custom={3} className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-6">
-              <Button onClick={() => navigate("/auth")} size="lg"
-                className="w-full sm:w-auto h-13 px-8 text-base font-display font-bold rounded-xl shadow-lg gap-2"
-              >
-                <Sparkles className="h-5 w-5" /> Get Started Free <ArrowRight className="h-4 w-4" />
-              </Button>
-              {deferredPrompt && !isStandalone && (
-                <Button variant="outline" size="lg" onClick={handleInstall}
-                  className="w-full sm:w-auto h-13 px-8 text-base font-bold rounded-xl gap-2"
+              <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} className="w-full sm:w-auto">
+                <Button onClick={() => navigate("/auth")} size="lg"
+                  className="w-full sm:w-auto h-13 px-8 text-base font-display font-bold rounded-xl shadow-xl shadow-primary/30 gap-2 relative overflow-hidden group"
                 >
-                  <Download className="h-5 w-5" /> Install App
+                  <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
+                  <Sparkles className="h-5 w-5" /> Get Started Free <ArrowRight className="h-4 w-4" />
                 </Button>
+              </motion.div>
+              {deferredPrompt && !isStandalone && (
+                <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} className="w-full sm:w-auto">
+                  <Button variant="outline" size="lg" onClick={handleInstall}
+                    className="w-full sm:w-auto h-13 px-8 text-base font-bold rounded-xl gap-2 backdrop-blur-sm bg-background/60"
+                  >
+                    <Download className="h-5 w-5" /> Install App
+                  </Button>
+                </motion.div>
               )}
             </motion.div>
 
