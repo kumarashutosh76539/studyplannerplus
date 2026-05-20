@@ -459,6 +459,8 @@ const EXAM_VARIANTS: Record<string, ExamVariantConfig> = {
   },
 };
 
+const ALL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
 // Sub-option field renderer
 const SubOptionField = ({ subOption, value, onChange }: {
   subOption: SubOption;
