@@ -218,7 +218,8 @@ ABSOLUTE RULES — VIOLATIONS ARE UNACCEPTABLE:
 9. DIFFICULTY: HARD level — match the actual difficulty of ${examName}. Include multi-step reasoning, tricky calculations, conceptual application, and confusing distractors. AVOID easy textbook-definition questions.
 10. ANSWER DISTRIBUTION: Spread correct answers RANDOMLY across positions A/B/C/D — never bias toward option A. Aim for roughly even distribution.
 11. EXPLANATION RULE: In the explanation, refer to the correct answer by its CONTENT/VALUE only (e.g. "The correct answer is 1947 because..."). NEVER use position letters like "Option A" or "(A)" — positions change after shuffling.
-12. TABLES: When a question naturally needs tabular data (comparison, matching, dates, data sets, statement-reason, time-distance, etc.), INCLUDE a clean GitHub-Flavored Markdown table inside the question text. Use | column | column | syntax with a header separator row. Keep tables compact (max 5 columns, 6 rows) to render cleanly on mobile.`
+12. TABLES: When a question naturally needs tabular data (comparison, matching, dates, data sets, statement-reason, time-distance, etc.), INCLUDE a clean GitHub-Flavored Markdown table inside the question text. Use | column | column | syntax with a header separator row. Keep tables compact (max 5 columns, 6 rows) to render cleanly on mobile.
+13. MATH NOTATION: For ALL math/scientific symbols (square roots, fractions, exponents, subscripts, integrals, summations, Greek letters, equations) ALWAYS use LaTeX delimited with $...$ inline or $$...$$ block. Examples: $\\sqrt{2}$, $x^{2}+1$, $\\frac{p}{q}$, $H_2SO_4$, $\\pi r^2$. NEVER output bare ASCII like sqrt(x), x^2, √x, or x_1 — they render as code-like text on the student's screen.`
           },
           {
             role: "user",
