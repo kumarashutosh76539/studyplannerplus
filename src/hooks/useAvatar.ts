@@ -32,6 +32,9 @@ export const useAvatar = () => {
 
   const uploadAvatar = async (file: File): Promise<string | null> => {
     if (!user) return null;
+    if (file.size > 30 * 1024) {
+      throw new Error(`Profile picture must be 30KB or smaller. Your file is ${(file.size / 1024).toFixed(1)}KB.`);
+    }
     const ext = file.name.split(".").pop();
     const path = `${user.id}/avatar.${ext}`;
 
