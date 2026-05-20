@@ -41,6 +41,8 @@ const AdminPayments = () => {
   const [loading, setLoading] = useState(true);
   const [actionId, setActionId] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("all");
+  const [planFilter, setPlanFilter] = useState<"all" | "monthly" | "quarterly" | "yearly">("all");
 
   const fetchPayments = async () => {
     setLoading(true);
