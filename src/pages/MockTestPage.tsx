@@ -247,7 +247,7 @@ const MockTestPage = () => {
                 ))}
               </div>
 
-              <Button onClick={() => window.location.href = "/today"} variant="outline" className="w-full mt-2 text-sm gap-2">
+              <Button onClick={() => navigate("/today")} variant="outline" className="w-full mt-2 text-sm gap-2">
                 Go to Today's Progress <ArrowRight className="h-4 w-4" />
               </Button>
             </CardContent>
