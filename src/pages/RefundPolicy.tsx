@@ -45,7 +45,7 @@ const RefundPolicy = () => {
         <p>Refunds will not be provided in cases of violation of our Terms & Conditions or misuse of the platform.</p>
 
         <h2 className="text-base font-bold mt-6">7. Contact Us</h2>
-        <p>For any questions regarding refunds or cancellations, reach out to us through our <a href="/contact" className="text-primary hover:underline">Contact page</a> or email us at support@studyplannerplus.com.</p>
+        <p>For any questions regarding refunds or cancellations, reach out to us through our <Link to="/contact" className="text-primary hover:underline">Contact page</Link> or email us at support@studyplannerplus.com.</p>
       </div>
     </div>
   );
