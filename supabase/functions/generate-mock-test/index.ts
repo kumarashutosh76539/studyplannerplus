@@ -233,7 +233,9 @@ ABSOLUTE RULES — VIOLATIONS ARE UNACCEPTABLE:
 7. Distribute correct answers randomly across indices
 8. Return EXACTLY the requested number of questions — count them before responding
 9. DIFFICULTY: HARD level — match the actual difficulty of ${examName}. Include multi-step reasoning, tricky calculations, conceptual application, and confusing distractors. AVOID easy textbook-definition questions.
-10. ANSWER DISTRIBUTION: Spread correct answers RANDOMLY across positions A/B/C/D — never bias toward option A. Aim for roughly even distribution.`
+10. ANSWER DISTRIBUTION: Spread correct answers RANDOMLY across positions A/B/C/D — never bias toward option A. Aim for roughly even distribution.
+11. EXPLANATION RULE: In the explanation, refer to the correct answer by its CONTENT/VALUE only (e.g. "The correct answer is 1947 because..."). NEVER use position letters like "Option A" or "(A)" — positions change after shuffling.
+12. TABLES: When a question naturally needs tabular data (comparison, matching, dates, data sets, statement-reason, time-distance, etc.), INCLUDE a clean GitHub-Flavored Markdown table inside the question text. Use | column | column | syntax with a header separator row. Keep tables compact (max 5 columns, 6 rows) to render cleanly on mobile.`
           },
           {
             role: "user",
