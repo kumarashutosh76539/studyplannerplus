@@ -1,9 +1,10 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, lazy, Suspense } from "react";
 import { AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { motion, useInView } from "framer-motion";
+import AuroraBackground from "@/components/landing/AuroraBackground";
 import {
   GraduationCap, BookOpen, Brain, Target, Sparkles, Download,
   CheckCircle2, Clock, BarChart3, Zap, BookMarked, MessageCircle,
@@ -11,6 +12,8 @@ import {
   ChevronDown, Users, TrendingUp, Lightbulb, FileText, Timer,
   HelpCircle, Languages, UserPlus, ListChecks, Rocket, PlayCircle
 } from "lucide-react";
+
+const Hero3D = lazy(() => import("@/components/landing/Hero3D"));
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
