@@ -45,6 +45,17 @@ const transformOutsideMath = (text: string): string => {
 export const normalizeMath = (input: string): string => {
   if (!input) return input;
 
+  // Unwrap $...$ that contains only plain numeric content (digits, %, commas,
+  // dots, hyphens, ranges, spaces). The AI sometimes wraps bare numbers like
+  // "2.5%" or "300-350" in $...$, leaving stray dollar signs on screen.
+  // Only unwrap when the contents contain no LaTeX/math-specific characters.
+  input = input.replace(/\$([^$\n]{1,40})\$/g, (full, inner) => {
+    if (/[\\^_{}=+]/.test(inner)) return full; // looks like real math
+    if (/[a-zA-Z]/.test(inner)) return full; // contains variable letters
+    if (/^[\s\d.,%\-–—:/]+$/.test(inner)) return inner; // pure numeric/punct
+    return full;
+  });
+
   // Split into segments: already-delimited math (kept) vs everything else (transform)
   const parts: string[] = [];
   let lastIndex = 0;
