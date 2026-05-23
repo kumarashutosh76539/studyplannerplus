@@ -5,6 +5,7 @@ import { useAvatar } from "@/hooks/useAvatar";
 import {
   Home, BookOpen, CalendarCheck, User, Plus, LogOut, BarChart3, GraduationCap, Shield,
   Bookmark, FileText, Lock, HelpCircle, Mail, Layers, MessageCircle, Share2, ClipboardList, Crown,
+  Sun, Moon, Monitor,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -13,6 +14,7 @@ import {
 } from "@/components/ui/sidebar";
 import { NavLink } from "@/components/NavLink";
 import { Separator } from "@/components/ui/separator";
+import { useTheme } from "@/components/ThemeProvider";
 
 const mainNav = [
   { title: "Dashboard", url: "/dashboard", icon: Home },
@@ -40,6 +42,10 @@ const AppSidebar = () => {
   const { avatarUrl, initials } = useAvatar();
   const navigate = useNavigate();
   const { state, toggleSidebar, isMobile } = useSidebar();
+  const { theme, setTheme } = useTheme();
+  const nextTheme = theme === "light" ? "dark" : theme === "dark" ? "system" : "light";
+  const ThemeIcon = theme === "light" ? Sun : theme === "dark" ? Moon : Monitor;
+  const themeLabel = theme === "light" ? "Light" : theme === "dark" ? "Dark" : "System";
   const collapsed = state === "collapsed";
   const location = useLocation();
 
@@ -111,6 +117,12 @@ const AppSidebar = () => {
                 }}>
                   <Share2 className="h-4 w-4 stroke-[1.8]" />
                   <span className="text-[13px] font-semibold">Share App</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => setTheme(nextTheme)}>
+                  <ThemeIcon className="h-4 w-4 stroke-[1.8]" />
+                  <span className="text-[13px] font-semibold">Theme: {themeLabel}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               {isAdmin && (
