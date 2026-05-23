@@ -813,7 +813,7 @@ const TodayProgress = () => {
           {materialLoading && materialContent && (
             <div className="flex items-center gap-2 mt-4 text-xs text-muted-foreground">
               <Loader2 className="h-3 w-3 animate-spin" />
-              <span>Generating more content...</span>
+              <span>Loading more content...</span>
             </div>
           )}
         </div>
