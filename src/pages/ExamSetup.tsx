@@ -686,7 +686,7 @@ const ExamSetup = () => {
 
       if (error) throw error;
 
-      toast({ title: "Generating syllabus... 🧠", description: "AI is loading the syllabus for " + effectiveName });
+      toast({ title: "Loading syllabus... 🧠", description: "AI is loading the syllabus for " + effectiveName });
 
       const syllabusRes = await supabase.functions.invoke("generate-syllabus", {
         body: {
