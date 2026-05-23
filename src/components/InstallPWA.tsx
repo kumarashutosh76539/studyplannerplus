@@ -93,29 +93,31 @@ const InstallPWA = () => {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 100, opacity: 0 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed z-[60] left-3 right-3 max-w-sm mx-auto md:bottom-4"
-            style={{ bottom: 'calc(72px + env(safe-area-inset-bottom, 0px))' }}
+            className={`fixed z-[60] left-3 right-3 mx-auto ${isLandingPage ? 'max-w-md md:bottom-6 bottom-4' : 'max-w-sm md:bottom-4'}`}
+            style={isLandingPage ? { bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))' } : { bottom: 'calc(72px + env(safe-area-inset-bottom, 0px))' }}
           >
-            <div className="gradient-primary rounded-2xl p-3.5 shadow-2xl flex items-center gap-3">
-              <div className="flex-shrink-0 w-9 h-9 bg-white/20 rounded-xl flex items-center justify-center">
-                <Download className="h-4 w-4 text-primary-foreground" />
+            <div className={`gradient-primary rounded-2xl shadow-2xl flex items-center gap-3 ${isLandingPage ? 'p-5' : 'p-3.5'}`}>
+              <div className={`flex-shrink-0 bg-white/20 rounded-xl flex items-center justify-center ${isLandingPage ? 'w-12 h-12' : 'w-9 h-9'}`}>
+                <Download className={`text-primary-foreground ${isLandingPage ? 'h-6 w-6' : 'h-4 w-4'}`} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-primary-foreground">Install App</p>
-                <p className="text-[11px] text-primary-foreground/70">
+                <p className={`font-bold text-primary-foreground ${isLandingPage ? 'text-base' : 'text-sm'}`}>Install App</p>
+                <p className={`text-primary-foreground/80 ${isLandingPage ? 'text-xs' : 'text-[11px]'}`}>
                   {isIOS ? "Add to Home Screen" : "Quick access from home screen"}
                 </p>
               </div>
               <Button
-                size="sm"
+                size={isLandingPage ? "default" : "sm"}
                 onClick={handleInstall}
-                className="bg-white text-primary hover:bg-white/90 font-bold flex-shrink-0 h-8 text-xs rounded-xl active:scale-95"
+                className={`bg-white text-primary hover:bg-white/90 font-bold flex-shrink-0 rounded-xl active:scale-95 ${isLandingPage ? 'h-11 px-5 text-sm' : 'h-8 text-xs'}`}
               >
                 Install
               </Button>
-              <button onClick={handleDismiss} className="text-primary-foreground/50 hover:text-primary-foreground p-1">
-                <X className="h-4 w-4" />
-              </button>
+              {!isLandingPage && (
+                <button onClick={handleDismiss} className="text-primary-foreground/50 hover:text-primary-foreground p-1">
+                  <X className="h-4 w-4" />
+                </button>
+              )}
             </div>
           </motion.div>
         )}
