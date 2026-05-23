@@ -10,6 +10,7 @@ import InstallPWA from "@/components/InstallPWA";
 import InstallRequiredModal from "@/components/InstallRequiredModal";
 import PageViewTracker from "@/components/PageViewTracker";
 import ScrollToTop from "@/components/ScrollToTop";
+import MobileBackHandler from "@/components/MobileBackHandler";
 import AppLayout from "@/components/AppLayout";
 import SubscriptionGuard from "@/components/SubscriptionGuard";
 import Index from "./pages/Index";
