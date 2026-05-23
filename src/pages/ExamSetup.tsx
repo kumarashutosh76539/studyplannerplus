@@ -238,6 +238,14 @@ const EXAM_VARIANTS: Record<string, ExamVariantConfig> = {
       { value: "TGT", label: "TGT", description: "Trained Graduate Teacher" },
     ],
   },
+  "UP TGT/PGT": {
+    label: "Select Category",
+    description: "UPSESSB conducts TGT (Class 9-10) & PGT (Class 11-12) recruitment",
+    options: [
+      { value: "TGT", label: "TGT", description: "Trained Graduate Teacher — Class 9-10" },
+      { value: "PGT", label: "PGT", description: "Post Graduate Teacher — Class 11-12" },
+    ],
+  },
   "BPSC": {
     label: "Select Stage",
     description: "BPSC examination stages",
