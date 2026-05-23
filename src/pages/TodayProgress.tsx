@@ -786,7 +786,7 @@ const TodayProgress = () => {
             <div className="flex items-center justify-center py-20">
               <div className="text-center">
                 <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-3" />
-                <p className="text-sm font-medium">Generating detailed study material...</p>
+                <p className="text-sm font-medium">Loading detailed study material...</p>
                 <p className="text-xs text-muted-foreground mt-1">This may take a moment</p>
               </div>
             </div>
