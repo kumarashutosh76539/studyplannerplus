@@ -1274,7 +1274,7 @@ const TodayProgress = () => {
             {planLoading && planContent && (
               <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
                 <Loader2 className="h-3 w-3 animate-spin" />
-                <span>Generating...</span>
+                <span>Loading...</span>
               </div>
             )}
           </div>
