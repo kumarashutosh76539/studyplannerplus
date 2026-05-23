@@ -320,6 +320,17 @@ const Stats = () => {
         ))}
       </div>
 
+      {/* 3D Study Time Graph */}
+      {selectedExamId && (
+        <StudyTime3DGraph
+          examId={selectedExamId}
+          examDate={exams.find(e => e.id === selectedExamId)?.exam_date || ""}
+          period={period}
+        />
+      )}
+
+
+
       {/* Efficiency Score Card */}
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
         <Card className="border-0 shadow-md ring-1 ring-primary/10 overflow-hidden">
