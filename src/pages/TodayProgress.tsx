@@ -786,7 +786,7 @@ const TodayProgress = () => {
             <div className="flex items-center justify-center py-20">
               <div className="text-center">
                 <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-3" />
-                <p className="text-sm font-medium">Generating detailed study material...</p>
+                <p className="text-sm font-medium">Loading detailed study material...</p>
                 <p className="text-xs text-muted-foreground mt-1">This may take a moment</p>
               </div>
             </div>
@@ -813,7 +813,7 @@ const TodayProgress = () => {
           {materialLoading && materialContent && (
             <div className="flex items-center gap-2 mt-4 text-xs text-muted-foreground">
               <Loader2 className="h-3 w-3 animate-spin" />
-              <span>Generating more content...</span>
+              <span>Loading more content...</span>
             </div>
           )}
         </div>
@@ -1249,7 +1249,7 @@ const TodayProgress = () => {
               <div className="flex items-center justify-center py-12">
                 <div className="text-center">
                   <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto mb-2" />
-                  <p className="text-sm text-muted-foreground">Generating your study plan...</p>
+                  <p className="text-sm text-muted-foreground">Loading your study plan...</p>
                 </div>
               </div>
             )}
@@ -1274,7 +1274,7 @@ const TodayProgress = () => {
             {planLoading && planContent && (
               <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
                 <Loader2 className="h-3 w-3 animate-spin" />
-                <span>Generating...</span>
+                <span>Loading...</span>
               </div>
             )}
           </div>

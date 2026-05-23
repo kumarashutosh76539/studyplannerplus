@@ -686,7 +686,7 @@ const ExamSetup = () => {
 
       if (error) throw error;
 
-      toast({ title: "Generating syllabus... 🧠", description: "AI is loading the syllabus for " + effectiveName });
+      toast({ title: "Loading syllabus... 🧠", description: "AI is loading the syllabus for " + effectiveName });
 
       const syllabusRes = await supabase.functions.invoke("generate-syllabus", {
         body: {
@@ -1134,7 +1134,7 @@ const ExamSetup = () => {
                     <Button variant="outline" onClick={handleBack} className="flex-1 h-11 font-bold">← Back</Button>
                     <Button onClick={handleNext} disabled={loading} className="flex-1 h-11 gradient-primary font-bold">
                       {parseInt(daysPerWeek) < 7 ? "Next →" : (
-                        loading ? <><Loader2 className="animate-spin mr-1 h-4 w-4" /> Generating...</> : <><BookOpen className="mr-1 h-4 w-4" /> Generate Plan 🚀</>
+                        loading ? <><Loader2 className="animate-spin mr-1 h-4 w-4" /> Loading...</> : <><BookOpen className="mr-1 h-4 w-4" /> Generate Plan 🚀</>
                       )}
                     </Button>
                   </div>
@@ -1186,7 +1186,7 @@ const ExamSetup = () => {
                       disabled={loading || restDays.length !== (7 - parseInt(daysPerWeek))}
                       className="flex-1 h-11 gradient-primary font-bold"
                     >
-                      {loading ? <><Loader2 className="animate-spin mr-1 h-4 w-4" /> Generating...</> : <><BookOpen className="mr-1 h-4 w-4" /> Generate Plan 🚀</>}
+                      {loading ? <><Loader2 className="animate-spin mr-1 h-4 w-4" /> Loading...</> : <><BookOpen className="mr-1 h-4 w-4" /> Generate Plan 🚀</>}
                     </Button>
                   </div>
                 </CardContent>
