@@ -42,6 +42,10 @@ const AppSidebar = () => {
   const { avatarUrl, initials } = useAvatar();
   const navigate = useNavigate();
   const { state, toggleSidebar, isMobile } = useSidebar();
+  const { theme, setTheme } = useTheme();
+  const nextTheme = theme === "light" ? "dark" : theme === "dark" ? "system" : "light";
+  const ThemeIcon = theme === "light" ? Sun : theme === "dark" ? Moon : Monitor;
+  const themeLabel = theme === "light" ? "Light" : theme === "dark" ? "Dark" : "System";
   const collapsed = state === "collapsed";
   const location = useLocation();
 
