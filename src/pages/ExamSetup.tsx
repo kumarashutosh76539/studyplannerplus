@@ -34,7 +34,7 @@ const EXAMS = [
   // Railways
   "RRB NTPC", "RRB Group D", "RRB ALP", "RRB JE", "RRB Technician", "RPF Constable", "RPF SI",
   // Teaching
-  "UPTET", "CTET", "SUPER TET", "KVS PGT/TGT", "NVS PGT/TGT", "DSSSB TGT/PGT",
+  "UPTET", "CTET", "SUPER TET", "UP TGT/PGT", "KVS PGT/TGT", "NVS PGT/TGT", "DSSSB TGT/PGT",
   "REET (Rajasthan)", "HTET (Haryana)", "MPTET", "BTET (Bihar)", "TET (Tamil Nadu)",
   "UGC NET", "CSIR NET", "SET / SLET",
   // State Police & Constabulary
