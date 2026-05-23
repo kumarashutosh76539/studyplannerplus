@@ -119,6 +119,12 @@ const AppSidebar = () => {
                   <span className="text-[13px] font-semibold">Share App</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => setTheme(nextTheme)}>
+                  <ThemeIcon className="h-4 w-4 stroke-[1.8]" />
+                  <span className="text-[13px] font-semibold">Theme: {themeLabel}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
               {isAdmin && (
                 <SidebarMenuItem>
                   <SidebarMenuButton onClick={() => handleNav("/admin")} className="text-primary">
