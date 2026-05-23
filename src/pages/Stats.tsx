@@ -23,6 +23,7 @@ const isNonStudyDay = (topic: string) => {
     PREEXAM_PATTERNS.test(t) || PREEXAM_CONTAINS.test(t);
 };
 import { motion } from "framer-motion";
+import StudyTime3DGraph from "@/components/StudyTime3DGraph";
 
 interface DailyTask {
   id: string;
@@ -318,6 +319,17 @@ const Stats = () => {
           </button>
         ))}
       </div>
+
+      {/* 3D Study Time Graph */}
+      {selectedExamId && (
+        <StudyTime3DGraph
+          examId={selectedExamId}
+          examDate={exams.find(e => e.id === selectedExamId)?.exam_date || ""}
+          period={period}
+        />
+      )}
+
+
 
       {/* Efficiency Score Card */}
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
