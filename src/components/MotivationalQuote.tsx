@@ -4,17 +4,22 @@ import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { Sparkles, Loader2 } from "lucide-react";
 
-const FALLBACK_QUOTES = [
-  { text: "Success is the sum of small efforts, repeated day in and day out.", author: "Robert Collier" },
-  { text: "The secret of getting ahead is getting started.", author: "Mark Twain" },
-  { text: "Hard work beats talent when talent doesn't work hard.", author: "Tim Notke" },
-  { text: "मेहनत इतनी खामोशी से करो कि सफलता शोर मचा दे।", author: "Hindi Proverb" },
-  { text: "कोशिश करने वालों की कभी हार नहीं होती।", author: "Harivansh Rai Bachchan" },
-  { text: "Discipline is the bridge between goals and accomplishment.", author: "Jim Rohn" },
+interface Quote {
+  text: string;
+  author: string;
+  text_hi?: string | null;
+  author_hi?: string | null;
+}
+
+const FALLBACK_QUOTES: Quote[] = [
+  { text: "Success is the sum of small efforts, repeated day in and day out.", author: "Robert Collier", text_hi: "सफलता रोज़ दोहराए गए छोटे प्रयासों का योग है।", author_hi: "रॉबर्ट कॉलियर" },
+  { text: "The secret of getting ahead is getting started.", author: "Mark Twain", text_hi: "आगे बढ़ने का रहस्य है — शुरुआत करना।", author_hi: "मार्क ट्वेन" },
+  { text: "Hard work beats talent when talent doesn't work hard.", author: "Tim Notke", text_hi: "जब प्रतिभा मेहनत नहीं करती, तब मेहनत प्रतिभा को हरा देती है।", author_hi: "टिम नोटके" },
+  { text: "Discipline is the bridge between goals and accomplishment.", author: "Jim Rohn", text_hi: "अनुशासन लक्ष्यों और उपलब्धि के बीच का पुल है।", author_hi: "जिम रोहन" },
 ];
 
 const MotivationalQuote = () => {
-  const [quote, setQuote] = useState<{ text: string; author: string } | null>(null);
+  const [quote, setQuote] = useState<Quote | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -23,11 +28,10 @@ const MotivationalQuote = () => {
 
   const fetchDailyQuote = async () => {
     try {
-      // Try to get today's quote
       const today = new Date().toISOString().split("T")[0];
       const { data: existing } = await supabase
         .from("daily_quotes" as any)
-        .select("text, author")
+        .select("text, author, text_hi, author_hi")
         .eq("quote_date", today)
         .maybeSingle();
 
@@ -37,12 +41,10 @@ const MotivationalQuote = () => {
         return;
       }
 
-      // Trigger generation via edge function
       const resp = await supabase.functions.invoke("generate-daily-quote");
       if (resp.data && !resp.error) {
-        setQuote({ text: resp.data.text, author: resp.data.author });
+        setQuote(resp.data as Quote);
       } else {
-        // Fallback
         const dayIndex = Math.floor(Date.now() / (1000 * 60 * 60 * 24)) % FALLBACK_QUOTES.length;
         setQuote(FALLBACK_QUOTES[dayIndex]);
       }
@@ -70,10 +72,19 @@ const MotivationalQuote = () => {
         <CardContent className="p-4">
           <div className="flex items-start gap-2.5">
             <Sparkles className="h-4 w-4 text-accent mt-0.5 flex-shrink-0" />
-            <div>
-              <p className="text-xs italic text-foreground/80 leading-relaxed">"{quote.text}"</p>
-              <p className="text-[10px] text-muted-foreground mt-1 font-medium">— {quote.author}</p>
-              
+            <div className="space-y-2 min-w-0">
+              <div>
+                <p className="text-xs italic text-foreground/80 leading-relaxed">"{quote.text}"</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5 font-medium">— {quote.author}</p>
+              </div>
+              {quote.text_hi && (
+                <div className="pt-2 border-t border-border/40">
+                  <p className="text-xs italic text-foreground/80 leading-relaxed" lang="hi">"{quote.text_hi}"</p>
+                  {quote.author_hi && (
+                    <p className="text-[10px] text-muted-foreground mt-0.5 font-medium" lang="hi">— {quote.author_hi}</p>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </CardContent>
