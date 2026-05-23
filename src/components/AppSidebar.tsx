@@ -5,6 +5,7 @@ import { useAvatar } from "@/hooks/useAvatar";
 import {
   Home, BookOpen, CalendarCheck, User, Plus, LogOut, BarChart3, GraduationCap, Shield,
   Bookmark, FileText, Lock, HelpCircle, Mail, Layers, MessageCircle, Share2, ClipboardList, Crown,
+  Sun, Moon, Monitor,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -13,6 +14,7 @@ import {
 } from "@/components/ui/sidebar";
 import { NavLink } from "@/components/NavLink";
 import { Separator } from "@/components/ui/separator";
+import { useTheme } from "@/components/ThemeProvider";
 
 const mainNav = [
   { title: "Dashboard", url: "/dashboard", icon: Home },
