@@ -34,7 +34,7 @@ const EXAMS = [
   // Railways
   "RRB NTPC", "RRB Group D", "RRB ALP", "RRB JE", "RRB Technician", "RPF Constable", "RPF SI",
   // Teaching
-  "UPTET", "CTET", "SUPER TET", "KVS PGT/TGT", "NVS PGT/TGT", "DSSSB TGT/PGT",
+  "UPTET", "CTET", "SUPER TET", "UP TGT/PGT", "KVS PGT/TGT", "NVS PGT/TGT", "DSSSB TGT/PGT",
   "REET (Rajasthan)", "HTET (Haryana)", "MPTET", "BTET (Bihar)", "TET (Tamil Nadu)",
   "UGC NET", "CSIR NET", "SET / SLET",
   // State Police & Constabulary
@@ -236,6 +236,14 @@ const EXAM_VARIANTS: Record<string, ExamVariantConfig> = {
     options: [
       { value: "PGT", label: "PGT", description: "Post Graduate Teacher" },
       { value: "TGT", label: "TGT", description: "Trained Graduate Teacher" },
+    ],
+  },
+  "UP TGT/PGT": {
+    label: "Select Category",
+    description: "UPSESSB conducts TGT (Class 9-10) & PGT (Class 11-12) recruitment",
+    options: [
+      { value: "TGT", label: "TGT", description: "Trained Graduate Teacher — Class 9-10" },
+      { value: "PGT", label: "PGT", description: "Post Graduate Teacher — Class 11-12" },
     ],
   },
   "BPSC": {

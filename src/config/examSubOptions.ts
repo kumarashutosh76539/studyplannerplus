@@ -168,6 +168,39 @@ export const EXAM_SUB_OPTIONS: Record<string, ExamSubOptionsConfig> = {
       },
     ],
   },
+  "UP TGT/PGT": {
+    subOptions: [
+      {
+        type: "dropdown",
+        key: "tgt_subject",
+        label: "TGT Subject",
+        placeholder: "Select TGT teaching subject...",
+        options: [
+          "Hindi", "English", "Sanskrit", "Urdu", "Mathematics", "Science",
+          "Social Science", "Home Science", "Physical Education", "Art",
+          "Music (Vocal)", "Music (Instrumental)", "Agriculture", "Commerce",
+          "Biology", "Pali", "Sewing", "Drawing",
+        ],
+        required: true,
+        showWhen: ["TGT"],
+      },
+      {
+        type: "dropdown",
+        key: "pgt_subject",
+        label: "PGT Subject",
+        placeholder: "Select PGT teaching subject...",
+        options: [
+          "Hindi", "English", "Sanskrit", "Urdu", "Mathematics", "Physics",
+          "Chemistry", "Biology", "History", "Geography", "Civics", "Economics",
+          "Sociology", "Psychology", "Commerce", "Home Science", "Agriculture",
+          "Physical Education", "Logic", "Military Science", "Art",
+          "Music (Vocal)", "Music (Instrumental)", "Pali", "Persian",
+        ],
+        required: true,
+        showWhen: ["PGT"],
+      },
+    ],
+  },
   "DSSSB TGT/PGT": {
     subOptions: [
       {
