@@ -151,24 +151,30 @@ export type Database = {
       daily_quotes: {
         Row: {
           author: string
+          author_hi: string | null
           created_at: string
           id: string
           quote_date: string
           text: string
+          text_hi: string | null
         }
         Insert: {
           author?: string
+          author_hi?: string | null
           created_at?: string
           id?: string
           quote_date: string
           text: string
+          text_hi?: string | null
         }
         Update: {
           author?: string
+          author_hi?: string | null
           created_at?: string
           id?: string
           quote_date?: string
           text?: string
+          text_hi?: string | null
         }
         Relationships: []
       }

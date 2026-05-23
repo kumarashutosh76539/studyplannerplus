@@ -1,0 +1,3 @@
+ALTER TABLE public.daily_quotes
+  ADD COLUMN IF NOT EXISTS text_hi TEXT,
+  ADD COLUMN IF NOT EXISTS author_hi TEXT;
