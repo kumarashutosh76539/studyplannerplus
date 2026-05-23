@@ -6,8 +6,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/components/ThemeProvider";
-import { format, startOfWeek, endOfWeek, startOfMonth, endOfMonth, subDays, subWeeks, subMonths, addDays, eachDayOfInterval, differenceInCalendarDays } from "date-fns";
-import { Loader2, BarChart3, Clock, CalendarDays } from "lucide-react";
+import { format, startOfWeek, endOfWeek, startOfMonth, endOfMonth, subDays, subWeeks, subMonths, differenceInCalendarDays, parseISO } from "date-fns";
+import { Loader2, BarChart3, Target, CalendarDays } from "lucide-react";
 
 type Period = "daily" | "weekly" | "monthly";
 
@@ -19,8 +19,13 @@ interface Props {
 
 interface BarDatum {
   label: string;
-  minutes: number;
+  completed: number;
+  total: number;
+  pct: number;
 }
+
+const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off)/i;
+const REST_DAY_CONTAINS = /(विश्राम|आराम\s*दिन|छुट्टी|no\s*study)/i;
 
 const BAR_COUNT_BY_PERIOD: Record<Period, number> = { daily: 7, weekly: 6, monthly: 6 };
 
@@ -30,6 +35,7 @@ const AnimatedBar = ({
   color,
   label,
   valueLabel,
+  subLabel,
   textColor,
 }: {
   x: number;
@@ -37,6 +43,7 @@ const AnimatedBar = ({
   color: string;
   label: string;
   valueLabel: string;
+  subLabel: string;
   textColor: string;
 }) => {
   const meshRef = useRef<THREE.Mesh>(null);
@@ -56,23 +63,13 @@ const AnimatedBar = ({
         <boxGeometry args={[0.7, safeH, 0.7]} />
         <meshStandardMaterial color={color} roughness={0.35} metalness={0.25} />
       </mesh>
-      <Text
-        position={[0, safeH + 0.22, 0]}
-        fontSize={0.18}
-        color={textColor}
-        anchorX="center"
-        anchorY="middle"
-      >
+      <Text position={[0, safeH + 0.28, 0]} fontSize={0.2} color={textColor} anchorX="center" anchorY="middle">
         {valueLabel}
       </Text>
-      <Text
-        position={[0, -0.18, 0.45]}
-        rotation={[-Math.PI / 4, 0, 0]}
-        fontSize={0.16}
-        color={textColor}
-        anchorX="center"
-        anchorY="middle"
-      >
+      <Text position={[0, safeH + 0.08, 0]} fontSize={0.13} color={textColor} anchorX="center" anchorY="middle">
+        {subLabel}
+      </Text>
+      <Text position={[0, -0.18, 0.45]} rotation={[-Math.PI / 4, 0, 0]} fontSize={0.16} color={textColor} anchorX="center" anchorY="middle">
         {label}
       </Text>
     </group>
@@ -86,27 +83,16 @@ const Floor = ({ width, color }: { width: number; color: string }) => (
   </mesh>
 );
 
-const Scene = ({
-  bars,
-  daysLeft,
-  isDark,
-}: {
-  bars: BarDatum[];
-  daysLeft: number;
-  isDark: boolean;
-}) => {
-  const maxMinutes = Math.max(60, ...bars.map((b) => b.minutes));
+const Scene = ({ bars, daysLeft, isDark }: { bars: BarDatum[]; daysLeft: number; isDark: boolean }) => {
   const spacing = 1.2;
   const startX = -((bars.length - 1) * spacing) / 2;
 
-  // Color gradient by intensity
-  const colorFor = (m: number) => {
-    if (m === 0) return isDark ? "#334155" : "#cbd5e1";
-    const ratio = m / maxMinutes;
-    // indigo to accent gradient
-    const c1 = new THREE.Color(isDark ? "#4338ca" : "#6366f1");
-    const c2 = new THREE.Color(isDark ? "#14b8a6" : "#14b8a6");
-    return "#" + c1.clone().lerp(c2, ratio).getHexString();
+  // Color by completion: red < 40, amber 40-70, teal > 70
+  const colorFor = (pct: number, total: number) => {
+    if (total === 0) return isDark ? "#334155" : "#cbd5e1";
+    if (pct < 40) return "#ef4444";
+    if (pct < 70) return "#f59e0b";
+    return "#14b8a6";
   };
 
   const floorColor = isDark ? "#1e293b" : "#f1f5f9";
@@ -115,33 +101,27 @@ const Scene = ({
   return (
     <>
       <ambientLight intensity={isDark ? 0.5 : 0.7} />
-      <directionalLight
-        position={[6, 8, 4]}
-        intensity={isDark ? 0.8 : 1.1}
-        castShadow
-      />
+      <directionalLight position={[6, 8, 4]} intensity={isDark ? 0.8 : 1.1} castShadow />
       <pointLight position={[-4, 4, 2]} intensity={0.3} color={isDark ? "#6366f1" : "#a5b4fc"} />
 
       <Floor width={bars.length * spacing} color={floorColor} />
 
       {bars.map((b, i) => {
-        const h = (b.minutes / maxMinutes) * 3.2;
-        const hours = (b.minutes / 60).toFixed(b.minutes >= 60 ? 1 : 2);
-        const valueLabel = b.minutes >= 60 ? `${hours}h` : `${b.minutes}m`;
+        const h = (b.pct / 100) * 3.2;
         return (
           <AnimatedBar
             key={b.label + i}
             x={startX + i * spacing}
             targetHeight={h}
-            color={colorFor(b.minutes)}
+            color={colorFor(b.pct, b.total)}
             label={b.label}
-            valueLabel={b.minutes > 0 ? valueLabel : "0"}
+            valueLabel={b.total > 0 ? `${b.pct}%` : "—"}
+            subLabel={b.total > 0 ? `${b.completed}/${b.total}` : "no plan"}
             textColor={textColor}
           />
         );
       })}
 
-      {/* Days-left marker */}
       <Text
         position={[0, 3.9, 0]}
         fontSize={0.28}
@@ -159,22 +139,23 @@ const StudyTime3DGraph = ({ examId, examDate, period }: Props) => {
   const { user } = useAuth();
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
-  const [sessions, setSessions] = useState<{ started_at: string; duration_minutes: number }[]>([]);
+  const [tasks, setTasks] = useState<{ task_date: string; status: string; topic: string }[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!user || !examId) return;
     const load = async () => {
       setLoading(true);
-      const since = subDays(new Date(), 200).toISOString();
       const { data } = await supabase
-        .from("study_sessions")
-        .select("started_at, duration_minutes")
+        .from("daily_tasks")
+        .select("task_date, status, topic")
         .eq("user_id", user.id)
-        .eq("exam_id", examId)
-        .gte("started_at", since)
-        .order("started_at", { ascending: true });
-      setSessions(((data || []) as any) as { started_at: string; duration_minutes: number }[]);
+        .eq("exam_id", examId);
+      const filtered = (data || []).filter((t: any) => {
+        const tp = (t.topic || "").trim();
+        return !REST_DAY_PATTERNS.test(tp) && !REST_DAY_CONTAINS.test(tp);
+      });
+      setTasks(filtered as any);
       setLoading(false);
     };
     load();
@@ -209,32 +190,37 @@ const StudyTime3DGraph = ({ examId, examDate, period }: Props) => {
     }
 
     return buckets.map((b) => {
-      const minutes = sessions.reduce((sum, s) => {
-        const d = new Date(s.started_at);
-        if (d >= b.from && d <= b.to) return sum + (s.duration_minutes || 0);
-        return sum;
-      }, 0);
-      return { label: b.label, minutes };
+      let total = 0, completed = 0;
+      tasks.forEach((t) => {
+        const d = parseISO(t.task_date);
+        if (d >= b.from && d <= b.to) {
+          total++;
+          if (t.status === "completed") completed++;
+        }
+      });
+      const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+      return { label: b.label, completed, total, pct };
     });
-  }, [sessions, period]);
+  }, [tasks, period]);
 
   const daysLeft = useMemo(() => {
     if (!examDate) return 0;
     return differenceInCalendarDays(new Date(examDate), new Date());
   }, [examDate]);
 
-  const totalMinutes = bars.reduce((s, b) => s + b.minutes, 0);
-  const totalHours = (totalMinutes / 60).toFixed(1);
+  const totalCompleted = bars.reduce((s, b) => s + b.completed, 0);
+  const totalPlanned = bars.reduce((s, b) => s + b.total, 0);
+  const overallPct = totalPlanned > 0 ? Math.round((totalCompleted / totalPlanned) * 100) : 0;
 
   return (
     <Card className="border-0 shadow-md overflow-hidden">
       <CardContent className="p-3 space-y-2">
         <div className="flex items-center justify-between">
           <p className="text-xs font-display font-bold flex items-center gap-1.5">
-            <BarChart3 className="h-3.5 w-3.5 text-primary" /> Study Time ({period})
+            <BarChart3 className="h-3.5 w-3.5 text-primary" /> Study Progress ({period})
           </p>
           <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
-            <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {totalHours}h</span>
+            <span className="flex items-center gap-1"><Target className="h-3 w-3" /> {overallPct}% ({totalCompleted}/{totalPlanned})</span>
             <span className="flex items-center gap-1"><CalendarDays className="h-3 w-3" /> {daysLeft >= 0 ? `${daysLeft}d left` : "Past"}</span>
           </div>
         </div>
@@ -251,19 +237,14 @@ const StudyTime3DGraph = ({ examId, examDate, period }: Props) => {
             <div className="absolute inset-0 flex items-center justify-center">
               <Loader2 className="h-5 w-5 animate-spin text-primary" />
             </div>
-          ) : totalMinutes === 0 ? (
+          ) : totalPlanned === 0 ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
-              <Clock className="h-8 w-8 text-muted-foreground/40 mb-2" />
-              <p className="text-xs text-muted-foreground">No study time logged for this period yet.</p>
-              <p className="text-[10px] text-muted-foreground/70 mt-1">Start a study session to see your 3D progress chart.</p>
+              <Target className="h-8 w-8 text-muted-foreground/40 mb-2" />
+              <p className="text-xs text-muted-foreground">No scheduled topics in this period yet.</p>
+              <p className="text-[10px] text-muted-foreground/70 mt-1">Generate your study plan to see your 3D progress chart.</p>
             </div>
           ) : (
-            <Canvas
-              shadows
-              dpr={[1, 2]}
-              camera={{ position: [0, 3.2, 7], fov: 45 }}
-              gl={{ antialias: true, alpha: true }}
-            >
+            <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 3.2, 7], fov: 45 }} gl={{ antialias: true, alpha: true }}>
               <Scene bars={bars} daysLeft={daysLeft} isDark={isDark} />
               <OrbitControls
                 enablePan={false}
@@ -276,7 +257,12 @@ const StudyTime3DGraph = ({ examId, examDate, period }: Props) => {
             </Canvas>
           )}
         </div>
-        <p className="text-[10px] text-muted-foreground text-center">Drag to rotate · Pinch to zoom</p>
+        <div className="flex items-center justify-center gap-3 text-[9px] text-muted-foreground">
+          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-destructive" /> &lt;40%</span>
+          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm" style={{ background: "#f59e0b" }} /> 40-70%</span>
+          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm" style={{ background: "#14b8a6" }} /> &gt;70%</span>
+          <span className="opacity-70">· Drag to rotate</span>
+        </div>
       </CardContent>
     </Card>
   );
