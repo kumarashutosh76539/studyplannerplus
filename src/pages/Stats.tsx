@@ -23,6 +23,7 @@ const isNonStudyDay = (topic: string) => {
     PREEXAM_PATTERNS.test(t) || PREEXAM_CONTAINS.test(t);
 };
 import { motion } from "framer-motion";
+import StudyTime3DGraph from "@/components/StudyTime3DGraph";
 
 interface DailyTask {
   id: string;
