@@ -90,6 +90,7 @@ const App = () => (
         <BrowserRouter>
           <AuthProvider>
             <ScrollToTop />
+            <MobileBackHandler />
             <PageViewTracker />
             <Routes>
               <Route path="/" element={<Index />} />
