@@ -1120,7 +1120,7 @@ const TodayProgress = () => {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="h-7 text-[10px] gap-1 border-accent/40 text-accent-foreground"
+                      className="h-7 text-[10px] gap-1 border-primary/40 text-foreground"
                       onClick={() => generateStudyMaterialForTask(task)}
                     >
                       <BookOpen className="h-3 w-3" /> Material
