@@ -39,21 +39,23 @@ const InstallPWA = () => {
   }, []);
 
   useEffect(() => {
-    if (isStandalone || isLandingPage) {
+    if (isStandalone) {
       setShowBanner(false);
+      return;
+    }
+    // On landing page: always show, immediately, ignoring dismiss state
+    if (isLandingPage) {
+      setShowBanner(true);
       return;
     }
     const dismissed = localStorage.getItem("pwa-install-dismissed");
     if (dismissed) return;
 
-    // Show banner if we have a native prompt OR we're on iOS (manual instructions)
     if (deferredPrompt || isIOS) {
       const timer = setTimeout(() => setShowBanner(true), 1500);
       return () => clearTimeout(timer);
     }
 
-    // Fallback for Chromium browsers where beforeinstallprompt didn't fire
-    // (e.g. user previously dismissed). Show a "How to install" hint after delay.
     const fallbackTimer = setTimeout(() => {
       if (!deferredPrompt && !isIOS) {
         setShowBanner(true);
