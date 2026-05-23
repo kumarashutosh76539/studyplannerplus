@@ -1134,7 +1134,7 @@ const ExamSetup = () => {
                     <Button variant="outline" onClick={handleBack} className="flex-1 h-11 font-bold">← Back</Button>
                     <Button onClick={handleNext} disabled={loading} className="flex-1 h-11 gradient-primary font-bold">
                       {parseInt(daysPerWeek) < 7 ? "Next →" : (
-                        loading ? <><Loader2 className="animate-spin mr-1 h-4 w-4" /> Generating...</> : <><BookOpen className="mr-1 h-4 w-4" /> Generate Plan 🚀</>
+                        loading ? <><Loader2 className="animate-spin mr-1 h-4 w-4" /> Loading...</> : <><BookOpen className="mr-1 h-4 w-4" /> Generate Plan 🚀</>
                       )}
                     </Button>
                   </div>
