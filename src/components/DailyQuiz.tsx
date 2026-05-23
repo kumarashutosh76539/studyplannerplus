@@ -240,7 +240,7 @@ const DailyQuiz = ({ task, onComplete, onBack }: DailyQuizProps) => {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
           <Loader2 className="h-8 w-8 md:h-10 md:w-10 animate-spin text-primary mx-auto mb-3" />
-          <p className="text-base md:text-lg font-display font-bold">Generating quiz...</p>
+          <p className="text-base md:text-lg font-display font-bold">Loading quiz...</p>
           <p className="text-sm text-primary mt-1">{task.topic}</p>
         </div>
       </div>
