@@ -145,7 +145,7 @@ const Flashcards = () => {
 
         <Button onClick={generateFlashcards} disabled={loading || !selectedTopic} className="w-full gap-2">
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-          {loading ? "Generating..." : "Generate Flashcards"}
+          {loading ? "Loading..." : "Generate Flashcards"}
         </Button>
       </div>
 
