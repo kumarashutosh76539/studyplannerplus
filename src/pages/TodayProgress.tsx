@@ -1249,7 +1249,7 @@ const TodayProgress = () => {
               <div className="flex items-center justify-center py-12">
                 <div className="text-center">
                   <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto mb-2" />
-                  <p className="text-sm text-muted-foreground">Generating your study plan...</p>
+                  <p className="text-sm text-muted-foreground">Loading your study plan...</p>
                 </div>
               </div>
             )}
