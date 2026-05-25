@@ -39,16 +39,16 @@ const BottomNav = () => {
             >
               {item.isProfile ? (
                 avatarUrl ? (
-                  <img src={avatarUrl} alt="Profile" className={cn("h-5 w-5 rounded-full object-cover", isActive && "ring-2 ring-primary ring-offset-1 ring-offset-card")} />
+                  <img src={avatarUrl} alt="Profile" className={cn("h-6 w-6 rounded-full object-cover", isActive && "ring-2 ring-primary ring-offset-1 ring-offset-card")} />
                 ) : (
-                  <div className={cn("h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center text-[9px] font-semibold text-primary", isActive && "ring-2 ring-primary ring-offset-1 ring-offset-card")}>
+                  <div className={cn("h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary", isActive && "ring-2 ring-primary ring-offset-1 ring-offset-card")}>
                     {initials}
                   </div>
                 )
               ) : (
-                <item.icon className={cn("h-5 w-5 transition-transform", isActive ? "stroke-[2.5] scale-110" : "stroke-[1.8]")} />
+                <item.icon className={cn("h-6 w-6 transition-transform", isActive ? "stroke-[2.75] scale-110" : "stroke-[2.25]")} />
               )}
-              <span className={cn("text-[10px] leading-none", isActive ? "font-bold" : "font-medium")}>
+              <span className={cn("text-[11px] leading-none", isActive ? "font-extrabold" : "font-bold")}>
                 {item.label}
               </span>
               {isActive && (
