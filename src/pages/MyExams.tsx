@@ -74,22 +74,22 @@ const MyExams = () => {
   return (
     <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-display font-black gradient-text">My Exams</h1>
+        <h1 className="text-2xl font-display font-black gradient-text">{t("My Exams", "मेरी परीक्षाएँ")}</h1>
         {exams.length < 3 && (
           <Button onClick={() => navigate("/setup")} size="sm" className="gradient-primary h-10 px-4 font-bold">
-            <Plus className="h-4 w-4 mr-1" /> Add Exam
+            <Plus className="h-4 w-4 mr-1" /> {t("Add Exam", "परीक्षा जोड़ें")}
           </Button>
         )}
       </div>
-      <p className="text-sm text-muted-foreground font-medium">{exams.length}/3 exams</p>
+      <p className="text-sm text-muted-foreground font-medium">{exams.length}/3 {t("exams", "परीक्षाएँ")}</p>
 
       {exams.length === 0 ? (
         <Card className="border-0 shadow-md">
           <CardContent className="p-8 text-center">
             <BookOpen className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
-            <p className="text-muted-foreground mb-4 font-medium">No exams yet. Set up your first exam!</p>
+            <p className="text-muted-foreground mb-4 font-medium">{t("No exams yet. Set up your first exam!", "अभी कोई परीक्षा नहीं। अपनी पहली परीक्षा सेट करें!")}</p>
             <Button onClick={() => navigate("/setup")} className="gradient-primary h-12 px-6 font-bold">
-              <Plus className="h-4 w-4 mr-2" /> Create Exam Plan
+              <Plus className="h-4 w-4 mr-2" /> {t("Create Exam Plan", "परीक्षा योजना बनाएँ")}
             </Button>
           </CardContent>
         </Card>
