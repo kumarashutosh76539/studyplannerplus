@@ -19,7 +19,7 @@ const isRestDay = (topic: string) => {
 };
 import {
   Target, Trophy, CheckCircle2, Clock, XCircle, Loader2,
-  ChevronDown, ChevronRight, BookMarked, Download,
+  ChevronDown, ChevronRight, BookMarked, Download, Timer, EyeOff,
 } from "lucide-react";
 import CalendarHeatmap from "@/components/CalendarHeatmap";
 import MotivationalQuote from "@/components/MotivationalQuote";
