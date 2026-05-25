@@ -43,6 +43,7 @@ const AppSidebar = () => {
   const { signOut } = useAuth();
   const { isAdmin } = useAdminRole();
   const { avatarUrl, initials } = useAvatar();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const { state, toggleSidebar, isMobile } = useSidebar();
   const { theme, setTheme } = useTheme();
@@ -51,11 +52,19 @@ const AppSidebar = () => {
   const themeLabel = theme === "light" ? "Light" : theme === "dark" ? "Dark" : "System";
   const collapsed = state === "collapsed";
   const location = useLocation();
+  const [referralCode, setReferralCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    supabase.from("profiles").select("referral_code").eq("user_id", user.id).maybeSingle()
+      .then(({ data }) => setReferralCode((data as any)?.referral_code ?? null));
+  }, [user?.id]);
 
   const handleNav = (url: string) => {
     navigate(url);
     if (isMobile) toggleSidebar();
   };
+
 
   return (
     <Sidebar collapsible="offcanvas">
