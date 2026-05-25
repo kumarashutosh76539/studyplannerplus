@@ -116,16 +116,16 @@ const Flashcards = () => {
     <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-4 pb-24">
       <div>
         <h1 className="text-xl font-display font-black flex items-center gap-2">
-          <Layers className="h-5 w-5 text-primary" /> Flashcards
+          <Layers className="h-5 w-5 text-primary" /> {t("Flashcards", "फ्लैशकार्ड")}
         </h1>
-        <p className="text-sm text-muted-foreground">Quick revision cards for any topic</p>
+        <p className="text-sm text-muted-foreground">{t("Quick revision cards for any topic", "किसी भी टॉपिक के लिए त्वरित रिवीज़न कार्ड")}</p>
       </div>
 
       {/* Selectors */}
       <div className="space-y-2">
         {exams.length > 1 && (
           <Select value={selectedExamId} onValueChange={handleExamChange}>
-            <SelectTrigger className="h-10 text-sm"><SelectValue placeholder="Select exam" /></SelectTrigger>
+            <SelectTrigger className="h-10 text-sm"><SelectValue placeholder={t("Select exam", "परीक्षा चुनें")} /></SelectTrigger>
             <SelectContent>
               {exams.map(e => <SelectItem key={e.id} value={e.id}>{e.exam_name}</SelectItem>)}
             </SelectContent>
@@ -133,11 +133,11 @@ const Flashcards = () => {
         )}
 
         <Select value={selectedTopic} onValueChange={setSelectedTopic}>
-          <SelectTrigger className="h-10 text-sm"><SelectValue placeholder="Select a topic" /></SelectTrigger>
+          <SelectTrigger className="h-10 text-sm"><SelectValue placeholder={t("Select a topic", "टॉपिक चुनें")} /></SelectTrigger>
           <SelectContent>
-            {topics.map((t, i) => (
-              <SelectItem key={i} value={`${t.subject}::${t.topic}`}>
-                {t.topic} <span className="text-muted-foreground ml-1">({t.subject})</span>
+            {topics.map((tp, i) => (
+              <SelectItem key={i} value={`${tp.subject}::${tp.topic}`}>
+                {tp.topic} <span className="text-muted-foreground ml-1">({tp.subject})</span>
               </SelectItem>
             ))}
           </SelectContent>
@@ -145,7 +145,7 @@ const Flashcards = () => {
 
         <Button onClick={generateFlashcards} disabled={loading || !selectedTopic} className="w-full gap-2">
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-          {loading ? "Loading..." : "Generate Flashcards"}
+          {loading ? t("Loading...", "लोड हो रहा है...") : t("Generate Flashcards", "फ्लैशकार्ड बनाएँ")}
         </Button>
       </div>
 
