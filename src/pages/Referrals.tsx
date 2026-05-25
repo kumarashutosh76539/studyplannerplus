@@ -146,7 +146,7 @@ const Referrals = () => {
             {[
               { n: 1, t: "Share your link", d: "Send it to friends preparing for exams." },
               { n: 2, t: "Friend signs up", d: "They create an account using your link." },
-              { n: 3, t: "Both get +3 days", d: "Added to your trial or premium plan instantly." },
+              { n: 3, t: "You get +3 days", d: "Added to your trial or premium plan instantly." },
             ].map(step => (
               <div key={step.n} className="flex gap-3 items-start">
                 <div className="h-7 w-7 rounded-full bg-primary/15 text-primary text-xs font-bold flex items-center justify-center flex-shrink-0">{step.n}</div>
