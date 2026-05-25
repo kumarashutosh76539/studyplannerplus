@@ -21,6 +21,7 @@ import MyExams from "./pages/MyExams";
 import TodayProgress from "./pages/TodayProgress";
 import Profile from "./pages/Profile";
 import Bookmarks from "./pages/Bookmarks";
+import Referrals from "./pages/Referrals";
 import Stats from "./pages/Stats";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Terms from "./pages/Terms";
