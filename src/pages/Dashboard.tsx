@@ -426,8 +426,16 @@ const Dashboard = () => {
       {/* Weak Topics */}
       <WeakTopicsWidget examId={selectedExamId} />
 
-      {/* Study Timer */}
-      <StudyTimer examId={selectedExamId} />
+      {/* Study Timer (toggleable) */}
+      <div className="flex items-center justify-between">
+        <p className="text-xs font-display font-bold flex items-center gap-1.5 text-muted-foreground">
+          <Timer className="h-3.5 w-3.5 text-primary" /> Focus Timer
+        </p>
+        <Button variant="ghost" size="sm" onClick={toggleTimer} className="h-7 px-2 text-xs gap-1">
+          {showTimer ? (<><EyeOff className="h-3.5 w-3.5" /> Hide</>) : (<><Timer className="h-3.5 w-3.5" /> Show</>)}
+        </Button>
+      </div>
+      {showTimer && <StudyTimer examId={selectedExamId} />}
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
