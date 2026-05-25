@@ -12,7 +12,7 @@ serve(async (req) => {
   }
 
   try {
-    const { email, otp } = await req.json();
+    const { email, otp, referralCode } = await req.json();
 
     if (!email || !otp) {
       return new Response(JSON.stringify({ error: "Email and OTP required" }), {
