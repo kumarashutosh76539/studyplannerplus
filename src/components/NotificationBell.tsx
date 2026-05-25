@@ -71,24 +71,26 @@ const NotificationBell = () => {
     knownIdsRef.current = new Set(notifications.map(n => n.id));
   }, [notifications.length === 0]); // only on first load
 
-  // Realtime subscription - send push for new admin notifications
+  // Realtime subscription - send push for new admin notifications.
+  // SECURITY: subscribe with server-side filters so other users' targeted
+  // notifications are never broadcast to this client.
   useEffect(() => {
-    const channel = supabase
-      .channel("notifications-realtime")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications" }, (payload) => {
-        const newNotif = payload.new as Notification & { user_id?: string | null; is_broadcast?: boolean };
-        
-        // Send push notification if it's relevant to this user
-        if (user && newNotif && !knownIdsRef.current.has(newNotif.id)) {
-          const isForMe = newNotif.is_broadcast || newNotif.user_id === user.id;
-          if (isForMe) {
-            sendNotification(newNotif.title, newNotif.message, `admin-${newNotif.id}`);
-          }
-          knownIdsRef.current.add(newNotif.id);
+    if (!user) return;
+    const handler = (payload: any) => {
+      const newNotif = payload.new as Notification & { user_id?: string | null; is_broadcast?: boolean };
+      if (newNotif && !knownIdsRef.current.has(newNotif.id)) {
+        const isForMe = newNotif.is_broadcast || newNotif.user_id === user.id;
+        if (isForMe) {
+          sendNotification(newNotif.title, newNotif.message, `admin-${newNotif.id}`);
         }
-        
-        fetchNotifications();
-      })
+        knownIdsRef.current.add(newNotif.id);
+      }
+      fetchNotifications();
+    };
+    const channel = supabase
+      .channel(`notifications-realtime-${user.id}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` }, handler)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: "is_broadcast=eq.true" }, handler)
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [fetchNotifications, user]);
