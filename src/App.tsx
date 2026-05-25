@@ -21,6 +21,7 @@ import MyExams from "./pages/MyExams";
 import TodayProgress from "./pages/TodayProgress";
 import Profile from "./pages/Profile";
 import Bookmarks from "./pages/Bookmarks";
+import Referrals from "./pages/Referrals";
 import Stats from "./pages/Stats";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Terms from "./pages/Terms";
@@ -107,6 +108,7 @@ const App = () => (
               <Route path="/doubt-solver" element={<ProtectedWithLayout><DoubtSolver /></ProtectedWithLayout>} />
               <Route path="/premium" element={<ProtectedWithLayout><Premium /></ProtectedWithLayout>} />
               <Route path="/premium/history" element={<ProtectedWithLayout><PremiumHistory /></ProtectedWithLayout>} />
+              <Route path="/referrals" element={<ProtectedWithLayout><Referrals /></ProtectedWithLayout>} />
               {/* Public pages - no auth required */}
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/terms" element={<Terms />} />

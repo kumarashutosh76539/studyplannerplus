@@ -12,7 +12,7 @@ serve(async (req) => {
   }
 
   try {
-    const { email, otp } = await req.json();
+    const { email, otp, referralCode } = await req.json();
 
     if (!email || !otp) {
       return new Response(JSON.stringify({ error: "Email and OTP required" }), {
@@ -73,6 +73,18 @@ serve(async (req) => {
 
     // Mark OTP as verified and delete
     await supabase.from("email_otps").delete().eq("id", otpRecord.id);
+
+    // Claim referral if present
+    let referralResult: any = null;
+    if (referralCode && authData?.user?.id) {
+      const { data: rData, error: rErr } = await supabase.rpc("claim_referral_by_code", {
+        _code: String(referralCode).toLowerCase().trim(),
+        _new_user_id: authData.user.id,
+      });
+      if (rErr) console.error("Referral claim error:", rErr);
+      else referralResult = rData;
+    }
+
 
     // Send welcome email
     if (RESEND_API_KEY) {
@@ -140,7 +152,7 @@ serve(async (req) => {
       });
     }
 
-    return new Response(JSON.stringify({ success: true, message: "Account created successfully" }), {
+    return new Response(JSON.stringify({ success: true, message: "Account created successfully", referral: referralResult }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {

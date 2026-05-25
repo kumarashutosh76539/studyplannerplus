@@ -1,11 +1,14 @@
+import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAdminRole } from "@/hooks/useAdminRole";
 import { useAvatar } from "@/hooks/useAvatar";
+import { supabase } from "@/integrations/supabase/client";
+import { buildReferralUrl } from "@/lib/referral";
 import {
   Home, BookOpen, CalendarCheck, User, Plus, LogOut, BarChart3, GraduationCap, Shield,
   Bookmark, FileText, Lock, HelpCircle, Mail, Layers, MessageCircle, Share2, ClipboardList, Crown,
-  Sun, Moon, Monitor,
+  Sun, Moon, Monitor, Gift,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -40,6 +43,7 @@ const AppSidebar = () => {
   const { signOut } = useAuth();
   const { isAdmin } = useAdminRole();
   const { avatarUrl, initials } = useAvatar();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const { state, toggleSidebar, isMobile } = useSidebar();
   const { theme, setTheme } = useTheme();
@@ -48,11 +52,19 @@ const AppSidebar = () => {
   const themeLabel = theme === "light" ? "Light" : theme === "dark" ? "Dark" : "System";
   const collapsed = state === "collapsed";
   const location = useLocation();
+  const [referralCode, setReferralCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    supabase.from("profiles").select("referral_code").eq("user_id", user.id).maybeSingle()
+      .then(({ data }) => setReferralCode((data as any)?.referral_code ?? null));
+  }, [user?.id]);
 
   const handleNav = (url: string) => {
     navigate(url);
     if (isMobile) toggleSidebar();
   };
+
 
   return (
     <Sidebar collapsible="offcanvas">
@@ -101,18 +113,24 @@ const AppSidebar = () => {
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => handleNav("/referrals")}>
+                  <Gift className="h-4 w-4 stroke-[1.8] text-primary" />
+                  <span className="text-[13px] font-semibold">Refer & Earn</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
                 <SidebarMenuButton onClick={() => {
+                  const url = buildReferralUrl(referralCode);
                   const shareData = {
                     title: "StudyPlanner+",
-                    text: "Smart exam preparation app powered by AI. Try it out!",
-                    url: "https://studyplannerplus.online",
+                    text: "I'm using StudyPlanner+ for exam prep — join with my link and we both get 3 bonus days! 🎁",
+                    url,
                   };
                   if (navigator.share) {
                     navigator.share(shareData).catch(() => {});
                   } else {
-                    navigator.clipboard.writeText(shareData.url);
-                    // toast would need import, use alert fallback
-                    window.alert("Link copied to clipboard!");
+                    navigator.clipboard.writeText(url);
+                    window.alert("Referral link copied to clipboard!");
                   }
                 }}>
                   <Share2 className="h-4 w-4 stroke-[1.8]" />
