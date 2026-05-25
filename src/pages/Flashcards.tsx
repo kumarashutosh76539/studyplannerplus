@@ -223,7 +223,7 @@ const Flashcards = () => {
         <Card className="border-0 shadow-sm">
           <CardContent className="p-8 text-center">
             <Layers className="h-10 w-10 text-muted-foreground mx-auto mb-3 opacity-30" />
-            <p className="text-sm text-muted-foreground">Select a topic and generate flashcards to start revising</p>
+            <p className="text-sm text-muted-foreground">{t("Select a topic and generate flashcards to start revising", "रिवीज़न शुरू करने के लिए एक टॉपिक चुनें और फ्लैशकार्ड बनाएँ")}</p>
           </CardContent>
         </Card>
       )}
