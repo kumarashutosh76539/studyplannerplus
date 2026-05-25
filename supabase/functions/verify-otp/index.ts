@@ -74,6 +74,18 @@ serve(async (req) => {
     // Mark OTP as verified and delete
     await supabase.from("email_otps").delete().eq("id", otpRecord.id);
 
+    // Claim referral if present
+    let referralResult: any = null;
+    if (referralCode && authData?.user?.id) {
+      const { data: rData, error: rErr } = await supabase.rpc("claim_referral_by_code", {
+        _code: String(referralCode).toLowerCase().trim(),
+        _new_user_id: authData.user.id,
+      });
+      if (rErr) console.error("Referral claim error:", rErr);
+      else referralResult = rData;
+    }
+
+
     // Send welcome email
     if (RESEND_API_KEY) {
       const welcomeHtml = `
