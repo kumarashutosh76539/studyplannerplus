@@ -1,7 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls, Text } from "@react-three/drei";
-import * as THREE from "three";
+import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -29,110 +26,11 @@ const REST_DAY_CONTAINS = /(विश्राम|आराम\s*दिन|छ�
 
 const BAR_COUNT_BY_PERIOD: Record<Period, number> = { daily: 7, weekly: 6, monthly: 6 };
 
-const AnimatedBar = ({
-  x,
-  targetHeight,
-  color,
-  label,
-  valueLabel,
-  subLabel,
-  textColor,
-}: {
-  x: number;
-  targetHeight: number;
-  color: string;
-  label: string;
-  valueLabel: string;
-  subLabel: string;
-  textColor: string;
-}) => {
-  const meshRef = useRef<THREE.Mesh>(null);
-  const [height, setHeight] = useState(0.001);
-
-  useFrame((_, delta) => {
-    setHeight((prev) => {
-      const next = prev + (targetHeight - prev) * Math.min(1, delta * 4);
-      return Math.abs(next - targetHeight) < 0.005 ? targetHeight : next;
-    });
-  });
-
-  const safeH = Math.max(0.02, height);
-  return (
-    <group position={[x, 0, 0]}>
-      <mesh ref={meshRef} position={[0, safeH / 2, 0]} castShadow>
-        <boxGeometry args={[0.7, safeH, 0.7]} />
-        <meshStandardMaterial color={color} roughness={0.35} metalness={0.25} />
-      </mesh>
-      <Text position={[0, safeH + 0.28, 0]} fontSize={0.2} color={textColor} anchorX="center" anchorY="middle">
-        {valueLabel}
-      </Text>
-      <Text position={[0, safeH + 0.08, 0]} fontSize={0.13} color={textColor} anchorX="center" anchorY="middle">
-        {subLabel}
-      </Text>
-      <Text position={[0, -0.18, 0.45]} rotation={[-Math.PI / 4, 0, 0]} fontSize={0.16} color={textColor} anchorX="center" anchorY="middle">
-        {label}
-      </Text>
-    </group>
-  );
-};
-
-const Floor = ({ width, color }: { width: number; color: string }) => (
-  <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
-    <planeGeometry args={[width + 2, 4]} />
-    <meshStandardMaterial color={color} roughness={1} />
-  </mesh>
-);
-
-const Scene = ({ bars, daysLeft, isDark }: { bars: BarDatum[]; daysLeft: number; isDark: boolean }) => {
-  const spacing = 1.2;
-  const startX = -((bars.length - 1) * spacing) / 2;
-
-  // Color by completion: red < 40, amber 40-70, teal > 70
-  const colorFor = (pct: number, total: number) => {
-    if (total === 0) return isDark ? "#334155" : "#cbd5e1";
-    if (pct < 40) return "#ef4444";
-    if (pct < 70) return "#f59e0b";
-    return "#14b8a6";
-  };
-
-  const floorColor = isDark ? "#1e293b" : "#f1f5f9";
-  const textColor = isDark ? "#e2e8f0" : "#1e293b";
-
-  return (
-    <>
-      <ambientLight intensity={isDark ? 0.5 : 0.7} />
-      <directionalLight position={[6, 8, 4]} intensity={isDark ? 0.8 : 1.1} castShadow />
-      <pointLight position={[-4, 4, 2]} intensity={0.3} color={isDark ? "#6366f1" : "#a5b4fc"} />
-
-      <Floor width={bars.length * spacing} color={floorColor} />
-
-      {bars.map((b, i) => {
-        const h = (b.pct / 100) * 3.2;
-        return (
-          <AnimatedBar
-            key={b.label + i}
-            x={startX + i * spacing}
-            targetHeight={h}
-            color={colorFor(b.pct, b.total)}
-            label={b.label}
-            valueLabel={b.total > 0 ? `${b.pct}%` : "—"}
-            subLabel={b.total > 0 ? `${b.completed}/${b.total}` : "no plan"}
-            textColor={textColor}
-          />
-        );
-      })}
-
-      <Text
-        position={[0, 3.9, 0]}
-        fontSize={0.28}
-        color={daysLeft <= 30 ? "#ef4444" : isDark ? "#a5b4fc" : "#4f46e5"}
-        anchorX="center"
-        anchorY="middle"
-      >
-        {daysLeft >= 0 ? `${daysLeft} days to exam` : "Exam passed"}
-      </Text>
-    </>
-  );
+const colorFor = (pct: number, total: number, isDark: boolean) => {
+  if (total === 0) return isDark ? "#334155" : "#cbd5e1";
+  if (pct < 40) return "#ef4444";
+  if (pct < 70) return "#f59e0b";
+  return "#14b8a6";
 };
 
 const StudyTime3DGraph = ({ examId, examDate, period }: Props) => {
@@ -212,6 +110,8 @@ const StudyTime3DGraph = ({ examId, examDate, period }: Props) => {
   const totalPlanned = bars.reduce((s, b) => s + b.total, 0);
   const overallPct = totalPlanned > 0 ? Math.round((totalCompleted / totalPlanned) * 100) : 0;
 
+  const CHART_H = 220;
+
   return (
     <Card className="border-0 shadow-md overflow-hidden">
       <CardContent className="p-3 space-y-2">
@@ -225,7 +125,7 @@ const StudyTime3DGraph = ({ examId, examDate, period }: Props) => {
           </div>
         </div>
         <div
-          className="relative w-full rounded-xl overflow-hidden"
+          className="relative w-full rounded-xl overflow-hidden p-3"
           style={{
             height: 280,
             background: isDark
@@ -241,27 +141,69 @@ const StudyTime3DGraph = ({ examId, examDate, period }: Props) => {
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
               <Target className="h-8 w-8 text-muted-foreground/40 mb-2" />
               <p className="text-xs text-muted-foreground">No scheduled topics in this period yet.</p>
-              <p className="text-[10px] text-muted-foreground/70 mt-1">Generate your study plan to see your 3D progress chart.</p>
+              <p className="text-[10px] text-muted-foreground/70 mt-1">Generate your study plan to see your progress chart.</p>
             </div>
           ) : (
-            <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 3.2, 7], fov: 45 }} gl={{ antialias: true, alpha: true }}>
-              <Scene bars={bars} daysLeft={daysLeft} isDark={isDark} />
-              <OrbitControls
-                enablePan={false}
-                enableZoom={true}
-                minDistance={5}
-                maxDistance={12}
-                minPolarAngle={Math.PI / 6}
-                maxPolarAngle={Math.PI / 2.1}
-              />
-            </Canvas>
+            <div className="flex flex-col h-full">
+              <div
+                className="text-center text-[11px] font-semibold mb-1"
+                style={{ color: daysLeft <= 30 ? "#ef4444" : isDark ? "#a5b4fc" : "#4f46e5" }}
+              >
+                {daysLeft >= 0 ? `${daysLeft} days to exam` : "Exam passed"}
+              </div>
+              <div
+                className="relative flex-1 flex items-end justify-around gap-2 px-1 border-b border-border/40"
+                style={{ minHeight: CHART_H }}
+              >
+                {/* gridlines */}
+                {[25, 50, 75, 100].map((g) => (
+                  <div
+                    key={g}
+                    className="absolute left-0 right-0 border-t border-dashed border-border/30"
+                    style={{ bottom: `${g}%` }}
+                  />
+                ))}
+                {bars.map((b, i) => {
+                  const h = b.total > 0 ? Math.max(2, b.pct) : 1.5;
+                  const color = colorFor(b.pct, b.total, isDark);
+                  return (
+                    <div key={b.label + i} className="relative flex-1 flex flex-col items-center justify-end h-full">
+                      <div
+                        className="text-[10px] font-bold mb-1"
+                        style={{ color: isDark ? "#e2e8f0" : "#1e293b" }}
+                      >
+                        {b.total > 0 ? `${b.pct}%` : "—"}
+                      </div>
+                      <div
+                        className="w-full max-w-[42px] rounded-t-md transition-all duration-700 ease-out shadow-sm"
+                        style={{
+                          height: `${h}%`,
+                          background: `linear-gradient(180deg, ${color}, ${color}cc)`,
+                        }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="flex items-start justify-around gap-2 px-1 pt-1.5">
+                {bars.map((b, i) => (
+                  <div key={"lbl" + i} className="flex-1 text-center">
+                    <div className="text-[10px] font-medium" style={{ color: isDark ? "#cbd5e1" : "#334155" }}>
+                      {b.label}
+                    </div>
+                    <div className="text-[9px] text-muted-foreground">
+                      {b.total > 0 ? `${b.completed}/${b.total}` : "no plan"}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
         </div>
         <div className="flex items-center justify-center gap-3 text-[9px] text-muted-foreground">
           <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-destructive" /> &lt;40%</span>
           <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm" style={{ background: "#f59e0b" }} /> 40-70%</span>
           <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm" style={{ background: "#14b8a6" }} /> &gt;70%</span>
-          <span className="opacity-70">· Drag to rotate</span>
         </div>
       </CardContent>
     </Card>
