@@ -71,7 +71,7 @@ const Referrals = () => {
   const shareLink = async () => {
     const shareData = {
       title: "StudyPlanner+",
-      text: "I'm using StudyPlanner+ for exam prep — join with my link and we both get 3 bonus days! 🎁",
+      text: "I'm using StudyPlanner+ for exam prep — join with my link and help me earn 3 bonus days! 🎁",
       url,
     };
     if (navigator.share) {
@@ -100,7 +100,7 @@ const Referrals = () => {
                 <div>
                   <p className="text-sm font-semibold text-foreground">Invite friends, earn 3 bonus days each</p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    When a friend signs up with your link, you both get +3 days added to your plan — works on trial and premium.
+                    For every friend who signs up with your link, you get +3 days added to your plan — works on trial and premium.
                   </p>
                 </div>
               </div>
@@ -146,7 +146,7 @@ const Referrals = () => {
             {[
               { n: 1, t: "Share your link", d: "Send it to friends preparing for exams." },
               { n: 2, t: "Friend signs up", d: "They create an account using your link." },
-              { n: 3, t: "Both get +3 days", d: "Added to your trial or premium plan instantly." },
+              { n: 3, t: "You get +3 days", d: "Added to your trial or premium plan instantly." },
             ].map(step => (
               <div key={step.n} className="flex gap-3 items-start">
                 <div className="h-7 w-7 rounded-full bg-primary/15 text-primary text-xs font-bold flex items-center justify-center flex-shrink-0">{step.n}</div>
