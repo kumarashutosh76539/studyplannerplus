@@ -59,7 +59,7 @@ const MyExams = () => {
     await supabase.from("study_sessions").delete().eq("exam_id", examId);
     await supabase.from("saved_topic_plans" as any).delete().eq("exam_id", examId);
     await supabase.from("exams").delete().eq("id", examId);
-    toast({ title: "Exam and all related data removed 🗑️" });
+    toast({ title: t("Exam and all related data removed 🗑️", "परीक्षा और सभी संबंधित डेटा हटा दिया गया 🗑️") });
     setExams((prev) => prev.filter((e) => e.id !== examId));
   };
 
