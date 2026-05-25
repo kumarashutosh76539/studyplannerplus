@@ -81,7 +81,7 @@ const Flashcards = () => {
     const exam = exams.find(e => e.id === selectedExamId);
     const topicData = topics.find(t => `${t.subject}::${t.topic}` === selectedTopic);
     if (!exam || !topicData) {
-      toast({ title: "Select a topic first", variant: "destructive" });
+      toast({ title: t("Select a topic first", "पहले एक टॉपिक चुनें"), variant: "destructive" });
       return;
     }
 
