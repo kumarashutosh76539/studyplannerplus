@@ -21,7 +21,7 @@ interface Msg {
 
 const DoubtSolver = () => {
   const { user } = useAuth();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const { toast } = useToast();
   const [exams, setExams] = useState<{ id: string; exam_name: string; medium: string }[]>([]);
   const [selectedExamId, setSelectedExamId] = useState("");
