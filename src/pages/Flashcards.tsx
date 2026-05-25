@@ -187,7 +187,7 @@ const Flashcards = () => {
               >
                 <CardContent className="p-6 flex flex-col items-center justify-center min-h-[220px] text-center">
                   <p className="text-sm font-medium text-primary-foreground leading-relaxed">{currentCard.back}</p>
-                  <p className="text-[10px] text-primary-foreground/60 mt-4">Tap to see question</p>
+                  <p className="text-[10px] text-primary-foreground/60 mt-4">{t("Tap to see question", "प्रश्न देखने के लिए दबाएँ")}</p>
                 </CardContent>
               </Card>
             </motion.div>
@@ -199,7 +199,7 @@ const Flashcards = () => {
               <ChevronLeft className="h-4 w-4" />
             </Button>
             <Button variant="ghost" size="sm" onClick={() => { setFlipped(false); setCurrentIndex(0); }} className="gap-1 text-xs">
-              <RotateCcw className="h-3.5 w-3.5" /> Restart
+              <RotateCcw className="h-3.5 w-3.5" /> {t("Restart", "फिर से शुरू")}
             </Button>
             <Button variant="outline" size="sm" onClick={next} disabled={currentIndex === cards.length - 1}>
               <ChevronRight className="h-4 w-4" />
