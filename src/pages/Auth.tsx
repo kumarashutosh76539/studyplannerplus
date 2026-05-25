@@ -224,22 +224,23 @@ const Auth = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 relative overflow-hidden">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-32 -right-32 w-64 h-64 rounded-full bg-primary/5 blur-3xl" />
-        <div className="absolute -bottom-32 -left-32 w-80 h-80 rounded-full bg-accent/5 blur-3xl" />
-        <div className="absolute top-1/4 left-1/4 w-40 h-40 rounded-full bg-secondary/5 blur-2xl" />
+        <div className="absolute -top-40 -right-40 w-[28rem] h-[28rem] rounded-full bg-primary/10 blur-3xl animate-pulse" style={{ animationDuration: "6s" }} />
+        <div className="absolute -bottom-40 -left-40 w-[32rem] h-[32rem] rounded-full bg-secondary/10 blur-3xl animate-pulse" style={{ animationDuration: "8s" }} />
+        <div className="absolute top-1/3 left-1/4 w-48 h-48 rounded-full bg-accent/8 blur-2xl" />
       </div>
 
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="w-full max-w-sm relative z-10">
         {/* Logo */}
         <div className="text-center mb-6">
-          <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", bounce: 0.4, delay: 0.1 }} className="inline-flex items-center justify-center mb-3">
-            <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-16 w-16 rounded-2xl shadow-lg" />
+          <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", bounce: 0.4, delay: 0.1 }} className="inline-flex items-center justify-center mb-3 relative">
+            <div className="absolute inset-0 bg-gradient-to-br from-primary to-secondary blur-2xl opacity-40" />
+            <img src="/pwa-192x192.png" alt="StudyPlanner+" className="relative h-16 w-16 rounded-2xl shadow-xl ring-1 ring-white/20" />
           </motion.div>
-          <h1 className="text-2xl font-display font-black tracking-tight text-foreground">StudyPlanner+</h1>
+          <h1 className="text-2xl font-display font-black tracking-tight gradient-text">StudyPlanner+</h1>
           <p className="text-sm text-muted-foreground mt-1">Smart exam preparation, your way</p>
         </div>
 
-        <Card className="border border-border/50 shadow-xl bg-card/80 backdrop-blur-sm">
+        <Card className="border border-border/40 shadow-[0_24px_64px_-16px_rgba(15,23,42,0.18)] bg-card/85 backdrop-blur-2xl">
           <CardContent className="p-5 pt-5">
             <AnimatePresence mode="wait">
               {/* ===== SIGNUP OTP ===== */}
