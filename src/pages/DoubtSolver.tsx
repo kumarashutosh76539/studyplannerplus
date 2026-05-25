@@ -139,9 +139,9 @@ const DoubtSolver = () => {
       {/* Header */}
       <div className="p-4 pb-2">
         <h1 className="text-xl font-display font-black flex items-center gap-2">
-          <MessageCircle className="h-5 w-5 text-primary" /> Doubt Solver
+          <MessageCircle className="h-5 w-5 text-primary" /> {t("Doubt Solver", "डाउट सॉल्वर")}
         </h1>
-        <p className="text-sm text-muted-foreground">Ask any exam-related question</p>
+        <p className="text-sm text-muted-foreground">{t("Ask any exam-related question", "परीक्षा से जुड़ा कोई भी सवाल पूछें")}</p>
         <div className="flex items-center gap-2 mt-2">
           {exams.length > 1 && (
             <Select value={selectedExamId} onValueChange={setSelectedExamId}>
@@ -153,7 +153,7 @@ const DoubtSolver = () => {
           )}
           {messages.length > 0 && (
             <Button variant="ghost" size="sm" onClick={() => setMessages([])} className="h-8 gap-1 text-xs text-muted-foreground">
-              <Trash2 className="h-3.5 w-3.5" /> Clear
+              <Trash2 className="h-3.5 w-3.5" /> {t("Clear", "साफ़ करें")}
             </Button>
           )}
         </div>
