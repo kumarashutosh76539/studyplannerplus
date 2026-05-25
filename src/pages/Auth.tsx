@@ -93,10 +93,17 @@ const Auth = () => {
     if (otpValue.length !== 6) return;
     setLoading(true);
     try {
-      const res = await supabase.functions.invoke("verify-otp", { body: { email, otp: otpValue } });
+      const referralCode = getPendingReferralCode();
+      const res = await supabase.functions.invoke("verify-otp", { body: { email, otp: otpValue, referralCode } });
       if (res.error) throw new Error(res.error.message || "Verification failed");
       if (res.data?.error) throw new Error(res.data.error);
-      toast({ title: "Account created! 🎉", description: "Welcome to StudyPlanner+! Signing you in..." });
+      const ref = res.data?.referral;
+      if (ref?.success) {
+        clearPendingReferralCode();
+        toast({ title: "🎁 Bonus unlocked!", description: `You and your friend each got +${ref.days_awarded} bonus days.` });
+      } else {
+        toast({ title: "Account created! 🎉", description: "Welcome to StudyPlanner+! Signing you in..." });
+      }
       const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
       if (signInError) throw signInError;
       navigate("/setup");
