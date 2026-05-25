@@ -82,13 +82,13 @@ const AppSidebar = () => {
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">Menu</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">{t("Menu", "मेन्यू")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {mainNav.map((item) => (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.url}>
                   <SidebarMenuButton isActive={location.pathname === item.url} onClick={() => handleNav(item.url)}>
-                    {item.title === "Profile" ? (
+                    {item.url === "/profile" ? (
                       avatarUrl ? (
                         <img src={avatarUrl} alt="Profile" className="h-4 w-4 rounded-full object-cover" />
                       ) : (
@@ -106,19 +106,19 @@ const AppSidebar = () => {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">Actions</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">{t("Actions", "क्रियाएँ")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton onClick={() => handleNav("/setup")}>
                   <Plus className="h-4 w-4 stroke-[1.8]" />
-                  <span className="text-[13px] font-semibold">Add New Exam</span>
+                  <span className="text-[13px] font-semibold">{t("Add New Exam", "नई परीक्षा जोड़ें")}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton onClick={() => handleNav("/referrals")}>
                   <Gift className="h-4 w-4 stroke-[1.8] text-primary" />
-                  <span className="text-[13px] font-semibold">Refer & Earn</span>
+                  <span className="text-[13px] font-semibold">{t("Refer & Earn", "रेफर करें और कमाएँ")}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
@@ -126,31 +126,40 @@ const AppSidebar = () => {
                   const url = buildReferralUrl(referralCode);
                   const shareData = {
                     title: "StudyPlanner+",
-                    text: "I'm using StudyPlanner+ for exam prep — join with my link and help me earn 3 bonus days! 🎁",
+                    text: t(
+                      "I'm using StudyPlanner+ for exam prep — join with my link and help me earn 3 bonus days! 🎁",
+                      "मैं StudyPlanner+ से परीक्षा की तैयारी कर रहा हूँ — मेरी लिंक से जुड़ें और मुझे 3 बोनस दिन दिलाएँ! 🎁",
+                    ),
                     url,
                   };
                   if (navigator.share) {
                     navigator.share(shareData).catch(() => {});
                   } else {
                     navigator.clipboard.writeText(url);
-                    window.alert("Referral link copied to clipboard!");
+                    window.alert(t("Referral link copied to clipboard!", "रेफरल लिंक कॉपी हो गई!"));
                   }
                 }}>
                   <Share2 className="h-4 w-4 stroke-[1.8]" />
-                  <span className="text-[13px] font-semibold">Share App</span>
+                  <span className="text-[13px] font-semibold">{t("Share App", "ऐप शेयर करें")}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton onClick={() => setTheme(nextTheme)}>
                   <ThemeIcon className="h-4 w-4 stroke-[1.8]" />
-                  <span className="text-[13px] font-semibold">Theme: {themeLabel}</span>
+                  <span className="text-[13px] font-semibold">{t("Theme", "थीम")}: {themeLabel}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => setLanguage(language === "english" ? "hindi" : "english")}>
+                  <span className="h-4 w-4 inline-flex items-center justify-center text-[12px]">🌐</span>
+                  <span className="text-[13px] font-semibold">{t("Language", "भाषा")}: {language === "english" ? "English" : "हिन्दी"}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               {isAdmin && (
                 <SidebarMenuItem>
                   <SidebarMenuButton onClick={() => handleNav("/admin")} className="text-primary">
                     <Shield className="h-4 w-4 stroke-[1.8]" />
-                    <span className="text-[13px] font-semibold">Admin Panel</span>
+                    <span className="text-[13px] font-semibold">{t("Admin Panel", "एडमिन पैनल")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}
@@ -159,11 +168,11 @@ const AppSidebar = () => {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">More</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">{t("More", "और")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {moreNav.map((item) => (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.url}>
                   <SidebarMenuButton isActive={location.pathname === item.url} onClick={() => handleNav(item.url)}>
                     <item.icon className="h-4 w-4 stroke-[1.8]" />
                     <span className="text-[13px] font-semibold">{item.title}</span>
@@ -181,7 +190,7 @@ const AppSidebar = () => {
           <SidebarMenuItem>
             <SidebarMenuButton onClick={signOut} className="text-destructive hover:text-destructive">
               <LogOut className="h-4 w-4 stroke-[1.8]" />
-              <span className="text-[13px] font-semibold">Sign Out</span>
+              <span className="text-[13px] font-semibold">{t("Sign Out", "साइन आउट")}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
