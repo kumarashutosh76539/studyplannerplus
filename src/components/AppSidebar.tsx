@@ -113,18 +113,24 @@ const AppSidebar = () => {
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => handleNav("/referrals")}>
+                  <Gift className="h-4 w-4 stroke-[1.8] text-primary" />
+                  <span className="text-[13px] font-semibold">Refer & Earn</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
                 <SidebarMenuButton onClick={() => {
+                  const url = buildReferralUrl(referralCode);
                   const shareData = {
                     title: "StudyPlanner+",
-                    text: "Smart exam preparation app powered by AI. Try it out!",
-                    url: "https://studyplannerplus.online",
+                    text: "I'm using StudyPlanner+ for exam prep — join with my link and we both get 3 bonus days! 🎁",
+                    url,
                   };
                   if (navigator.share) {
                     navigator.share(shareData).catch(() => {});
                   } else {
-                    navigator.clipboard.writeText(shareData.url);
-                    // toast would need import, use alert fallback
-                    window.alert("Link copied to clipboard!");
+                    navigator.clipboard.writeText(url);
+                    window.alert("Referral link copied to clipboard!");
                   }
                 }}>
                   <Share2 className="h-4 w-4 stroke-[1.8]" />
