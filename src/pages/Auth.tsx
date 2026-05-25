@@ -100,7 +100,7 @@ const Auth = () => {
       const ref = res.data?.referral;
       if (ref?.success) {
         clearPendingReferralCode();
-        toast({ title: "🎁 Bonus unlocked!", description: `You and your friend each got +${ref.days_awarded} bonus days.` });
+        toast({ title: "Account created! 🎉", description: "Welcome to StudyPlanner+! Your friend just earned bonus days for inviting you." });
       } else {
         toast({ title: "Account created! 🎉", description: "Welcome to StudyPlanner+! Signing you in..." });
       }
