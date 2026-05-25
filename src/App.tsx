@@ -118,6 +118,7 @@ const App = () => (
               <Route path="/contact" element={<ContactUs />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/press" element={<PressKit />} />
+              <Route path="/how-to-use" element={<HowToUse />} />
               {/* Admin Routes */}
               <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
               <Route path="/admin/users" element={<AdminRoute><AdminUsers /></AdminRoute>} />
