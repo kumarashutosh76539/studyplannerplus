@@ -98,7 +98,7 @@ const Referrals = () => {
                   <Sparkles className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-foreground">Invite friends, earn 3 bonus days each</p>
+                  <p className="text-sm font-semibold text-foreground">Invite friends, earn 3 bonus days</p>
                   <p className="text-xs text-muted-foreground mt-1">
                     For every friend who signs up with your link, you get +3 days added to your plan — works on trial and premium.
                   </p>
