@@ -111,7 +111,7 @@ const MyExams = () => {
                         <span>•</span>
                         <span className="flex items-center gap-1">
                           <Clock className="h-3.5 w-3.5" />
-                          {exam.hours_per_day}h/day
+                          {exam.hours_per_day}{t("h/day", " घं/दिन")}
                         </span>
                         <span>•</span>
                         <span>{exam.medium === "hindi" ? "हिंदी" : "English"}</span>
@@ -122,7 +122,7 @@ const MyExams = () => {
                           daysLeft <= 30 ? "bg-accent/20 text-accent-foreground" :
                           "bg-primary/10 text-primary"
                         }`}>
-                          {daysLeft > 0 ? `${daysLeft} days left` : "Exam passed"}
+                          {daysLeft > 0 ? `${daysLeft} ${t("days left", "दिन बचे")}` : t("Exam passed", "परीक्षा हो चुकी")}
                         </span>
                       </div>
                     </div>
@@ -134,22 +134,22 @@ const MyExams = () => {
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Delete "{exam.exam_name}"?</AlertDialogTitle>
+                          <AlertDialogTitle>{t(`Delete "${exam.exam_name}"?`, `"${exam.exam_name}" हटाएँ?`)}</AlertDialogTitle>
                           <AlertDialogDescription className="space-y-2">
-                            <p>This action <strong>cannot be undone</strong>. Deleting this exam will permanently remove:</p>
+                            <p>{t("This action cannot be undone. Deleting this exam will permanently remove:", "यह क्रिया वापस नहीं की जा सकती। इस परीक्षा को हटाने से ये स्थायी रूप से हट जाएगा:")}</p>
                             <ul className="list-disc pl-5 text-sm space-y-0.5">
-                              <li>Your entire study schedule & daily tasks</li>
-                              <li>All quiz scores & progress stats</li>
-                              <li>Bookmarked topics for this exam</li>
-                              <li>Saved AI study plans</li>
-                              <li>Study session history</li>
+                              <li>{t("Your entire study schedule & daily tasks", "आपका पूरा अध्ययन शेड्यूल और दैनिक कार्य")}</li>
+                              <li>{t("All quiz scores & progress stats", "सभी क्विज़ स्कोर और प्रगति आँकड़े")}</li>
+                              <li>{t("Bookmarked topics for this exam", "इस परीक्षा के बुकमार्क टॉपिक")}</li>
+                              <li>{t("Saved AI study plans", "सहेजी गई AI अध्ययन योजनाएँ")}</li>
+                              <li>{t("Study session history", "अध्ययन सत्र इतिहास")}</li>
                             </ul>
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogCancel>{t("Cancel", "रद्द करें")}</AlertDialogCancel>
                           <AlertDialogAction className="bg-destructive text-destructive-foreground" onClick={() => handleDelete(exam.id)}>
-                            Delete
+                            {t("Delete", "हटाएँ")}
                           </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>
