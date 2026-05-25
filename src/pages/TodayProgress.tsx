@@ -989,21 +989,23 @@ const TodayProgress = () => {
                       {!rest && (
                         <>
                           <BookmarkButton examId={task.exam_id} subject={task.subject || "General"} topic={task.topic} />
-                          <div className="flex items-center gap-3 mt-1 flex-wrap">
-                            <button
+                          <div className="flex items-center gap-1.5 mt-2 flex-wrap">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-7 text-[10px] gap-1 border-primary/40 text-primary"
                               onClick={() => generateTopicPlan(task)}
-                              className="flex items-center gap-1 text-[10px] text-accent hover:text-accent/80 transition-colors font-medium"
                             >
-                              <Sparkles className="h-3 w-3" />
-                              <span>Study Plan</span>
-                            </button>
-                            <button
+                              <Sparkles className="h-3 w-3" /> Study Plan
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-7 text-[10px] gap-1 border-primary/60 text-foreground bg-background hover:bg-primary/10 dark:bg-background/60"
                               onClick={() => generateStudyMaterialForTask(task)}
-                              className="flex items-center gap-1 text-[10px] text-primary hover:text-primary/80 transition-colors font-medium"
                             >
-                              <BookOpen className="h-3 w-3" />
-                              <span>Material</span>
-                            </button>
+                              <BookOpen className="h-3 w-3 text-primary" /> Material
+                            </Button>
                           </div>
                         </>
                       )}
