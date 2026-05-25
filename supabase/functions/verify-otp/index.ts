@@ -152,7 +152,7 @@ serve(async (req) => {
       });
     }
 
-    return new Response(JSON.stringify({ success: true, message: "Account created successfully" }), {
+    return new Response(JSON.stringify({ success: true, message: "Account created successfully", referral: referralResult }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
