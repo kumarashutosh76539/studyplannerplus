@@ -108,6 +108,7 @@ const App = () => (
               <Route path="/doubt-solver" element={<ProtectedWithLayout><DoubtSolver /></ProtectedWithLayout>} />
               <Route path="/premium" element={<ProtectedWithLayout><Premium /></ProtectedWithLayout>} />
               <Route path="/premium/history" element={<ProtectedWithLayout><PremiumHistory /></ProtectedWithLayout>} />
+              <Route path="/referrals" element={<ProtectedWithLayout><Referrals /></ProtectedWithLayout>} />
               {/* Public pages - no auth required */}
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/terms" element={<Terms />} />
