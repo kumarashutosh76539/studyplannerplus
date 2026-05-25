@@ -100,7 +100,7 @@ const Referrals = () => {
                 <div>
                   <p className="text-sm font-semibold text-foreground">Invite friends, earn 3 bonus days each</p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    When a friend signs up with your link, you both get +3 days added to your plan — works on trial and premium.
+                    For every friend who signs up with your link, you get +3 days added to your plan — works on trial and premium.
                   </p>
                 </div>
               </div>
