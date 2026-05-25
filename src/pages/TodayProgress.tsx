@@ -737,22 +737,28 @@ const TodayProgress = () => {
   // Full screen study material view
   if (showMaterial) {
     return (
-      <div className="min-h-screen bg-background">
-        <div className="sticky top-0 z-40 bg-card/95 backdrop-blur-lg border-b border-border px-4 py-2.5 flex items-center justify-between"
-          style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+      <div className="fixed inset-0 z-[60] bg-background flex flex-col overscroll-contain">
+        <div
+          className="flex-shrink-0 bg-card/90 backdrop-blur-2xl border-b border-border/60 px-3 py-2.5 flex items-center justify-between gap-2 shadow-sm"
+          style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 0.5rem)' }}
         >
-          <button onClick={() => setShowMaterial(false)} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <button
+            onClick={() => setShowMaterial(false)}
+            className="flex items-center gap-1 h-9 px-2.5 rounded-xl text-sm font-semibold text-foreground hover:bg-muted active:scale-95 transition-all"
+            aria-label="Back"
+          >
             <ArrowLeft className="h-4 w-4" /> Back
           </button>
-          <h2 className="text-sm font-display font-bold flex items-center gap-1.5">
-            <BookOpen className="h-4 w-4 text-primary" /> Study Material
+          <h2 className="text-[13px] font-display font-bold flex items-center gap-1.5 truncate">
+            <BookOpen className="h-4 w-4 text-primary flex-shrink-0" />
+            <span className="truncate">Study Material</span>
           </h2>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 min-w-[64px] justify-end">
             {materialContent && !materialLoading && (
               <Button
                 size="sm"
                 variant={materialSaved ? "secondary" : "default"}
-                className="h-7 text-[10px] gap-1"
+                className="h-8 text-[11px] gap-1 px-2.5 rounded-lg"
                 onClick={saveMaterial}
                 disabled={materialSaved || materialSaving}
               >
@@ -765,13 +771,13 @@ const TodayProgress = () => {
 
         {/* Topic chips with per-topic plan generation */}
         {materialActiveTasks.length > 0 && (
-          <div className="border-b border-border bg-muted/30 px-4 py-2 overflow-x-auto scrollbar-hide">
+          <div className="flex-shrink-0 border-b border-border/60 bg-muted/40 px-3 py-2 overflow-x-auto scrollbar-hide">
             <div className="flex gap-2 min-w-max">
               {materialActiveTasks.map((task) => (
                 <button
                   key={task.id}
                   onClick={() => generateTopicPlan(task)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 hover:bg-primary/20 text-primary text-[11px] font-medium transition-colors whitespace-nowrap"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 hover:bg-primary/20 active:scale-95 text-primary text-[11px] font-semibold transition-all whitespace-nowrap"
                 >
                   <Sparkles className="h-3 w-3" />
                   {task.topic.length > 30 ? task.topic.slice(0, 30) + "…" : task.topic}
@@ -781,45 +787,54 @@ const TodayProgress = () => {
           </div>
         )}
 
-        <div className="max-w-3xl mx-auto px-5 pt-6 pb-24">
-          {materialLoading && !materialContent && (
-            <div className="flex items-center justify-center py-20">
-              <div className="text-center">
-                <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-3" />
-                <p className="text-sm font-medium">Loading detailed study material...</p>
-                <p className="text-xs text-muted-foreground mt-1">This may take a moment</p>
+        <div
+          className="flex-1 overflow-y-auto overscroll-contain"
+          style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.5rem)' }}
+        >
+          <div className="max-w-3xl mx-auto px-5 pt-6">
+            {materialLoading && !materialContent && (
+              <div className="flex items-center justify-center py-24">
+                <div className="text-center">
+                  <div className="relative w-14 h-14 mx-auto mb-4">
+                    <div className="absolute inset-0 rounded-full bg-primary/10 animate-pulse" />
+                    <Loader2 className="absolute inset-0 m-auto h-8 w-8 animate-spin text-primary" />
+                  </div>
+                  <p className="text-sm font-semibold">Loading detailed study material…</p>
+                  <p className="text-xs text-muted-foreground mt-1">This may take a moment</p>
+                </div>
               </div>
-            </div>
-          )}
-          {materialContent && (
-            <div className="study-material-content prose prose-sm dark:prose-invert max-w-none
-              prose-headings:font-display prose-headings:text-foreground
-              prose-h2:text-lg prose-h2:mt-8 prose-h2:mb-3 prose-h2:border-b prose-h2:border-primary/20 prose-h2:pb-2
-              prose-h3:text-base prose-h3:mt-5 prose-h3:mb-2 prose-h3:text-primary
-              prose-h4:text-sm prose-h4:mt-3 prose-h4:mb-1 prose-h4:font-bold
-              prose-p:text-foreground/80 prose-p:text-sm prose-p:leading-relaxed
-              prose-li:text-foreground/80 prose-li:text-sm
-              prose-strong:text-foreground prose-strong:font-bold
-              prose-ul:my-2 prose-ol:my-2
-              prose-blockquote:border-l-4 prose-blockquote:border-accent prose-blockquote:bg-accent/10 prose-blockquote:rounded-r-lg prose-blockquote:py-2 prose-blockquote:px-4 prose-blockquote:not-italic prose-blockquote:text-accent-foreground
-              prose-table:border-collapse prose-table:w-full prose-table:text-xs
-              prose-th:bg-primary/10 prose-th:text-foreground prose-th:font-bold prose-th:px-3 prose-th:py-2 prose-th:text-left prose-th:border prose-th:border-border
-              prose-td:px-3 prose-td:py-2 prose-td:border prose-td:border-border prose-td:text-foreground/80
-              prose-hr:border-border prose-hr:my-6
-            ">
-              <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{normalizeMath(materialContent)}</ReactMarkdown>
-            </div>
-          )}
-          {materialLoading && materialContent && (
-            <div className="flex items-center gap-2 mt-4 text-xs text-muted-foreground">
-              <Loader2 className="h-3 w-3 animate-spin" />
-              <span>Loading more content...</span>
-            </div>
-          )}
+            )}
+            {materialContent && (
+              <div className="study-material-content prose prose-sm dark:prose-invert max-w-none
+                prose-headings:font-display prose-headings:text-foreground
+                prose-h2:text-lg prose-h2:mt-8 prose-h2:mb-3 prose-h2:border-b prose-h2:border-primary/20 prose-h2:pb-2
+                prose-h3:text-base prose-h3:mt-5 prose-h3:mb-2 prose-h3:text-primary
+                prose-h4:text-sm prose-h4:mt-3 prose-h4:mb-1 prose-h4:font-bold
+                prose-p:text-foreground/80 prose-p:text-sm prose-p:leading-relaxed
+                prose-li:text-foreground/80 prose-li:text-sm
+                prose-strong:text-foreground prose-strong:font-bold
+                prose-ul:my-2 prose-ol:my-2
+                prose-blockquote:border-l-4 prose-blockquote:border-accent prose-blockquote:bg-accent/10 prose-blockquote:rounded-r-lg prose-blockquote:py-2 prose-blockquote:px-4 prose-blockquote:not-italic prose-blockquote:text-accent-foreground
+                prose-table:border-collapse prose-table:w-full prose-table:text-xs
+                prose-th:bg-primary/10 prose-th:text-foreground prose-th:font-bold prose-th:px-3 prose-th:py-2 prose-th:text-left prose-th:border prose-th:border-border
+                prose-td:px-3 prose-td:py-2 prose-td:border prose-td:border-border prose-td:text-foreground/80
+                prose-hr:border-border prose-hr:my-6
+              ">
+                <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{normalizeMath(materialContent)}</ReactMarkdown>
+              </div>
+            )}
+            {materialLoading && materialContent && (
+              <div className="flex items-center gap-2 mt-4 text-xs text-muted-foreground">
+                <Loader2 className="h-3 w-3 animate-spin" />
+                <span>Loading more content…</span>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     );
   }
+
 
   if (showMockTest && mockTestExamInfo) {
     const mockTopics = tasks.map((t) => t.topic);
