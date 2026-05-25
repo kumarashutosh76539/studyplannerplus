@@ -13,7 +13,7 @@ const MobileHeader = () => {
   const { toggleSidebar } = useSidebar();
   return (
     <header
-      className="sticky top-0 z-40 flex md:hidden h-14 items-center justify-between border-b border-border/50 bg-card/85 backdrop-blur-2xl px-3"
+      className="sticky top-0 z-40 flex lg:hidden h-14 items-center justify-between border-b border-border/50 bg-card/85 backdrop-blur-2xl px-3"
       style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
     >
       <div className="flex items-center gap-2">
