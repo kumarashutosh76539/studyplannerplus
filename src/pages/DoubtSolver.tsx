@@ -164,7 +164,7 @@ const DoubtSolver = () => {
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center py-12">
             <Bot className="h-12 w-12 text-muted-foreground opacity-20 mb-3" />
-            <p className="text-sm font-semibold text-muted-foreground">Ask me anything about your exam!</p>
+            <p className="text-sm font-semibold text-muted-foreground">{t("Ask me anything about your exam!", "अपनी परीक्षा से जुड़ा कुछ भी पूछें!")}</p>
             <div className="flex flex-wrap gap-1.5 mt-4 justify-center max-w-sm">
               {["Explain Article 370", "Difference between RNA and DNA", "Important dates in Indian History", "What is fiscal deficit?"].map(q => (
                 <button
