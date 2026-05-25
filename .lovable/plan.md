@@ -1,84 +1,69 @@
-# StudyPlanner+ ko Google Play Store par publish karna
+# Referral & Rewards System
 
-Aapka app abhi PWA hai. Play Store ko native Android package (`.aab` / `.apk`) chahiye. Iske liye 2 raaste hain — aap apni zarurat ke hisab se chuniye.
+## Goal
+When a user shares the app and a new user signs up via their referral link, the referrer gets **+3 days** added to their trial (if on trial) or premium subscription (if premium). The new user also gets a small bonus (+3 trial days on top of default). A referrals page shows full history.
 
----
+## How It Works
 
-## Option A — TWA (Trusted Web Activity) [Sabse Aasan, Recommended]
+1. Every user has a unique `referral_code` (short slug e.g. `abc12xy`) auto-generated on profile creation.
+2. "Share App" generates a link like `https://studyplannerplus.online/?ref=abc12xy`.
+3. Landing page reads `?ref=` and stores the code in `localStorage` (`pending_referral`).
+4. On successful signup (after email OTP verify), a secure edge function `claim-referral` is invoked with the stored code. It:
+   - Validates: code exists, refers to a different user, this new user has never been referred before, account is brand new (created within last 10 min), self-referral blocked.
+   - Creates a `referrals` row (status=`completed`).
+   - Extends the referrer's subscription `trial_ends_at` (if status=`trial`) or `ends_at` (if `active`/premium) by 3 days.
+   - Extends the new user's `trial_ends_at` by 3 days as a welcome bonus.
+   - Sends both users a notification ("You earned 3 bonus days!").
+5. New "Refer & Earn" page shows: referral code, copy/share buttons, total earned days, count of successful referrals, and a list (date, referred user's masked name, days awarded, status).
 
-Aapke existing PWA ko ek patli Android wrapper me daal kar Play Store par bhej dete hain. Code change minimal hai, sab kuch website jaisa hi chalega — bas ek native app shell ke andar.
+## Database Changes (migration)
 
-**Kab chuniye:** Aapki app web-based hi rahegi, koi heavy native feature (camera deep integration, Bluetooth, background services) nahi chahiye. StudyPlanner+ ke liye yahi best fit hai.
+- `profiles.referral_code` text unique (backfilled for existing users)
+- New table `referrals`:
+  - `id`, `referrer_id` (uuid), `referred_user_id` (uuid unique — one reward per new user), `referral_code` (text), `days_awarded` int default 3, `status` (`completed` | `reversed`), `created_at`
+  - RLS: user can SELECT own (`referrer_id = auth.uid()` or `referred_user_id = auth.uid()`). No client INSERT (only edge function via service role). Admins can view all.
+- Trigger on `auth.users` insert (extend `handle_new_user`) to generate referral_code for new profiles. Separate one-off backfill for existing profiles.
 
-**Tools:** [Bubblewrap CLI](https://github.com/GoogleChromeLabs/bubblewrap) ya [PWABuilder](https://www.pwabuilder.com/) (GUI).
+## Edge Function
 
-### Steps (high-level)
-1. App ko publish karein Lovable se (custom domain par, e.g. `studyplannerplus.com`) — TWA ko HTTPS domain chahiye.
-2. PWA manifest verify karein: `name`, `short_name`, `start_url`, `display: "standalone"`, 192px & 512px icons, theme color.
-3. PWABuilder.com par jaayein → apna domain enter karein → "Package for Stores" → Android → `.aab` file download.
-4. **Digital Asset Links** setup: Play Console se app ka SHA-256 fingerprint lein, `/.well-known/assetlinks.json` file apni site par host karein. Isse browser URL bar chhup jaayega.
-5. [Google Play Console](https://play.google.com/console) account banayein (one-time **$25 fee**).
-6. Play Console me new app create karein → Store listing bharein (screenshots, description, privacy policy, content rating).
-7. `.aab` upload karein → Internal testing → Closed/Open testing → Production release.
-8. Review: 2–7 din, naye developer accounts ke liye thoda zyada (Google ki 12-tester policy lag sakti hai).
+`supabase/functions/claim-referral/index.ts`
+- Verifies caller JWT (`SUPABASE_JWKS`).
+- Uses service-role client to perform validations and atomic updates on `referrals` + `subscriptions` + `notifications`.
+- Returns `{ success, daysAwarded }` or `{ success: false, reason }` with HTTP 200.
 
-### Pros / Cons
-- **Pros:** Code waisa hi rehta hai, har web update turant app me dikh jaata hai (na build, na resubmit), size <1MB.
-- **Cons:** Notification icons, splash screen jaise native polish ke liye thodi extra setup chahiye.
+## Frontend Changes
 
----
+- `src/lib/referral.ts` — helpers to read/store `pending_referral` from URL, build share URL, mask names.
+- **Landing page (`Index.tsx`)**: capture `?ref=` into localStorage on mount.
+- **Auth flow (`Auth.tsx` / OTP verify)**: after successful signup, call `claim-referral` edge function, then clear localStorage; toast the reward.
+- **Share App button (`AppSidebar.tsx`)** and **Share dialog in `InstallPWA`**: append `?ref={code}` from current user's profile.
+- **New page `src/pages/Referrals.tsx`** (route `/referrals`):
+  - Header card: referral code, copy + share buttons, big number "X days earned", "Y friends joined"
+  - How it works (3 steps)
+  - History list (date, friend's first name + masked rest, +3 days badge)
+  - Empty state with CTA "Share now"
+- Add "Refer & Earn 🎁" entry in `AppSidebar` (above Share App) linking to `/referrals`.
+- Route registered in `App.tsx` (protected route).
 
-## Option B — Capacitor (True Native Wrapper)
+## Anti-Abuse Rules
 
-Aapke React code ko Capacitor me wrap karke real native Android app banate hain. Plugins ke through camera, push notifications, file system, biometrics — sab use kar sakte hain.
+- Self-referral blocked (referrer_id ≠ referred_user_id).
+- One reward per new account (unique constraint on `referred_user_id`).
+- Reward only applies if signup completed within 10 minutes of edge function call (prevents retroactive claims).
+- Code is read-only — users cannot change their own code.
 
-**Kab chuniye:** Future me native features (native push, in-app purchase, etc.) chahiye, ya app store par "real native app" feel deni hai.
+## Files Touched
+- Migration (new)
+- `supabase/functions/claim-referral/index.ts` (new)
+- `src/lib/referral.ts` (new)
+- `src/pages/Referrals.tsx` (new)
+- `src/pages/Index.tsx` — capture `?ref=`
+- `src/pages/Auth.tsx` (or OTP verify component) — invoke claim
+- `src/components/AppSidebar.tsx` — referral link in Share + new menu item
+- `src/components/InstallPWA.tsx` — referral link in share text
+- `src/App.tsx` — register `/referrals` route
 
-### Steps (high-level)
-1. Project ko **GitHub par export** karein (Lovable ke "Export to GitHub" se).
-2. Local machine par clone karein, `npm install`.
-3. Capacitor add karein: `@capacitor/core`, `@capacitor/cli`, `@capacitor/android`.
-4. `npx cap init` → appId aur appName set.
-5. `npm run build` → `npx cap add android` → `npx cap sync`.
-6. **Android Studio install karein** (Windows/Mac/Linux) — Android SDK & build tools ke liye zaruri.
-7. `npx cap open android` → Android Studio me signed `.aab` generate karein.
-8. Baaki Play Console steps (account, listing, upload, review) same as Option A.
-
-### Pros / Cons
-- **Pros:** Native features ka full access, Play Store me "native app" ki tarah dikhta hai.
-- **Cons:** Har web update ke baad rebuild + resubmit karna padega, local me Android Studio chahiye (Lovable se direct publish nahi hota).
-
----
-
-## Aapko Kya Karna Hoga (Dono Options)
-
-| Cheez | Zaruri | Note |
-|---|---|---|
-| Google Play Developer account | Haan | One-time $25 |
-| App icon (512×512) + feature graphic (1024×500) | Haan | High-res PNG |
-| Privacy Policy URL | Haan | Aapke pas `/privacy-policy` already hai |
-| Screenshots (min 2, phone) | Haan | 1080×1920 ya similar |
-| App description (short + full) | Haan | English + Hindi optional |
-| Content rating questionnaire | Haan | Play Console me fill hota hai |
-| Custom domain (TWA ke liye) | Recommended | `*.lovable.app` bhi chal jaayega lekin custom domain professional |
-
----
-
-## Meri Sifarish
-
-**Option A (TWA via PWABuilder)** se shuru kariye — 1-2 din me Play Store par jaa sakte hain, koi code change nahi, aur baad me chahein toh Option B par migrate kar sakte hain.
-
-## Technical Details
-
-- TWA verification ke liye `assetlinks.json` ko `https://yourdomain.com/.well-known/assetlinks.json` par serve karna padega with `Content-Type: application/json`. Lovable hosting yeh static file serve kar dega — bas `public/.well-known/assetlinks.json` me daal dena.
-- PWA manifest already configured hai (`public/manifest.json`), bas verify karna hoga ki saare required fields hain.
-- Play Store ke naye policy ke hisab se Aug 2024+ ke naye personal developer accounts ko 12 testers × 14 din closed testing complete karni padti hai production release se pehle.
-
-## Mujhse Kya Karva Sakte Hain (Build Mode me)
-
-1. PWA manifest audit karke missing fields fix karna (icons, screenshots, categories).
-2. `public/.well-known/assetlinks.json` placeholder banana (SHA-256 baad me Play Console se aane par bhar denge).
-3. App icon aur splash screen images generate karna (`512×512`, maskable).
-4. Play Store ke liye screenshots wala ek `/press` ya marketing page banana.
-
-Batayein kya pehle karna hai.
+## Open Questions
+1. Should the **new user** also get a +3 day bonus (recommended for stronger viral loop), or only the referrer?
+2. Any **cap** on total bonus days a single user can earn (e.g. max 90 days), or unlimited?
+3. Should referral rewards apply to **paid premium** users by extending `ends_at` directly, or be queued and applied at next renewal?
