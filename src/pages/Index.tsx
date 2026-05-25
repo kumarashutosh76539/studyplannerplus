@@ -80,6 +80,11 @@ const Index = () => {
   };
 
   useEffect(() => {
+    // Capture referral code from URL (?ref=xxx) on landing
+    import("@/lib/referral").then(m => m.captureReferralFromUrl());
+  }, []);
+
+  useEffect(() => {
     if (!loading && user) navigate("/dashboard");
   }, [user, loading]);
 
