@@ -33,7 +33,7 @@ const categoryColors: Record<string, string> = {
 
 const Flashcards = () => {
   const { user } = useAuth();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const { toast } = useToast();
   const [exams, setExams] = useState<Exam[]>([]);
   const [selectedExamId, setSelectedExamId] = useState("");
@@ -81,7 +81,7 @@ const Flashcards = () => {
     const exam = exams.find(e => e.id === selectedExamId);
     const topicData = topics.find(t => `${t.subject}::${t.topic}` === selectedTopic);
     if (!exam || !topicData) {
-      toast({ title: "Select a topic first", variant: "destructive" });
+      toast({ title: t("Select a topic first", "पहले एक टॉपिक चुनें"), variant: "destructive" });
       return;
     }
 
@@ -97,7 +97,7 @@ const Flashcards = () => {
       if (error) throw error;
       setCards(data.flashcards || []);
     } catch (e: any) {
-      toast({ title: "Failed to generate flashcards", description: e.message, variant: "destructive" });
+      toast({ title: t("Failed to generate flashcards", "फ्लैशकार्ड बनाने में विफल"), description: e.message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -116,16 +116,16 @@ const Flashcards = () => {
     <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-4 pb-24">
       <div>
         <h1 className="text-xl font-display font-black flex items-center gap-2">
-          <Layers className="h-5 w-5 text-primary" /> Flashcards
+          <Layers className="h-5 w-5 text-primary" /> {t("Flashcards", "फ्लैशकार्ड")}
         </h1>
-        <p className="text-sm text-muted-foreground">Quick revision cards for any topic</p>
+        <p className="text-sm text-muted-foreground">{t("Quick revision cards for any topic", "किसी भी टॉपिक के लिए त्वरित रिवीज़न कार्ड")}</p>
       </div>
 
       {/* Selectors */}
       <div className="space-y-2">
         {exams.length > 1 && (
           <Select value={selectedExamId} onValueChange={handleExamChange}>
-            <SelectTrigger className="h-10 text-sm"><SelectValue placeholder="Select exam" /></SelectTrigger>
+            <SelectTrigger className="h-10 text-sm"><SelectValue placeholder={t("Select exam", "परीक्षा चुनें")} /></SelectTrigger>
             <SelectContent>
               {exams.map(e => <SelectItem key={e.id} value={e.id}>{e.exam_name}</SelectItem>)}
             </SelectContent>
@@ -133,11 +133,11 @@ const Flashcards = () => {
         )}
 
         <Select value={selectedTopic} onValueChange={setSelectedTopic}>
-          <SelectTrigger className="h-10 text-sm"><SelectValue placeholder="Select a topic" /></SelectTrigger>
+          <SelectTrigger className="h-10 text-sm"><SelectValue placeholder={t("Select a topic", "टॉपिक चुनें")} /></SelectTrigger>
           <SelectContent>
-            {topics.map((t, i) => (
-              <SelectItem key={i} value={`${t.subject}::${t.topic}`}>
-                {t.topic} <span className="text-muted-foreground ml-1">({t.subject})</span>
+            {topics.map((tp, i) => (
+              <SelectItem key={i} value={`${tp.subject}::${tp.topic}`}>
+                {tp.topic} <span className="text-muted-foreground ml-1">({tp.subject})</span>
               </SelectItem>
             ))}
           </SelectContent>
@@ -145,7 +145,7 @@ const Flashcards = () => {
 
         <Button onClick={generateFlashcards} disabled={loading || !selectedTopic} className="w-full gap-2">
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-          {loading ? "Loading..." : "Generate Flashcards"}
+          {loading ? t("Loading...", "लोड हो रहा है...") : t("Generate Flashcards", "फ्लैशकार्ड बनाएँ")}
         </Button>
       </div>
 
@@ -176,7 +176,7 @@ const Flashcards = () => {
                 <CardContent className="p-6 flex flex-col items-center justify-center min-h-[220px] text-center">
                   <BookOpen className="h-5 w-5 text-primary mb-3 opacity-50" />
                   <p className="text-sm font-semibold leading-relaxed">{currentCard.front}</p>
-                  <p className="text-[10px] text-muted-foreground mt-4">Tap to reveal answer</p>
+                  <p className="text-[10px] text-muted-foreground mt-4">{t("Tap to reveal answer", "उत्तर देखने के लिए दबाएँ")}</p>
                 </CardContent>
               </Card>
 
@@ -187,7 +187,7 @@ const Flashcards = () => {
               >
                 <CardContent className="p-6 flex flex-col items-center justify-center min-h-[220px] text-center">
                   <p className="text-sm font-medium text-primary-foreground leading-relaxed">{currentCard.back}</p>
-                  <p className="text-[10px] text-primary-foreground/60 mt-4">Tap to see question</p>
+                  <p className="text-[10px] text-primary-foreground/60 mt-4">{t("Tap to see question", "प्रश्न देखने के लिए दबाएँ")}</p>
                 </CardContent>
               </Card>
             </motion.div>
@@ -199,7 +199,7 @@ const Flashcards = () => {
               <ChevronLeft className="h-4 w-4" />
             </Button>
             <Button variant="ghost" size="sm" onClick={() => { setFlipped(false); setCurrentIndex(0); }} className="gap-1 text-xs">
-              <RotateCcw className="h-3.5 w-3.5" /> Restart
+              <RotateCcw className="h-3.5 w-3.5" /> {t("Restart", "फिर से शुरू")}
             </Button>
             <Button variant="outline" size="sm" onClick={next} disabled={currentIndex === cards.length - 1}>
               <ChevronRight className="h-4 w-4" />
@@ -223,7 +223,7 @@ const Flashcards = () => {
         <Card className="border-0 shadow-sm">
           <CardContent className="p-8 text-center">
             <Layers className="h-10 w-10 text-muted-foreground mx-auto mb-3 opacity-30" />
-            <p className="text-sm text-muted-foreground">Select a topic and generate flashcards to start revising</p>
+            <p className="text-sm text-muted-foreground">{t("Select a topic and generate flashcards to start revising", "रिवीज़न शुरू करने के लिए एक टॉपिक चुनें और फ्लैशकार्ड बनाएँ")}</p>
           </CardContent>
         </Card>
       )}

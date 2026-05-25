@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,7 @@ const MyExams = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [exams, setExams] = useState<Exam[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -57,7 +59,7 @@ const MyExams = () => {
     await supabase.from("study_sessions").delete().eq("exam_id", examId);
     await supabase.from("saved_topic_plans" as any).delete().eq("exam_id", examId);
     await supabase.from("exams").delete().eq("id", examId);
-    toast({ title: "Exam and all related data removed 🗑️" });
+    toast({ title: t("Exam and all related data removed 🗑️", "परीक्षा और सभी संबंधित डेटा हटा दिया गया 🗑️") });
     setExams((prev) => prev.filter((e) => e.id !== examId));
   };
 
@@ -72,22 +74,22 @@ const MyExams = () => {
   return (
     <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-display font-black gradient-text">My Exams</h1>
+        <h1 className="text-2xl font-display font-black gradient-text">{t("My Exams", "मेरी परीक्षाएँ")}</h1>
         {exams.length < 3 && (
           <Button onClick={() => navigate("/setup")} size="sm" className="gradient-primary h-10 px-4 font-bold">
-            <Plus className="h-4 w-4 mr-1" /> Add Exam
+            <Plus className="h-4 w-4 mr-1" /> {t("Add Exam", "परीक्षा जोड़ें")}
           </Button>
         )}
       </div>
-      <p className="text-sm text-muted-foreground font-medium">{exams.length}/3 exams</p>
+      <p className="text-sm text-muted-foreground font-medium">{exams.length}/3 {t("exams", "परीक्षाएँ")}</p>
 
       {exams.length === 0 ? (
         <Card className="border-0 shadow-md">
           <CardContent className="p-8 text-center">
             <BookOpen className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
-            <p className="text-muted-foreground mb-4 font-medium">No exams yet. Set up your first exam!</p>
+            <p className="text-muted-foreground mb-4 font-medium">{t("No exams yet. Set up your first exam!", "अभी कोई परीक्षा नहीं। अपनी पहली परीक्षा सेट करें!")}</p>
             <Button onClick={() => navigate("/setup")} className="gradient-primary h-12 px-6 font-bold">
-              <Plus className="h-4 w-4 mr-2" /> Create Exam Plan
+              <Plus className="h-4 w-4 mr-2" /> {t("Create Exam Plan", "परीक्षा योजना बनाएँ")}
             </Button>
           </CardContent>
         </Card>
@@ -109,7 +111,7 @@ const MyExams = () => {
                         <span>•</span>
                         <span className="flex items-center gap-1">
                           <Clock className="h-3.5 w-3.5" />
-                          {exam.hours_per_day}h/day
+                          {exam.hours_per_day}{t("h/day", " घं/दिन")}
                         </span>
                         <span>•</span>
                         <span>{exam.medium === "hindi" ? "हिंदी" : "English"}</span>
@@ -120,7 +122,7 @@ const MyExams = () => {
                           daysLeft <= 30 ? "bg-accent/20 text-accent-foreground" :
                           "bg-primary/10 text-primary"
                         }`}>
-                          {daysLeft > 0 ? `${daysLeft} days left` : "Exam passed"}
+                          {daysLeft > 0 ? `${daysLeft} ${t("days left", "दिन बचे")}` : t("Exam passed", "परीक्षा हो चुकी")}
                         </span>
                       </div>
                     </div>
@@ -132,22 +134,22 @@ const MyExams = () => {
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Delete "{exam.exam_name}"?</AlertDialogTitle>
+                          <AlertDialogTitle>{t(`Delete "${exam.exam_name}"?`, `"${exam.exam_name}" हटाएँ?`)}</AlertDialogTitle>
                           <AlertDialogDescription className="space-y-2">
-                            <p>This action <strong>cannot be undone</strong>. Deleting this exam will permanently remove:</p>
+                            <p>{t("This action cannot be undone. Deleting this exam will permanently remove:", "यह क्रिया वापस नहीं की जा सकती। इस परीक्षा को हटाने से ये स्थायी रूप से हट जाएगा:")}</p>
                             <ul className="list-disc pl-5 text-sm space-y-0.5">
-                              <li>Your entire study schedule & daily tasks</li>
-                              <li>All quiz scores & progress stats</li>
-                              <li>Bookmarked topics for this exam</li>
-                              <li>Saved AI study plans</li>
-                              <li>Study session history</li>
+                              <li>{t("Your entire study schedule & daily tasks", "आपका पूरा अध्ययन शेड्यूल और दैनिक कार्य")}</li>
+                              <li>{t("All quiz scores & progress stats", "सभी क्विज़ स्कोर और प्रगति आँकड़े")}</li>
+                              <li>{t("Bookmarked topics for this exam", "इस परीक्षा के बुकमार्क टॉपिक")}</li>
+                              <li>{t("Saved AI study plans", "सहेजी गई AI अध्ययन योजनाएँ")}</li>
+                              <li>{t("Study session history", "अध्ययन सत्र इतिहास")}</li>
                             </ul>
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogCancel>{t("Cancel", "रद्द करें")}</AlertDialogCancel>
                           <AlertDialogAction className="bg-destructive text-destructive-foreground" onClick={() => handleDelete(exam.id)}>
-                            Delete
+                            {t("Delete", "हटाएँ")}
                           </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>
