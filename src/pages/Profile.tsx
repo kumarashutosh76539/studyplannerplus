@@ -22,7 +22,7 @@ const Profile = () => {
   const { user, signOut } = useAuth();
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
   const { avatarUrl, initials, uploadAvatar } = useAvatar();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [avatarLoading, setAvatarLoading] = useState(false);
@@ -143,15 +143,15 @@ const Profile = () => {
   };
 
   const themeOptions = [
-    { value: "light" as const, label: "Light", icon: Sun },
-    { value: "dark" as const, label: "Dark", icon: Moon },
-    { value: "system" as const, label: "System", icon: Monitor },
+    { value: "light" as const, label: t("Light", "लाइट"), icon: Sun },
+    { value: "dark" as const, label: t("Dark", "डार्क"), icon: Moon },
+    { value: "system" as const, label: t("System", "सिस्टम"), icon: Monitor },
   ];
 
   return (
     <div className="p-4 md:p-6 max-w-lg mx-auto space-y-4 pb-24">
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-        <h1 className="text-2xl font-display font-black gradient-text">My Profile</h1>
+        <h1 className="text-2xl font-display font-black gradient-text">{t("My Profile", "मेरी प्रोफ़ाइल")}</h1>
 
         {/* Avatar */}
         <div className="flex flex-col items-center gap-2">
@@ -174,30 +174,30 @@ const Profile = () => {
             </button>
             <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
           </div>
-          <p className="text-xs text-muted-foreground">Tap camera to change photo</p>
+          <p className="text-xs text-muted-foreground">{t("Tap camera to change photo", "फ़ोटो बदलने के लिए कैमरा दबाएँ")}</p>
         </div>
 
         {/* Personal Info */}
         <Card className="border-0 shadow-lg">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-base">
-              <User className="h-5 w-5 text-primary" /> Personal Info
+              <User className="h-5 w-5 text-primary" /> {t("Personal Info", "व्यक्तिगत जानकारी")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div>
-              <label className="text-xs font-semibold mb-1 block text-muted-foreground">Full Name</label>
-              <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Enter your name" className="h-11" />
+              <label className="text-xs font-semibold mb-1 block text-muted-foreground">{t("Full Name", "पूरा नाम")}</label>
+              <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder={t("Enter your name", "अपना नाम लिखें")} className="h-11" />
             </div>
             <div>
-              <label className="text-xs font-semibold mb-1 block text-muted-foreground">Email</label>
+              <label className="text-xs font-semibold mb-1 block text-muted-foreground">{t("Email", "ईमेल")}</label>
               <div className="flex items-center gap-2 h-11 px-3 rounded-lg bg-muted text-muted-foreground text-sm">
                 <Mail className="h-4 w-4 flex-shrink-0" />
                 <span className="truncate">{user?.email}</span>
               </div>
             </div>
             <div>
-              <label className="text-xs font-semibold mb-1 block text-muted-foreground">Date of Birth</label>
+              <label className="text-xs font-semibold mb-1 block text-muted-foreground">{t("Date of Birth", "जन्म तिथि")}</label>
               <div className="relative">
                 <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -209,7 +209,7 @@ const Profile = () => {
               </div>
             </div>
             <div>
-              <label className="text-xs font-semibold mb-1 block text-muted-foreground">Phone Number</label>
+              <label className="text-xs font-semibold mb-1 block text-muted-foreground">{t("Phone Number", "फ़ोन नंबर")}</label>
               <div className="relative">
                 <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="+91 9876543210" className="h-11 pl-10" type="tel" />
@@ -217,7 +217,7 @@ const Profile = () => {
             </div>
             <Button onClick={handleSave} disabled={loading} className="w-full h-11 gradient-primary font-bold">
               <Save className="h-4 w-4 mr-2" />
-              {loading ? "Saving..." : "Save Changes"}
+              {loading ? t("Saving...", "सहेज रहे हैं...") : t("Save Changes", "बदलाव सहेजें")}
             </Button>
           </CardContent>
         </Card>
@@ -226,7 +226,7 @@ const Profile = () => {
         <Card className="border-0 shadow-lg">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-base">
-              <Sun className="h-5 w-5 text-primary" /> Appearance
+              <Sun className="h-5 w-5 text-primary" /> {t("Appearance", "दिखावट")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -253,7 +253,7 @@ const Profile = () => {
         <Card className="border-0 shadow-lg">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-base">
-              <Globe className="h-5 w-5 text-primary" /> App Language
+              <Globe className="h-5 w-5 text-primary" /> {t("App Language", "ऐप की भाषा")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -276,7 +276,12 @@ const Profile = () => {
                 </button>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground mt-2">This changes the language for generated content like quizzes, flashcards, and study plans.</p>
+            <p className="text-[10px] text-muted-foreground mt-2">
+              {t(
+                "Switches the entire app interface and AI-generated content (quizzes, flashcards, study plans) to the selected language.",
+                "पूरे ऐप का इंटरफ़ेस और AI-जनित सामग्री (क्विज़, फ्लैशकार्ड, अध्ययन योजनाएँ) चुनी गई भाषा में बदल देता है।",
+              )}
+            </p>
           </CardContent>
         </Card>
 
@@ -287,35 +292,35 @@ const Profile = () => {
         <Card className="border-0 shadow-lg">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-base">
-              <Shield className="h-5 w-5 text-primary" /> Security
+              <Shield className="h-5 w-5 text-primary" /> {t("Security", "सुरक्षा")}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <Dialog open={passwordDialogOpen} onOpenChange={setPasswordDialogOpen}>
               <DialogTrigger asChild>
                 <Button variant="outline" className="w-full h-11 justify-start gap-2">
-                  <KeyRound className="h-4 w-4" /> Change Password
+                  <KeyRound className="h-4 w-4" /> {t("Change Password", "पासवर्ड बदलें")}
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-sm">
                 <DialogHeader>
-                  <DialogTitle>Change Password</DialogTitle>
+                  <DialogTitle>{t("Change Password", "पासवर्ड बदलें")}</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-3 pt-2">
                   <div>
-                    <label className="text-xs font-semibold mb-1 block">Current Password</label>
-                    <PasswordInput value={oldPassword} onChange={(e) => setOldPassword(e.target.value)} placeholder="Enter current password" className="h-11" />
+                    <label className="text-xs font-semibold mb-1 block">{t("Current Password", "मौजूदा पासवर्ड")}</label>
+                    <PasswordInput value={oldPassword} onChange={(e) => setOldPassword(e.target.value)} placeholder={t("Enter current password", "मौजूदा पासवर्ड डालें")} className="h-11" />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold mb-1 block">New Password</label>
-                    <PasswordInput value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Min 6 characters" className="h-11" />
+                    <label className="text-xs font-semibold mb-1 block">{t("New Password", "नया पासवर्ड")}</label>
+                    <PasswordInput value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder={t("Min 6 characters", "कम से कम 6 अक्षर")} className="h-11" />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold mb-1 block">Confirm Password</label>
-                    <PasswordInput value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Re-enter password" className="h-11" />
+                    <label className="text-xs font-semibold mb-1 block">{t("Confirm Password", "पासवर्ड पुष्टि करें")}</label>
+                    <PasswordInput value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder={t("Re-enter password", "पासवर्ड दोबारा डालें")} className="h-11" />
                   </div>
                   <Button onClick={handleChangePassword} disabled={passwordLoading} className="w-full h-11 gradient-primary font-bold">
-                    {passwordLoading ? "Updating..." : "Update Password"}
+                    {passwordLoading ? t("Updating...", "अपडेट हो रहा है...") : t("Update Password", "पासवर्ड अपडेट करें")}
                   </Button>
                 </div>
               </DialogContent>
@@ -327,15 +332,15 @@ const Profile = () => {
         <Card className="border-0 shadow-lg">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-base">
-              <FileText className="h-5 w-5 text-primary" /> Legal
+              <FileText className="h-5 w-5 text-primary" /> {t("Legal", "कानूनी")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
             <Link to="/privacy-policy">
-              <Button variant="ghost" className="w-full h-10 justify-start text-sm">📄 Privacy Policy</Button>
+              <Button variant="ghost" className="w-full h-10 justify-start text-sm">📄 {t("Privacy Policy", "गोपनीयता नीति")}</Button>
             </Link>
             <Link to="/terms">
-              <Button variant="ghost" className="w-full h-10 justify-start text-sm">📋 Terms & Conditions</Button>
+              <Button variant="ghost" className="w-full h-10 justify-start text-sm">📋 {t("Terms & Conditions", "नियम और शर्तें")}</Button>
             </Link>
           </CardContent>
         </Card>
@@ -348,7 +353,7 @@ const Profile = () => {
               onClick={signOut}
               className="w-full h-11 text-destructive border-destructive/30 hover:bg-destructive/10"
             >
-              <LogOut className="h-4 w-4 mr-2" /> Sign Out
+              <LogOut className="h-4 w-4 mr-2" /> {t("Sign Out", "साइन आउट")}
             </Button>
           </CardContent>
         </Card>

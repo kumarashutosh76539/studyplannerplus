@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Home, CalendarCheck, BarChart3, FileText, User, Shield } from "lucide-react";
 import { useAdminRole } from "@/hooks/useAdminRole";
 import { useAvatar } from "@/hooks/useAvatar";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 
 const BottomNav = () => {
@@ -9,14 +10,15 @@ const BottomNav = () => {
   const navigate = useNavigate();
   const { isAdmin } = useAdminRole();
   const { avatarUrl, initials } = useAvatar();
+  const { t } = useLanguage();
 
   const navItems = [
-    { icon: Home, label: "Home", path: "/dashboard" },
-    { icon: CalendarCheck, label: "Today", path: "/today" },
-    { icon: BarChart3, label: "Stats", path: "/stats" },
-    { icon: FileText, label: "Mock", path: "/mock-test" },
-    { icon: User, label: "Profile", path: "/profile", isProfile: true },
-    ...(isAdmin ? [{ icon: Shield, label: "Admin", path: "/admin" }] : []),
+    { icon: Home, label: t("Home", "होम"), path: "/dashboard" },
+    { icon: CalendarCheck, label: t("Today", "आज"), path: "/today" },
+    { icon: BarChart3, label: t("Stats", "आंकड़े"), path: "/stats" },
+    { icon: FileText, label: t("Mock", "मॉक"), path: "/mock-test" },
+    { icon: User, label: t("Profile", "प्रोफ़ाइल"), path: "/profile", isProfile: true },
+    ...(isAdmin ? [{ icon: Shield, label: t("Admin", "एडमिन"), path: "/admin" }] : []),
   ];
 
   return (
