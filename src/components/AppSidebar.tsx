@@ -29,9 +29,30 @@ const AppSidebar = () => {
   const navigate = useNavigate();
   const { state, toggleSidebar, isMobile } = useSidebar();
   const { theme, setTheme } = useTheme();
+  const { t, language, setLanguage } = useLanguage();
   const nextTheme = theme === "light" ? "dark" : theme === "dark" ? "system" : "light";
   const ThemeIcon = theme === "light" ? Sun : theme === "dark" ? Moon : Monitor;
-  const themeLabel = theme === "light" ? "Light" : theme === "dark" ? "Dark" : "System";
+  const themeLabel = theme === "light" ? t("Light", "लाइट") : theme === "dark" ? t("Dark", "डार्क") : t("System", "सिस्टम");
+
+  const mainNav = [
+    { title: t("Dashboard", "डैशबोर्ड"), url: "/dashboard", icon: Home },
+    { title: t("My Exams", "मेरी परीक्षाएँ"), url: "/my-exams", icon: BookOpen },
+    { title: t("Today's Progress", "आज की प्रगति"), url: "/today", icon: CalendarCheck },
+    { title: t("Stats", "आंकड़े"), url: "/stats", icon: BarChart3 },
+    { title: t("Bookmarks", "बुकमार्क"), url: "/bookmarks", icon: Bookmark },
+    { title: t("Flashcards", "फ्लैशकार्ड"), url: "/flashcards", icon: Layers },
+    { title: t("Doubt Solver", "डाउट सॉल्वर"), url: "/doubt-solver", icon: MessageCircle },
+    { title: t("Mock Test", "मॉक टेस्ट"), url: "/mock-test", icon: ClipboardList },
+    { title: t("Premium", "प्रीमियम"), url: "/premium", icon: Crown },
+    { title: t("Profile", "प्रोफ़ाइल"), url: "/profile", icon: User },
+  ];
+  const moreNav = [
+    { title: t("How to Use", "कैसे उपयोग करें"), url: "/how-to-use", icon: HelpCircle },
+    { title: t("FAQ", "सामान्य प्रश्न"), url: "/faq", icon: HelpCircle },
+    { title: t("Contact Us", "संपर्क करें"), url: "/contact", icon: Mail },
+    { title: t("Privacy Policy", "गोपनीयता नीति"), url: "/privacy-policy", icon: Lock },
+    { title: t("Terms of Service", "सेवा की शर्तें"), url: "/terms", icon: FileText },
+  ];
   const collapsed = state === "collapsed";
   const location = useLocation();
   const [referralCode, setReferralCode] = useState<string | null>(null);
