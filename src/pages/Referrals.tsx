@@ -71,7 +71,7 @@ const Referrals = () => {
   const shareLink = async () => {
     const shareData = {
       title: "StudyPlanner+",
-      text: "I'm using StudyPlanner+ for exam prep — join with my link and we both get 3 bonus days! 🎁",
+      text: "I'm using StudyPlanner+ for exam prep — join with my link and help me earn 3 bonus days! 🎁",
       url,
     };
     if (navigator.share) {
