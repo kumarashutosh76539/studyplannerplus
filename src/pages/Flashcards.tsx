@@ -97,7 +97,7 @@ const Flashcards = () => {
       if (error) throw error;
       setCards(data.flashcards || []);
     } catch (e: any) {
-      toast({ title: "Failed to generate flashcards", description: e.message, variant: "destructive" });
+      toast({ title: t("Failed to generate flashcards", "फ्लैशकार्ड बनाने में विफल"), description: e.message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
