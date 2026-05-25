@@ -704,6 +704,7 @@ const Index = () => {
               <button onClick={() => navigate("/privacy-policy")} className="hover:text-foreground transition-colors">Privacy Policy</button>
               <button onClick={() => navigate("/terms")} className="hover:text-foreground transition-colors">Terms</button>
               <button onClick={() => navigate("/refund-policy")} className="hover:text-foreground transition-colors">Refund Policy</button>
+              <button onClick={() => navigate("/how-to-use")} className="hover:text-foreground transition-colors">{t("How to Use", "कैसे उपयोग करें")}</button>
               <button onClick={() => navigate("/faq")} className="hover:text-foreground transition-colors">FAQ</button>
               <button onClick={() => navigate("/contact")} className="hover:text-foreground transition-colors">Contact</button>
             </div>

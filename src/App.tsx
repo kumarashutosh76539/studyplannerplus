@@ -34,6 +34,7 @@ import Flashcards from "./pages/Flashcards";
 import DoubtSolver from "./pages/DoubtSolver";
 import NotFound from "./pages/NotFound";
 import PressKit from "./pages/PressKit";
+import HowToUse from "./pages/HowToUse";
 import Premium from "./pages/Premium";
 import PremiumHistory from "./pages/PremiumHistory";
 import AdminLayout from "./pages/admin/AdminLayout";
@@ -117,6 +118,7 @@ const App = () => (
               <Route path="/contact" element={<ContactUs />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/press" element={<PressKit />} />
+              <Route path="/how-to-use" element={<HowToUse />} />
               {/* Admin Routes */}
               <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
               <Route path="/admin/users" element={<AdminRoute><AdminUsers /></AdminRoute>} />

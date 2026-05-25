@@ -33,6 +33,7 @@ const mainNav = [
 ];
 
 const moreNav = [
+  { title: "How to Use", url: "/how-to-use", icon: HelpCircle },
   { title: "FAQ", url: "/faq", icon: HelpCircle },
   { title: "Contact Us", url: "/contact", icon: Mail },
   { title: "Privacy Policy", url: "/privacy-policy", icon: Lock },
