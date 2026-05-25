@@ -35,19 +35,9 @@ async function logGuardDecision(params: {
   const last = recentLogTimestamps.get(key) || 0;
   if (now - last < 60_000) return;
   recentLogTimestamps.set(key, now);
-  try {
-    await supabase.from("guard_audit_log").insert({
-      user_id: params.userId,
-      decision: params.decision,
-      status: params.status ?? null,
-      plan: params.plan ?? null,
-      trial_ends_at: params.trialEndsAt ?? null,
-      ends_at: params.endsAt ?? null,
-      path: params.path,
-    });
-  } catch {
-    /* non-blocking */
-  }
+  // Guard audit logging is server-side only (writes from client are not permitted by RLS).
+  // This is intentionally a no-op on the client; edge functions write authoritative entries.
+  void params;
 }
 
 
