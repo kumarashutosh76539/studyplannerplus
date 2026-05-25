@@ -13,6 +13,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { LogIn, UserPlus, Phone, ArrowLeft, Mail, Lock, User, ShieldCheck, Loader2, KeyRound, CheckCircle2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { getPendingReferralCode, clearPendingReferralCode } from "@/lib/referral";
 
 type AuthView = "login" | "signup" | "forgot" | "otp" | "reset-otp" | "new-password";
 
