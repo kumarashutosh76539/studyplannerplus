@@ -18,27 +18,8 @@ import {
 import { NavLink } from "@/components/NavLink";
 import { Separator } from "@/components/ui/separator";
 import { useTheme } from "@/components/ThemeProvider";
+import { useLanguage } from "@/contexts/LanguageContext";
 
-const mainNav = [
-  { title: "Dashboard", url: "/dashboard", icon: Home },
-  { title: "My Exams", url: "/my-exams", icon: BookOpen },
-  { title: "Today's Progress", url: "/today", icon: CalendarCheck },
-  { title: "Stats", url: "/stats", icon: BarChart3 },
-  { title: "Bookmarks", url: "/bookmarks", icon: Bookmark },
-  { title: "Flashcards", url: "/flashcards", icon: Layers },
-  { title: "Doubt Solver", url: "/doubt-solver", icon: MessageCircle },
-  { title: "Mock Test", url: "/mock-test", icon: ClipboardList },
-  { title: "Premium", url: "/premium", icon: Crown },
-  { title: "Profile", url: "/profile", icon: User },
-];
-
-const moreNav = [
-  { title: "How to Use", url: "/how-to-use", icon: HelpCircle },
-  { title: "FAQ", url: "/faq", icon: HelpCircle },
-  { title: "Contact Us", url: "/contact", icon: Mail },
-  { title: "Privacy Policy", url: "/privacy-policy", icon: Lock },
-  { title: "Terms of Service", url: "/terms", icon: FileText },
-];
 
 const AppSidebar = () => {
   const { signOut } = useAuth();
