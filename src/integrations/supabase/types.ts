@@ -621,6 +621,7 @@ export type Database = {
           full_name: string | null
           id: string
           phone_number: string | null
+          referral_code: string | null
           updated_at: string
           user_id: string
         }
@@ -631,6 +632,7 @@ export type Database = {
           full_name?: string | null
           id?: string
           phone_number?: string | null
+          referral_code?: string | null
           updated_at?: string
           user_id: string
         }
@@ -641,6 +643,7 @@ export type Database = {
           full_name?: string | null
           id?: string
           phone_number?: string | null
+          referral_code?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -689,6 +692,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      referrals: {
+        Row: {
+          created_at: string
+          days_awarded: number
+          id: string
+          referral_code: string
+          referred_user_id: string
+          referrer_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          days_awarded?: number
+          id?: string
+          referral_code: string
+          referred_user_id: string
+          referrer_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          days_awarded?: number
+          id?: string
+          referral_code?: string
+          referred_user_id?: string
+          referrer_id?: string
+          status?: string
+        }
+        Relationships: []
       }
       saved_topic_plans: {
         Row: {
@@ -834,6 +867,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_referral_by_code: {
+        Args: { _code: string; _new_user_id: string }
+        Returns: Json
+      }
+      generate_referral_code: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
