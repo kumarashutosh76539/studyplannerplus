@@ -61,6 +61,17 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [expandedSubjects, setExpandedSubjects] = useState<Set<string>>(new Set());
   const [activeTab, setActiveTab] = useState("schedule");
+  const [showTimer, setShowTimer] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    return localStorage.getItem("sp_show_timer") !== "0";
+  });
+  const toggleTimer = () => {
+    setShowTimer((v) => {
+      const next = !v;
+      try { localStorage.setItem("sp_show_timer", next ? "1" : "0"); } catch {}
+      return next;
+    });
+  };
   const [profileName, setProfileName] = useState("");
 
   useEffect(() => {
