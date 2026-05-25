@@ -176,7 +176,7 @@ const Flashcards = () => {
                 <CardContent className="p-6 flex flex-col items-center justify-center min-h-[220px] text-center">
                   <BookOpen className="h-5 w-5 text-primary mb-3 opacity-50" />
                   <p className="text-sm font-semibold leading-relaxed">{currentCard.front}</p>
-                  <p className="text-[10px] text-muted-foreground mt-4">Tap to reveal answer</p>
+                  <p className="text-[10px] text-muted-foreground mt-4">{t("Tap to reveal answer", "उत्तर देखने के लिए दबाएँ")}</p>
                 </CardContent>
               </Card>
 
