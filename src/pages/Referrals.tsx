@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Gift, Share2, Copy, Users, Sparkles, Check } from "lucide-react";
 import { buildReferralUrl, maskName } from "@/lib/referral";
 import { motion } from "framer-motion";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ReferralRow {
   id: string;
@@ -23,6 +24,7 @@ interface ReferralWithName extends ReferralRow {
 const Referrals = () => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [code, setCode] = useState<string | null>(null);
   const [rows, setRows] = useState<ReferralWithName[]>([]);
   const [loading, setLoading] = useState(true);
@@ -39,7 +41,6 @@ const Referrals = () => {
       ]);
       setCode((prof as any)?.referral_code ?? null);
       const list = (refs as ReferralRow[] | null) ?? [];
-      // Fetch names of referred users
       let withNames: ReferralWithName[] = list.map(r => ({ ...r, friend_name: "A friend" }));
       if (list.length > 0) {
         const ids = list.map(r => r.referred_user_id);
@@ -61,17 +62,17 @@ const Referrals = () => {
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      toast({ title: "Link copied!", description: "Share it with your friends." });
+      toast({ title: t("Link copied!", "लिंक कॉपी हो गया!"), description: t("Share it with your friends.", "इसे अपने दोस्तों के साथ साझा करें।") });
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast({ title: "Could not copy", variant: "destructive" });
+      toast({ title: t("Could not copy", "कॉपी नहीं हो सका"), variant: "destructive" });
     }
   };
 
   const shareLink = async () => {
     const shareData = {
       title: "StudyPlanner+",
-      text: "I'm using StudyPlanner+ for exam prep — join with my link and help me earn 3 bonus days! 🎁",
+      text: t("I'm using StudyPlanner+ for exam prep — join with my link and help me earn 3 bonus days! 🎁", "मैं परीक्षा तैयारी के लिए StudyPlanner+ का उपयोग कर रहा हूँ — मेरे लिंक से जुड़ें और मुझे 3 बोनस दिन दिलाएँ! 🎁"),
       url,
     };
     if (navigator.share) {
@@ -86,7 +87,7 @@ const Referrals = () => {
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-5">
         <div className="flex items-center gap-2">
           <Gift className="h-6 w-6 text-primary" />
-          <h1 className="text-xl font-extrabold font-display">Refer & Earn</h1>
+          <h1 className="text-xl font-extrabold font-display">{t("Refer & Earn", "रेफर और कमाएँ")}</h1>
         </div>
 
         {/* Hero card */}
@@ -98,9 +99,9 @@ const Referrals = () => {
                   <Sparkles className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-foreground">Invite friends, earn 3 bonus days</p>
+                  <p className="text-sm font-semibold text-foreground">{t("Invite friends, earn 3 bonus days", "दोस्तों को आमंत्रित करें, 3 बोनस दिन पाएँ")}</p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    For every friend who signs up with your link, you get +3 days added to your plan — works on trial and premium.
+                    {t("For every friend who signs up with your link, you get +3 days added to your plan — works on trial and premium.", "आपके लिंक से साइन अप करने वाले हर दोस्त के लिए आपको +3 दिन मिलते हैं — ट्रायल और प्रीमियम दोनों पर लागू।")}
                   </p>
                 </div>
               </div>
@@ -108,19 +109,19 @@ const Referrals = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-background/70 dark:bg-background/40 border border-border/60 p-3 text-center">
                   <div className="text-2xl font-extrabold text-primary">{totalDays}</div>
-                  <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Days earned</div>
+                  <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{t("Days earned", "अर्जित दिन")}</div>
                 </div>
                 <div className="rounded-xl bg-background/70 dark:bg-background/40 border border-border/60 p-3 text-center">
                   <div className="text-2xl font-extrabold text-primary">{friends}</div>
-                  <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Friends joined</div>
+                  <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{t("Friends joined", "दोस्त शामिल हुए")}</div>
                 </div>
               </div>
 
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold mb-2">Your link</p>
+                <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold mb-2">{t("Your link", "आपका लिंक")}</p>
                 <div className="flex items-center gap-2 rounded-xl border border-border bg-background/80 dark:bg-background/40 px-3 py-2">
                   <span className="text-xs font-mono text-foreground/80 truncate flex-1">{url}</span>
-                  <button onClick={copyLink} className="text-primary hover:text-primary/80" aria-label="Copy link">
+                  <button onClick={copyLink} className="text-primary hover:text-primary/80" aria-label={t("Copy link", "लिंक कॉपी करें")}>
                     {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                   </button>
                 </div>
@@ -128,11 +129,11 @@ const Referrals = () => {
 
               <div className="flex gap-2">
                 <Button onClick={shareLink} className="flex-1" size="sm">
-                  <Share2 className="h-4 w-4 mr-1.5" /> Share now
+                  <Share2 className="h-4 w-4 mr-1.5" /> {t("Share now", "अभी साझा करें")}
                 </Button>
                 <Button onClick={copyLink} variant="outline" size="sm" className="flex-1">
                   {copied ? <Check className="h-4 w-4 mr-1.5" /> : <Copy className="h-4 w-4 mr-1.5" />}
-                  {copied ? "Copied" : "Copy link"}
+                  {copied ? t("Copied", "कॉपी हुआ") : t("Copy link", "लिंक कॉपी करें")}
                 </Button>
               </div>
             </CardContent>
@@ -142,16 +143,16 @@ const Referrals = () => {
         {/* How it works */}
         <Card>
           <CardContent className="p-4 space-y-3">
-            <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">How it works</p>
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{t("How it works", "यह कैसे काम करता है")}</p>
             {[
-              { n: 1, t: "Share your link", d: "Send it to friends preparing for exams." },
-              { n: 2, t: "Friend signs up", d: "They create an account using your link." },
-              { n: 3, t: "You get +3 days", d: "Added to your trial or premium plan instantly." },
+              { n: 1, title: t("Share your link", "अपना लिंक साझा करें"), d: t("Send it to friends preparing for exams.", "परीक्षा की तैयारी कर रहे दोस्तों को भेजें।") },
+              { n: 2, title: t("Friend signs up", "दोस्त साइन अप करता है"), d: t("They create an account using your link.", "वे आपके लिंक से खाता बनाते हैं।") },
+              { n: 3, title: t("You get +3 days", "आपको +3 दिन मिलते हैं"), d: t("Added to your trial or premium plan instantly.", "तुरंत आपके ट्रायल या प्रीमियम प्लान में जुड़ जाते हैं।") },
             ].map(step => (
               <div key={step.n} className="flex gap-3 items-start">
                 <div className="h-7 w-7 rounded-full bg-primary/15 text-primary text-xs font-bold flex items-center justify-center flex-shrink-0">{step.n}</div>
                 <div>
-                  <p className="text-sm font-semibold text-foreground">{step.t}</p>
+                  <p className="text-sm font-semibold text-foreground">{step.title}</p>
                   <p className="text-xs text-muted-foreground">{step.d}</p>
                 </div>
               </div>
@@ -164,17 +165,17 @@ const Referrals = () => {
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-3">
               <Users className="h-4 w-4 text-muted-foreground" />
-              <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Referral history</p>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{t("Referral history", "रेफरल इतिहास")}</p>
             </div>
             {loading ? (
-              <p className="text-xs text-muted-foreground text-center py-6">Loading…</p>
+              <p className="text-xs text-muted-foreground text-center py-6">{t("Loading…", "लोड हो रहा है…")}</p>
             ) : rows.length === 0 ? (
               <div className="text-center py-6">
                 <Gift className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
-                <p className="text-sm font-semibold text-foreground">No referrals yet</p>
-                <p className="text-xs text-muted-foreground mt-1">Share your link to start earning bonus days!</p>
+                <p className="text-sm font-semibold text-foreground">{t("No referrals yet", "अभी तक कोई रेफरल नहीं")}</p>
+                <p className="text-xs text-muted-foreground mt-1">{t("Share your link to start earning bonus days!", "बोनस दिन कमाने के लिए अपना लिंक साझा करें!")}</p>
                 <Button onClick={shareLink} size="sm" className="mt-3">
-                  <Share2 className="h-4 w-4 mr-1.5" /> Share now
+                  <Share2 className="h-4 w-4 mr-1.5" /> {t("Share now", "अभी साझा करें")}
                 </Button>
               </div>
             ) : (
@@ -188,7 +189,7 @@ const Referrals = () => {
                       </p>
                     </div>
                     <span className="text-xs font-bold text-emerald-600 bg-emerald-500/10 px-2 py-1 rounded-full whitespace-nowrap">
-                      +{r.days_awarded} days
+                      +{r.days_awarded} {t("days", "दिन")}
                     </span>
                   </li>
                 ))}

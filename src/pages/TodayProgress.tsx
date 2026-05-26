@@ -18,6 +18,7 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { normalizeMath } from "@/lib/normalizeMath";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
 const REST_DAY_CONTAINS = /(विश्राम|आराम\s*दिन|छुट्टी|no\s*study)/i;
@@ -78,6 +79,7 @@ const MATERIAL_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate
 const TodayProgress = () => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [tasks, setTasks] = useState<DailyTask[]>([]);
   const [missedTasks, setMissedTasks] = useState<DailyTask[]>([]);
   const [upcomingTasks, setUpcomingTasks] = useState<DailyTask[]>([]);
@@ -747,11 +749,11 @@ const TodayProgress = () => {
             className="flex items-center gap-1 h-9 px-2.5 rounded-xl text-sm font-semibold text-foreground hover:bg-muted active:scale-95 transition-all"
             aria-label="Back"
           >
-            <ArrowLeft className="h-4 w-4" /> Back
+            <ArrowLeft className="h-4 w-4" /> {t("Back", "वापस")}
           </button>
           <h2 className="text-[13px] font-display font-bold flex items-center gap-1.5 truncate">
             <BookOpen className="h-4 w-4 text-primary flex-shrink-0" />
-            <span className="truncate">Study Material</span>
+            <span className="truncate">{t("Study Material", "अध्ययन सामग्री")}</span>
           </h2>
           <div className="flex items-center gap-1.5 min-w-[64px] justify-end">
             {materialContent && !materialLoading && (
@@ -763,7 +765,7 @@ const TodayProgress = () => {
                 disabled={materialSaved || materialSaving}
               >
                 {materialSaving ? <Loader2 className="h-3 w-3 animate-spin" /> : materialSaved ? <Check className="h-3 w-3" /> : <Save className="h-3 w-3" />}
-                {materialSaved ? "Saved" : "Save"}
+                {materialSaved ? t("Saved", "सहेजा गया") : t("Save", "सहेजें")}
               </Button>
             )}
           </div>
@@ -799,8 +801,8 @@ const TodayProgress = () => {
                     <div className="absolute inset-0 rounded-full bg-primary/10 animate-pulse" />
                     <Loader2 className="absolute inset-0 m-auto h-8 w-8 animate-spin text-primary" />
                   </div>
-                  <p className="text-sm font-semibold">Loading detailed study material…</p>
-                  <p className="text-xs text-muted-foreground mt-1">This may take a moment</p>
+                  <p className="text-sm font-semibold">{t("Loading detailed study material…", "विस्तृत अध्ययन सामग्री लोड हो रही है…")}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{t("This may take a moment", "इसमें थोड़ा समय लग सकता है")}</p>
                 </div>
               </div>
             )}
@@ -826,7 +828,7 @@ const TodayProgress = () => {
             {materialLoading && materialContent && (
               <div className="flex items-center gap-2 mt-4 text-xs text-muted-foreground">
                 <Loader2 className="h-3 w-3 animate-spin" />
-                <span>Loading more content…</span>
+                <span>{t("Loading more content…", "अधिक सामग्री लोड हो रही है…")}</span>
               </div>
             )}
           </div>
@@ -870,7 +872,7 @@ const TodayProgress = () => {
       <div className="flex items-center justify-center min-h-[50vh]">
         <div className="text-center">
           <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-3" />
-          <p className="text-sm text-muted-foreground">Loading today's tasks...</p>
+          <p className="text-sm text-muted-foreground">{t("Loading today's tasks...", "आज के कार्य लोड हो रहे हैं...")}</p>
         </div>
       </div>
     );
@@ -883,19 +885,19 @@ const TodayProgress = () => {
 
   return (
     <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-4 pb-24">
-      <h1 className="text-2xl font-display font-black gradient-text">Today's Progress</h1>
+      <h1 className="text-2xl font-display font-black gradient-text">{t("Today's Progress", "आज की प्रगति")}</h1>
 
       {/* Progress summary */}
       <Card className="border-0 shadow-lg">
         <CardContent className="p-4">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium">Today's Tasks</span>
+            <span className="text-sm font-medium">{t("Today's Tasks", "आज के कार्य")}</span>
             <span className="text-sm font-bold text-primary">{completed}/{activeTasks.length}</span>
           </div>
           <Progress value={percent} className="h-3 mb-2" />
           {percent === 100 && activeTasks.length > 0 && (
             <div className="flex items-center gap-2 text-success text-sm font-medium mt-2">
-              <Trophy className="h-4 w-4" /> All tasks completed for today! 🎉
+              <Trophy className="h-4 w-4" /> {t("All tasks completed for today! 🎉", "आज के सभी कार्य पूरे! 🎉")}
             </div>
           )}
           {activeTasks.length > 0 && (
@@ -906,7 +908,7 @@ const TodayProgress = () => {
               className="w-full mt-3 h-9 text-xs gap-1.5 border-primary/30 text-primary hover:bg-primary/5"
             >
               <BookOpen className="h-3.5 w-3.5" />
-              Generate Study Material for Today's Topics
+              {t("Generate Study Material for Today's Topics", "आज के टॉपिक के लिए अध्ययन सामग्री बनाएँ")}
             </Button>
           )}
 
@@ -915,7 +917,7 @@ const TodayProgress = () => {
             {materialExamPicker && (
               <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                 <div className="mt-2 space-y-1.5">
-                  <p className="text-xs text-muted-foreground font-medium">Choose exam:</p>
+                  <p className="text-xs text-muted-foreground font-medium">{t("Choose exam:", "परीक्षा चुनें:")}</p>
                   {[...new Set(tasks.filter(t => !isSpecialDay(t.topic)).map(t => t.exam_id))].map(eid => (
                     <Button
                       key={eid}
@@ -925,7 +927,7 @@ const TodayProgress = () => {
                       onClick={() => generateStudyMaterial(eid)}
                     >
                       <BookOpen className="h-3.5 w-3.5 text-primary" />
-                      {examNames[eid] || "Exam"}
+                      {examNames[eid] || t("Exam", "परीक्षा")}
                     </Button>
                   ))}
                 </div>
@@ -939,8 +941,8 @@ const TodayProgress = () => {
         <Card className="border-0 shadow-lg">
           <CardContent className="p-8 text-center">
             <p className="text-4xl mb-2">🎉</p>
-            <p className="text-muted-foreground">No tasks scheduled for today!</p>
-            <p className="text-sm text-muted-foreground mt-1">Enjoy your rest day or review past topics.</p>
+            <p className="text-muted-foreground">{t("No tasks scheduled for today!", "आज के लिए कोई कार्य निर्धारित नहीं!")}</p>
+            <p className="text-sm text-muted-foreground mt-1">{t("Enjoy your rest day or review past topics.", "आराम के दिन का आनंद लें या पुराने टॉपिक का पुनरीक्षण करें।")}</p>
           </CardContent>
         </Card>
       ) : (
@@ -964,7 +966,7 @@ const TodayProgress = () => {
                       <div className="flex items-center gap-2 flex-wrap mb-1">
                         {rest ? (
                           <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-[hsl(var(--rest-day)/0.2)] text-[hsl(var(--rest-day))]">
-                            😴 Rest Day
+                            😴 {t("Rest Day", "विश्राम दिन")}
                           </span>
                         ) : (
                           <>
@@ -977,7 +979,7 @@ const TodayProgress = () => {
                               );
                             })()}
                             {task.is_pending_redo && (
-                              <span className="text-[10px] bg-accent/20 text-accent-foreground px-2 py-0.5 rounded-full font-bold">🔄 Redo</span>
+                              <span className="text-[10px] bg-accent/20 text-accent-foreground px-2 py-0.5 rounded-full font-bold">🔄 {t("Redo", "फिर से")}</span>
                             )}
                           </>
                         )}
@@ -996,10 +998,10 @@ const TodayProgress = () => {
                         )}
                         onClick={() => !rest && generateTopicPlan(task)}
                       >
-                        {rest ? "🌿 Rest Day — Recharge & Relax" : task.topic}
+                        {rest ? t("🌿 Rest Day — Recharge & Relax", "🌿 विश्राम दिन — रिचार्ज और आराम") : task.topic}
                       </p>
                       {rest && (
-                        <p className="text-[11px] text-muted-foreground mt-0.5 italic">Take a break. You deserve it! 💤</p>
+                        <p className="text-[11px] text-muted-foreground mt-0.5 italic">{t("Take a break. You deserve it! 💤", "ब्रेक लें। आप इसके हकदार हैं! 💤")}</p>
                       )}
                       {!rest && (
                         <>
@@ -1011,7 +1013,7 @@ const TodayProgress = () => {
                               className="h-7 text-[10px] gap-1 border-primary/40 text-primary"
                               onClick={() => generateTopicPlan(task)}
                             >
-                              <Sparkles className="h-3 w-3" /> Study Plan
+                              <Sparkles className="h-3 w-3" /> {t("Study Plan", "अध्ययन योजना")}
                             </Button>
                             <Button
                               size="sm"
@@ -1019,13 +1021,13 @@ const TodayProgress = () => {
                               className="h-7 text-[10px] gap-1 border-primary/60 text-foreground bg-background hover:bg-primary/10 dark:bg-background/60"
                               onClick={() => generateStudyMaterialForTask(task)}
                             >
-                              <BookOpen className="h-3 w-3 text-primary" /> Material
+                              <BookOpen className="h-3 w-3 text-primary" /> {t("Material", "सामग्री")}
                             </Button>
                           </div>
                         </>
                       )}
                       {task.quiz_score !== null && !rest && (
-                        <p className="text-xs text-muted-foreground mt-0.5">Quiz: {task.quiz_score}%</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{t("Quiz", "क्विज़")}: {task.quiz_score}%</p>
                       )}
                     </div>
                     <div className="flex-shrink-0">
@@ -1034,12 +1036,12 @@ const TodayProgress = () => {
                       ) : task.status === "completed" ? (
                         <div className="flex items-center gap-1 text-success">
                           <CheckCircle2 className="h-5 w-5" />
-                          <span className="text-xs font-bold">{task.quiz_score !== null ? `${task.quiz_score}%` : "Done"}</span>
+                          <span className="text-xs font-bold">{task.quiz_score !== null ? `${task.quiz_score}%` : t("Done", "हो गया")}</span>
                         </div>
                       ) : task.status === "failed" ? (
                         canRetry(task) ? (
                           <Button size="sm" variant="outline" className="h-9 text-xs border-accent" onClick={() => setQuizTask(task)}>
-                            <RefreshCw className="h-3.5 w-3.5 mr-1" /> Retry
+                            <RefreshCw className="h-3.5 w-3.5 mr-1" /> {t("Retry", "पुनः प्रयास")}
                           </Button>
                         ) : (
                           <div className="text-center space-y-0.5">
@@ -1050,14 +1052,14 @@ const TodayProgress = () => {
                             {getRetryTimeLeft(task) && (
                               <div className="flex items-center gap-1 bg-destructive/10 text-destructive rounded-md px-1.5 py-0.5">
                                 <Clock className="h-3 w-3" />
-                                <span className="text-[10px] font-semibold">Retry in {getRetryTimeLeft(task)}</span>
+                                <span className="text-[10px] font-semibold">{t("Retry in", "पुनः प्रयास")} {getRetryTimeLeft(task)}</span>
                               </div>
                             )}
                           </div>
                         )
                       ) : (
                         <Button size="sm" className="h-9 text-xs gradient-primary" onClick={() => handleMarkCompleted(task)}>
-                          <BookCheck className="h-3.5 w-3.5 mr-1" /> Mark Done
+                          <BookCheck className="h-3.5 w-3.5 mr-1" /> {t("Mark Done", "पूरा करें")}
                         </Button>
                       )}
                     </div>
@@ -1070,7 +1072,7 @@ const TodayProgress = () => {
                       className="flex items-center gap-1.5 mt-2.5 text-xs text-primary hover:text-primary/80 transition-colors"
                     >
                       <Info className="h-3.5 w-3.5" />
-                      <span className="font-medium">What to study</span>
+                      <span className="font-medium">{t("What to study", "क्या पढ़ना है")}</span>
                       {isExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
                     </button>
                   )}
@@ -1088,7 +1090,7 @@ const TodayProgress = () => {
                     >
                       <div className="px-4 pb-4 pt-0">
                         <div className="bg-muted rounded-lg p-3 space-y-1.5">
-                          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Topics to cover</p>
+                          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">{t("Topics to cover", "कवर करने योग्य टॉपिक")}</p>
                           {info.subtopics.map((st, idx) => (
                             <div key={idx} className="flex items-start gap-2 text-xs">
                               <span className="text-primary font-bold mt-0.5">•</span>
@@ -1112,7 +1114,7 @@ const TodayProgress = () => {
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-3">
               <Clock className="h-4 w-4 text-accent" />
-              <h3 className="text-sm font-display font-bold">Missed Topics</h3>
+              <h3 className="text-sm font-display font-bold">{t("Missed Topics", "छूटे हुए टॉपिक")}</h3>
               <span className="text-[10px] bg-accent/15 text-accent-foreground px-2 py-0.5 rounded-full font-bold">{missedTasks.length}</span>
             </div>
             <div className="space-y-2">
@@ -1132,7 +1134,7 @@ const TodayProgress = () => {
                       className="h-7 text-[10px] gap-1 border-primary/40 text-primary"
                       onClick={() => generateTopicPlan(task)}
                     >
-                      <Sparkles className="h-3 w-3" /> Study Plan
+                      <Sparkles className="h-3 w-3" /> {t("Study Plan", "अध्ययन योजना")}
                     </Button>
                     <Button
                       size="sm"
@@ -1140,14 +1142,14 @@ const TodayProgress = () => {
                       className="h-7 text-[10px] gap-1 border-primary/60 text-foreground bg-background hover:bg-primary/10 dark:bg-background/60"
                       onClick={() => generateStudyMaterialForTask(task)}
                     >
-                      <BookOpen className="h-3 w-3 text-primary" /> Material
+                      <BookOpen className="h-3 w-3 text-primary" /> {t("Material", "सामग्री")}
                     </Button>
                     <Button
                       size="sm"
                       className="h-7 text-[10px] gap-1 gradient-primary"
                       onClick={() => handleMarkCompleted(task)}
                     >
-                      <BookCheck className="h-3 w-3" /> Mark Done
+                      <BookCheck className="h-3 w-3" /> {t("Mark Done", "पूरा करें")}
                     </Button>
                     <Button
                       size="sm"
@@ -1161,13 +1163,13 @@ const TodayProgress = () => {
                       ) : (
                         <RefreshCw className="h-3 w-3" />
                       )}
-                      Reschedule
+                      {t("Reschedule", "पुनर्निर्धारण")}
                     </Button>
                   </div>
                 </div>
               ))}
               {missedTasks.length > 5 && (
-                <p className="text-[10px] text-muted-foreground text-center">+{missedTasks.length - 5} more missed topics</p>
+                <p className="text-[10px] text-muted-foreground text-center">+{missedTasks.length - 5} {t("more missed topics", "और छूटे हुए टॉपिक")}</p>
               )}
             </div>
           </CardContent>
@@ -1180,10 +1182,10 @@ const TodayProgress = () => {
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-1">
               <Sparkles className="h-4 w-4 text-primary" />
-              <h3 className="text-sm font-display font-bold">Got extra time? Study ahead</h3>
+              <h3 className="text-sm font-display font-bold">{t("Got extra time? Study ahead", "अतिरिक्त समय है? आगे की पढ़ाई करें")}</h3>
             </div>
             <p className="text-[11px] text-muted-foreground mb-3">
-              Finish today early? Get a head start on upcoming topics.
+              {t("Finish today early? Get a head start on upcoming topics.", "आज जल्दी ख़त्म कर लिया? आगामी टॉपिक की शुरुआत करें।")}
             </p>
             <div className="space-y-2">
               {upcomingTasks.slice(0, 5).map((task) => (
@@ -1203,7 +1205,7 @@ const TodayProgress = () => {
                       className="h-7 text-[10px] gap-1 border-primary/40 text-primary"
                       onClick={() => generateTopicPlan(task)}
                     >
-                      <Sparkles className="h-3 w-3" /> Study Plan
+                      <Sparkles className="h-3 w-3" /> {t("Study Plan", "अध्ययन योजना")}
                     </Button>
                     <Button
                       size="sm"
@@ -1211,20 +1213,20 @@ const TodayProgress = () => {
                       className="h-7 text-[10px] gap-1 border-primary/60 text-foreground bg-background hover:bg-primary/10 dark:bg-background/60"
                       onClick={() => generateStudyMaterialForTask(task)}
                     >
-                      <BookOpen className="h-3 w-3 text-primary" /> Material
+                      <BookOpen className="h-3 w-3 text-primary" /> {t("Material", "सामग्री")}
                     </Button>
                     <Button
                       size="sm"
                       className="h-7 text-[10px] gap-1 gradient-primary"
                       onClick={() => handleMarkCompleted(task)}
                     >
-                      <BookCheck className="h-3 w-3" /> Mark Done
+                      <BookCheck className="h-3 w-3" /> {t("Mark Done", "पूरा करें")}
                     </Button>
                   </div>
                 </div>
               ))}
               {upcomingTasks.length > 5 && (
-                <p className="text-[10px] text-muted-foreground text-center">+{upcomingTasks.length - 5} more upcoming topics</p>
+                <p className="text-[10px] text-muted-foreground text-center">+{upcomingTasks.length - 5} {t("more upcoming topics", "और आगामी टॉपिक")}</p>
               )}
             </div>
           </CardContent>
@@ -1238,7 +1240,7 @@ const TodayProgress = () => {
             <div className="flex items-center justify-between">
               <SheetTitle className="text-base font-display flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-accent" />
-                Study Plan
+                {t("Study Plan", "अध्ययन योजना")}
               </SheetTitle>
               {planContent && !planLoading && (
                 <Button
@@ -1255,7 +1257,7 @@ const TodayProgress = () => {
                   ) : (
                     <Save className="h-3 w-3" />
                   )}
-                  {planSaved ? "Saved" : "Save"}
+                  {planSaved ? t("Saved", "सहेजा गया") : t("Save", "सहेजें")}
                 </Button>
               )}
             </div>
@@ -1266,7 +1268,7 @@ const TodayProgress = () => {
               <div className="flex items-center justify-center py-12">
                 <div className="text-center">
                   <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto mb-2" />
-                  <p className="text-sm text-muted-foreground">Loading your study plan...</p>
+                  <p className="text-sm text-muted-foreground">{t("Loading your study plan...", "आपकी अध्ययन योजना लोड हो रही है...")}</p>
                 </div>
               </div>
             )}
@@ -1291,7 +1293,7 @@ const TodayProgress = () => {
             {planLoading && planContent && (
               <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
                 <Loader2 className="h-3 w-3 animate-spin" />
-                <span>Loading...</span>
+                <span>{t("Loading...", "लोड हो रहा है...")}</span>
               </div>
             )}
           </div>

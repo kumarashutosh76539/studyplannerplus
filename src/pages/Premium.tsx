@@ -9,6 +9,7 @@ import { toast } from "@/hooks/use-toast";
 import { Crown, Check, Clock, IndianRupee, Loader2, Star, Shield, ShieldCheck, LockKeyhole, Flame } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type PayablePlan = "monthly" | "quarterly" | "yearly";
 
@@ -40,6 +41,7 @@ function loadRazorpayScript(): Promise<boolean> {
 
 const Premium = () => {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const { subscription, isTrialActive, trialDaysLeft, refetch } = useSubscription();
   const [selectedPlan, setSelectedPlan] = useState<PayablePlan>("quarterly");
   const [loading, setLoading] = useState(false);
@@ -50,19 +52,19 @@ const Premium = () => {
 
   const handlePay = useCallback(async () => {
     if (!user) {
-      toast({ title: "Please sign in", variant: "destructive" });
+      toast({ title: t("Please sign in", "कृपया साइन इन करें"), variant: "destructive" });
       return;
     }
     setLoading(true);
     try {
       const ok = await loadRazorpayScript();
-      if (!ok || !window.Razorpay) throw new Error("Could not load payment gateway. Check your internet.");
+      if (!ok || !window.Razorpay) throw new Error(t("Could not load payment gateway. Check your internet.", "पेमेंट गेटवे लोड नहीं हो सका। इंटरनेट जांचें।"));
 
       const { data, error } = await supabase.functions.invoke("create-razorpay-order", {
         body: { plan: selectedPlan },
       });
       if (error) throw error;
-      if (!data?.order_id) throw new Error(data?.error || "Could not create order");
+      if (!data?.order_id) throw new Error(data?.error || t("Could not create order", "ऑर्डर नहीं बन सका"));
 
       const planMeta = PLANS[selectedPlan];
 
@@ -83,7 +85,7 @@ const Premium = () => {
         modal: {
           ondismiss: () => {
             setLoading(false);
-            toast({ title: "Payment cancelled" });
+            toast({ title: t("Payment cancelled", "भुगतान रद्द") });
           },
         },
         handler: async (resp: any) => {
@@ -102,16 +104,16 @@ const Premium = () => {
             if (vErr) throw vErr;
             if (vData?.activated) {
               toast({
-                title: "Payment Successful! 🎉",
-                description: `${planMeta.label} Premium is now active.`,
+                title: t("Payment Successful! 🎉", "भुगतान सफल! 🎉"),
+                description: `${planMeta.label} Premium ${t("is now active.", "अब सक्रिय है।")}`,
               });
               await refetch();
             } else {
-              throw new Error(vData?.error || "Verification failed");
+              throw new Error(vData?.error || t("Verification failed", "सत्यापन विफल"));
             }
           } catch (e) {
-            const msg = e instanceof Error ? e.message : "Verification failed";
-            toast({ title: "Payment verification issue", description: msg, variant: "destructive" });
+            const msg = e instanceof Error ? e.message : t("Verification failed", "सत्यापन विफल");
+            toast({ title: t("Payment verification issue", "भुगतान सत्यापन समस्या"), description: msg, variant: "destructive" });
           } finally {
             setLoading(false);
           }
@@ -121,19 +123,19 @@ const Premium = () => {
       rzp.on("payment.failed", (resp: any) => {
         setLoading(false);
         toast({
-          title: "Payment failed",
-          description: resp?.error?.description || "Please try again.",
+          title: t("Payment failed", "भुगतान विफल"),
+          description: resp?.error?.description || t("Please try again.", "कृपया पुनः प्रयास करें।"),
           variant: "destructive",
         });
       });
 
       rzp.open();
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Something went wrong";
-      toast({ title: "Error", description: msg, variant: "destructive" });
+      const msg = e instanceof Error ? e.message : t("Something went wrong", "कुछ गलत हो गया");
+      toast({ title: t("Error", "त्रुटि"), description: msg, variant: "destructive" });
       setLoading(false);
     }
-  }, [user, selectedPlan, refetch]);
+  }, [user, selectedPlan, refetch, t]);
 
   const activeEndDate = subscription?.ends_at
     ? new Date(subscription.ends_at).toLocaleDateString("en-IN", {
@@ -142,6 +144,12 @@ const Premium = () => {
     : null;
 
   const isActive = subscription?.status === "active";
+
+  const planLabels: Record<PayablePlan, { label: string; duration: string }> = {
+    monthly: { label: t("Monthly", "मासिक"), duration: t("30 days", "30 दिन") },
+    quarterly: { label: t("Quarterly", "त्रैमासिक"), duration: t("90 days", "90 दिन") },
+    yearly: { label: t("Yearly", "वार्षिक"), duration: t("365 days", "365 दिन") },
+  };
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 pb-8 p-4">
@@ -152,13 +160,13 @@ const Premium = () => {
             <CardContent className="p-4 flex items-center gap-3">
               <Crown className="h-8 w-8 text-primary" />
               <div className="flex-1 min-w-0">
-                <p className="font-bold text-foreground">Premium Active ✨</p>
+                <p className="font-bold text-foreground">{t("Premium Active ✨", "प्रीमियम सक्रिय ✨")}</p>
                 <p className="text-sm text-muted-foreground">
-                  {subscription!.plan.charAt(0).toUpperCase() + subscription!.plan.slice(1)} plan • Valid till {activeEndDate}
+                  {planLabels[subscription!.plan as PayablePlan]?.label || subscription!.plan} {t("plan • Valid till", "प्लान • मान्य तक")} {activeEndDate}
                 </p>
               </div>
               <Link to="/premium/history" className="text-xs text-primary font-medium hover:underline shrink-0">
-                History
+                {t("History", "इतिहास")}
               </Link>
             </CardContent>
           </Card>
@@ -167,9 +175,9 @@ const Premium = () => {
             <CardContent className="p-4 flex items-center gap-3">
               <Clock className="h-8 w-8 text-yellow-500" />
               <div>
-                <p className="font-bold text-foreground">7-Day Free Trial Active</p>
+                <p className="font-bold text-foreground">{t("7-Day Free Trial Active", "7-दिवसीय निःशुल्क ट्रायल सक्रिय")}</p>
                 <p className="text-sm text-muted-foreground">
-                  {trialDaysLeft} day{trialDaysLeft !== 1 ? "s" : ""} remaining • Lock today’s price before your syllabus pauses
+                  {trialDaysLeft} {t(`day${trialDaysLeft !== 1 ? "s" : ""} remaining • Lock today's price before your syllabus pauses`, `दिन शेष • आपका सिलेबस रुकने से पहले आज की कीमत लॉक करें`)}
                 </p>
               </div>
             </CardContent>
@@ -179,9 +187,9 @@ const Premium = () => {
             <CardContent className="p-4 flex items-center gap-3">
               <Shield className="h-8 w-8 text-destructive" />
               <div>
-                <p className="font-bold text-foreground">Trial Expired</p>
+                <p className="font-bold text-foreground">{t("Trial Expired", "ट्रायल समाप्त")}</p>
                 <p className="text-sm text-muted-foreground">
-                  Upgrade to Premium to continue using all features
+                  {t("Upgrade to Premium to continue using all features", "सभी सुविधाओं का उपयोग जारी रखने के लिए प्रीमियम में अपग्रेड करें")}
                 </p>
               </div>
             </CardContent>
@@ -193,9 +201,9 @@ const Premium = () => {
         <Card className="border-primary/30 bg-primary/5">
           <CardContent className="p-4 grid gap-3 sm:grid-cols-3">
             {[
-              { icon: LockKeyhole, title: "Incomplete syllabus", text: "Locked topics reopen only with Premium." },
-              { icon: Flame, title: "Keep momentum", text: "Protect your streak, plan and daily flow." },
-              { icon: ShieldCheck, title: "Lowest entry", text: "Resume instantly from ₹49." },
+              { icon: LockKeyhole, title: t("Incomplete syllabus", "अधूरा सिलेबस"), text: t("Locked topics reopen only with Premium.", "लॉक टॉपिक सिर्फ प्रीमियम से खुलेंगे।") },
+              { icon: Flame, title: t("Keep momentum", "गति बनाए रखें"), text: t("Protect your streak, plan and daily flow.", "अपनी स्ट्रीक, प्लान और दिनचर्या को बचाएं।") },
+              { icon: ShieldCheck, title: t("Lowest entry", "सबसे कम कीमत"), text: t("Resume instantly from ₹49.", "₹49 से तुरंत शुरू करें।") },
             ].map((item) => (
               <div key={item.title} className="flex gap-2 sm:flex-col">
                 <item.icon className="h-5 w-5 text-primary shrink-0" />
@@ -213,18 +221,18 @@ const Premium = () => {
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-lg flex items-center gap-2">
-            <Star className="h-5 w-5 text-primary" /> Premium Features
+            <Star className="h-5 w-5 text-primary" /> {t("Premium Features", "प्रीमियम सुविधाएँ")}
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-2">
           {[
-            "AI-Powered Study Plans & Syllabus",
-            "Unlimited Doubt Solver (AI Chat)",
-            "Smart Flashcards & Mock Tests",
-            "Detailed Study Materials",
-            "Performance Analytics & Stats",
-            "Daily Quizzes & Progress Tracking",
-            "Priority Support",
+            t("AI-Powered Study Plans & Syllabus", "AI-आधारित स्टडी प्लान और सिलेबस"),
+            t("Unlimited Doubt Solver (AI Chat)", "असीमित डाउट सॉल्वर (AI चैट)"),
+            t("Smart Flashcards & Mock Tests", "स्मार्ट फ्लैशकार्ड और मॉक टेस्ट"),
+            t("Detailed Study Materials", "विस्तृत अध्ययन सामग्री"),
+            t("Performance Analytics & Stats", "प्रदर्शन एनालिटिक्स और आँकड़े"),
+            t("Daily Quizzes & Progress Tracking", "दैनिक क्विज़ और प्रगति ट्रैकिंग"),
+            t("Priority Support", "प्राथमिकता समर्थन"),
           ].map((f) => (
             <div key={f} className="flex items-center gap-2 text-sm">
               <Check className="h-4 w-4 text-primary flex-shrink-0" />
@@ -256,8 +264,8 @@ const Premium = () => {
                         {selectedPlan === key && <div className="h-2.5 w-2.5 rounded-full bg-primary" />}
                       </div>
                       <div>
-                        <p className="font-semibold">{plan.label}</p>
-                        <p className="text-xs text-muted-foreground">{plan.duration}</p>
+                        <p className="font-semibold">{planLabels[key].label}</p>
+                        <p className="text-xs text-muted-foreground">{planLabels[key].duration}</p>
                       </div>
                     </div>
                     <div className="text-right">
@@ -285,19 +293,19 @@ const Premium = () => {
             ) : (
               <ShieldCheck className="h-5 w-5 mr-2" />
             )}
-            Unlock Full Syllabus — Pay ₹{PLANS[selectedPlan].price}
+            {t("Unlock Full Syllabus — Pay", "पूरा सिलेबस अनलॉक करें — भुगतान")} ₹{PLANS[selectedPlan].price}
           </Button>
 
           <div className="flex items-center justify-center gap-2 text-[11px] text-muted-foreground">
             <ShieldCheck className="h-3.5 w-3.5" />
-            <span>UPI • Cards • Net Banking • Wallets — Powered by Razorpay</span>
+            <span>{t("UPI • Cards • Net Banking • Wallets — Powered by Razorpay", "UPI • कार्ड • नेट बैंकिंग • वॉलेट — Razorpay द्वारा संचालित")}</span>
           </div>
 
           <p className="text-[10px] text-center text-muted-foreground">
-            By subscribing, you agree to our{" "}
-            <Link to="/terms" className="text-primary hover:underline">Terms</Link>,{" "}
-            <Link to="/privacy-policy" className="text-primary hover:underline">Privacy Policy</Link> &{" "}
-            <Link to="/refund-policy" className="text-primary hover:underline">Refund Policy</Link>.
+            {t("By subscribing, you agree to our", "सदस्यता लेकर, आप हमारी")}{" "}
+            <Link to="/terms" className="text-primary hover:underline">{t("Terms", "शर्तों")}</Link>,{" "}
+            <Link to="/privacy-policy" className="text-primary hover:underline">{t("Privacy Policy", "गोपनीयता नीति")}</Link> &{" "}
+            <Link to="/refund-policy" className="text-primary hover:underline">{t("Refund Policy", "रिफंड नीति")}</Link>{t(".", " से सहमत हैं।")}
           </p>
         </>
       )}
