@@ -135,6 +135,7 @@ const App = () => (
             </Routes>
             <InstallPWA />
             <InstallRequiredModal />
+            <PWAUpdatePrompt />
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
