@@ -763,16 +763,16 @@ const Stats = () => {
               </p>
               {needsPractice.length > 0 ? (
                 <div className="space-y-1.5">
-                  {needsPractice.map((t, i) => (
+                  {needsPractice.map((tp, i) => (
                     <div key={i} className="flex items-center justify-between py-1.5 px-2 rounded-md bg-muted/50 text-xs">
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium truncate">{t.topic}</p>
-                        <p className="text-[10px] text-muted-foreground">{t.subject}</p>
+                        <p className="font-medium truncate">{tp.topic}</p>
+                        <p className="text-[10px] text-muted-foreground">{tp.subject}</p>
                       </div>
                       <div className="flex items-center gap-2 ml-2">
-                        <span className="text-[10px] text-muted-foreground">{t.attempts} {t.attempts !== 1 ? "attempts" : "attempt"}</span>
-                        <Badge variant="outline" className={strengthBg(t.strength)}>
-                          {t.avgScore}%
+                        <span className="text-[10px] text-muted-foreground">{tp.attempts} {tp.attempts !== 1 ? t("attempts", "प्रयास") : t("attempt", "प्रयास")}</span>
+                        <Badge variant="outline" className={strengthBg(tp.strength)}>
+                          {tp.avgScore}%
                         </Badge>
                       </div>
                     </div>
@@ -780,7 +780,7 @@ const Stats = () => {
                 </div>
               ) : (
                 <p className="text-sm text-muted-foreground text-center py-4">
-                  Great job! No weak topics found. Keep it up! 🎉
+                  {t("Great job! No weak topics found. Keep it up! 🎉", "बहुत बढ़िया! कोई कमजोर टॉपिक नहीं। ऐसे ही जारी रखें! 🎉")}
                 </p>
               )}
             </CardContent>
@@ -788,19 +788,19 @@ const Stats = () => {
 
           <Card className="border-0 shadow-sm">
             <CardContent className="p-3 space-y-2">
-              <p className="text-xs font-display font-bold">📊 Quick Summary</p>
+              <p className="text-xs font-display font-bold">📊 {t("Quick Summary", "त्वरित सारांश")}</p>
               <div className="space-y-1 text-xs text-muted-foreground">
-                <p>• <span className="text-foreground font-medium">{topicStats.length}</span> total topics studied</p>
-                <p>• <span className="text-success font-medium">{strongTopics.length}</span> topics mastered (75%+ score)</p>
-                <p>• <span className="text-accent font-medium">{averageTopics.length}</span> topics need reinforcement</p>
-                <p>• <span className="text-destructive font-medium">{weakTopics.length}</span> topics need serious attention</p>
+                <p>• <span className="text-foreground font-medium">{topicStats.length}</span> {t("total topics studied", "कुल टॉपिक पढ़े गए")}</p>
+                <p>• <span className="text-success font-medium">{strongTopics.length}</span> {t("topics mastered (75%+ score)", "टॉपिक में महारत (75%+ स्कोर)")}</p>
+                <p>• <span className="text-accent font-medium">{averageTopics.length}</span> {t("topics need reinforcement", "टॉपिक को सुदृढ़ करना है")}</p>
+                <p>• <span className="text-destructive font-medium">{weakTopics.length}</span> {t("topics need serious attention", "टॉपिक पर गंभीर ध्यान चाहिए")}</p>
                 {relevantQuizzes.length > 0 && (
-                  <p>• Quiz pass rate: <span className="text-primary font-medium">
+                  <p>• {t("Quiz pass rate", "क्विज़ पास दर")}: <span className="text-primary font-medium">
                     {Math.round((relevantQuizzes.filter(q => q.passed).length / relevantQuizzes.length) * 100)}%
                   </span></p>
                 )}
                 {mockTestResults.length > 0 && (
-                  <p>• <span className="text-primary font-medium">{mockTestResults.length}</span> tests completed</p>
+                  <p>• <span className="text-primary font-medium">{mockTestResults.length}</span> {t("tests completed", "टेस्ट पूरे हुए")}</p>
                 )}
               </div>
             </CardContent>
