@@ -24,6 +24,7 @@ const isNonStudyDay = (topic: string) => {
 };
 import { motion } from "framer-motion";
 import StudyTime3DGraph from "@/components/StudyTime3DGraph";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface DailyTask {
   id: string;
@@ -70,6 +71,7 @@ interface TopicStat {
 
 const Stats = () => {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [exams, setExams] = useState<{ id: string; exam_name: string; exam_date: string }[]>([]);
   const [selectedExamId, setSelectedExamId] = useState("");
   const [tasks, setTasks] = useState<DailyTask[]>([]);
@@ -285,9 +287,9 @@ const Stats = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-display font-black flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-primary" /> Stats
+            <BarChart3 className="h-5 w-5 text-primary" /> {t("Stats", "आँकड़े")}
           </h1>
-          <p className="text-sm text-muted-foreground">Your learning analytics</p>
+          <p className="text-sm text-muted-foreground">{t("Your learning analytics", "आपका लर्निंग एनालिटिक्स")}</p>
         </div>
       </div>
 
@@ -307,17 +309,20 @@ const Stats = () => {
 
       {/* Period toggle */}
       <div className="flex gap-1.5">
-        {(["daily", "weekly", "monthly"] as const).map(p => (
-          <button
-            key={p}
-            onClick={() => setPeriod(p)}
-            className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-              period === p ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {p.charAt(0).toUpperCase() + p.slice(1)}
-          </button>
-        ))}
+        {(["daily", "weekly", "monthly"] as const).map(p => {
+          const label = p === "daily" ? t("Daily", "दैनिक") : p === "weekly" ? t("Weekly", "साप्ताहिक") : t("Monthly", "मासिक");
+          return (
+            <button
+              key={p}
+              onClick={() => setPeriod(p)}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                period === p ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
 
       {/* 3D Study Time Graph */}
@@ -337,12 +342,12 @@ const Stats = () => {
           <CardContent className="p-4">
             <div className="flex items-center justify-between mb-3">
               <div>
-                <p className="text-xs font-display font-bold text-muted-foreground uppercase tracking-wider">Overall Efficiency</p>
+                <p className="text-xs font-display font-bold text-muted-foreground uppercase tracking-wider">{t("Overall Efficiency", "कुल दक्षता")}</p>
                 <div className="flex items-center gap-2 mt-1">
                   <span className="text-3xl font-display font-black text-primary">{efficiencyData.overallEfficiency}%</span>
-                  {efficiencyData.trend === "improving" && <Badge className="bg-success/10 text-success border-success/20 text-[10px]"><TrendingUp className="h-3 w-3 mr-0.5" />Improving</Badge>}
-                  {efficiencyData.trend === "declining" && <Badge className="bg-destructive/10 text-destructive border-destructive/20 text-[10px]"><TrendingDown className="h-3 w-3 mr-0.5" />Declining</Badge>}
-                  {efficiencyData.trend === "stable" && <Badge className="bg-muted text-muted-foreground text-[10px]"><Minus className="h-3 w-3 mr-0.5" />Stable</Badge>}
+                  {efficiencyData.trend === "improving" && <Badge className="bg-success/10 text-success border-success/20 text-[10px]"><TrendingUp className="h-3 w-3 mr-0.5" />{t("Improving", "सुधार")}</Badge>}
+                  {efficiencyData.trend === "declining" && <Badge className="bg-destructive/10 text-destructive border-destructive/20 text-[10px]"><TrendingDown className="h-3 w-3 mr-0.5" />{t("Declining", "गिरावट")}</Badge>}
+                  {efficiencyData.trend === "stable" && <Badge className="bg-muted text-muted-foreground text-[10px]"><Minus className="h-3 w-3 mr-0.5" />{t("Stable", "स्थिर")}</Badge>}
                 </div>
               </div>
               <div className="h-16 w-16 relative flex items-center justify-center">
@@ -355,10 +360,10 @@ const Stats = () => {
             </div>
             <div className="grid grid-cols-4 gap-1.5">
               {[
-                { label: "Tasks", value: `${efficiencyData.completionRate}%` },
-                { label: "Quiz", value: `${efficiencyData.quizScore}%` },
-                { label: "Mock", value: `${efficiencyData.mockAvgScore}%` },
-                { label: "Consistency", value: `${efficiencyData.consistencyScore}%` },
+                { label: t("Tasks", "कार्य"), value: `${efficiencyData.completionRate}%` },
+                { label: t("Quiz", "क्विज़"), value: `${efficiencyData.quizScore}%` },
+                { label: t("Mock", "मॉक"), value: `${efficiencyData.mockAvgScore}%` },
+                { label: t("Consistency", "निरंतरता"), value: `${efficiencyData.consistencyScore}%` },
               ].map(m => (
                 <div key={m.label} className="bg-muted/50 rounded-lg p-1.5 text-center">
                   <p className="text-sm font-display font-bold">{m.value}</p>
@@ -373,10 +378,10 @@ const Stats = () => {
       {/* Overview cards */}
       <div className="grid grid-cols-2 gap-2">
         {[
-          { label: "Completion", value: `${overviewStats.completionRate}%`, sub: `${overviewStats.completed}/${overviewStats.total} topics`, icon: CheckCircle2, color: "text-success" },
-          { label: "Avg Quiz Score", value: `${overviewStats.avgQuizScore}%`, sub: `${relevantQuizzes.length} quizzes`, icon: Brain, color: "text-primary" },
-          { label: "Pending", value: `${overviewStats.pending}`, sub: "topics left", icon: Target, color: "text-secondary" },
-          { label: "Failed", value: `${overviewStats.failed}`, sub: "need redo", icon: AlertTriangle, color: "text-destructive" },
+          { label: t("Completion", "पूर्णता"), value: `${overviewStats.completionRate}%`, sub: `${overviewStats.completed}/${overviewStats.total} ${t("topics", "टॉपिक")}`, icon: CheckCircle2, color: "text-success" },
+          { label: t("Avg Quiz Score", "औसत क्विज़ स्कोर"), value: `${overviewStats.avgQuizScore}%`, sub: `${relevantQuizzes.length} ${t("quizzes", "क्विज़")}`, icon: Brain, color: "text-primary" },
+          { label: t("Pending", "लंबित"), value: `${overviewStats.pending}`, sub: t("topics left", "टॉपिक शेष"), icon: Target, color: "text-secondary" },
+          { label: t("Failed", "विफल"), value: `${overviewStats.failed}`, sub: t("need redo", "फिर से करें"), icon: AlertTriangle, color: "text-destructive" },
         ].map((s, i) => (
           <motion.div key={s.label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * i }}>
             <Card className="border-0 shadow-sm">
@@ -396,11 +401,11 @@ const Stats = () => {
       {/* Tabs */}
       <Tabs defaultValue="insights">
         <TabsList className="grid w-full grid-cols-5">
-          <TabsTrigger value="insights" className="text-xs">⚡ Insights</TabsTrigger>
-          <TabsTrigger value="topics" className="text-xs">🎯 Topics</TabsTrigger>
-          <TabsTrigger value="subjects" className="text-xs">📚 Subjects</TabsTrigger>
-          <TabsTrigger value="tests" className="text-xs">📝 Tests</TabsTrigger>
-          <TabsTrigger value="practice" className="text-xs">🔥 Focus</TabsTrigger>
+          <TabsTrigger value="insights" className="text-xs">⚡ {t("Insights", "अंतर्दृष्टि")}</TabsTrigger>
+          <TabsTrigger value="topics" className="text-xs">🎯 {t("Topics", "टॉपिक")}</TabsTrigger>
+          <TabsTrigger value="subjects" className="text-xs">📚 {t("Subjects", "विषय")}</TabsTrigger>
+          <TabsTrigger value="tests" className="text-xs">📝 {t("Tests", "टेस्ट")}</TabsTrigger>
+          <TabsTrigger value="practice" className="text-xs">🔥 {t("Focus", "फोकस")}</TabsTrigger>
         </TabsList>
 
         {/* INSIGHTS TAB */}
@@ -410,7 +415,7 @@ const Stats = () => {
             <Card className="border-0 shadow-sm">
               <CardContent className="p-3 space-y-2">
                 <p className="text-xs font-display font-bold flex items-center gap-1.5">
-                  <Target className="h-3.5 w-3.5 text-primary" /> Subject Strength (from Mock Tests)
+                  <Target className="h-3.5 w-3.5 text-primary" /> {t("Subject Strength (from Mock Tests)", "विषय शक्ति (मॉक टेस्ट से)")}
                 </p>
                 {mockSubjectStrength.length > 0 && (
                   <div className="h-3 rounded-full overflow-hidden flex bg-muted mb-2">
@@ -441,7 +446,7 @@ const Stats = () => {
           <Card className="border-0 shadow-sm">
             <CardContent className="p-3 space-y-2">
               <p className="text-xs font-display font-bold flex items-center gap-1.5 text-destructive">
-                <AlertTriangle className="h-3.5 w-3.5" /> Weak Areas ({mockWeak.length + weakTopics.length})
+                <AlertTriangle className="h-3.5 w-3.5" /> {t("Weak Areas", "कमजोर क्षेत्र")} ({mockWeak.length + weakTopics.length})
               </p>
               {(mockWeak.length > 0 || weakTopics.length > 0) ? (
                 <div className="space-y-1">
@@ -465,7 +470,7 @@ const Stats = () => {
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-muted-foreground text-center py-2">No weak areas found! 🎉</p>
+                <p className="text-xs text-muted-foreground text-center py-2">{t("No weak areas found! 🎉", "कोई कमजोर क्षेत्र नहीं मिला! 🎉")}</p>
               )}
             </CardContent>
           </Card>
@@ -474,7 +479,7 @@ const Stats = () => {
           <Card className="border-0 shadow-sm">
             <CardContent className="p-3 space-y-2">
               <p className="text-xs font-display font-bold flex items-center gap-1.5 text-success">
-                <CheckCircle2 className="h-3.5 w-3.5" /> Strong Areas ({mockStrong.length + strongTopics.length})
+                <CheckCircle2 className="h-3.5 w-3.5" /> {t("Strong Areas", "मजबूत क्षेत्र")} ({mockStrong.length + strongTopics.length})
               </p>
               {(mockStrong.length > 0 || strongTopics.length > 0) ? (
                 <div className="space-y-1">
@@ -498,7 +503,7 @@ const Stats = () => {
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-muted-foreground text-center py-2">Complete more topics to see strengths.</p>
+                <p className="text-xs text-muted-foreground text-center py-2">{t("Complete more topics to see strengths.", "मजबूती देखने के लिए अधिक टॉपिक पूरे करें।")}</p>
               )}
             </CardContent>
           </Card>
@@ -506,21 +511,21 @@ const Stats = () => {
           {/* Quick Efficiency Breakdown */}
           <Card className="border-0 shadow-sm">
             <CardContent className="p-3 space-y-2">
-              <p className="text-xs font-display font-bold">📊 Efficiency Breakdown</p>
+              <p className="text-xs font-display font-bold">📊 {t("Efficiency Breakdown", "दक्षता विश्लेषण")}</p>
               <div className="space-y-1 text-xs text-muted-foreground">
-                <p>• Task completion: <span className="text-foreground font-semibold">{efficiencyData.completionRate}%</span></p>
-                <p>• Quiz accuracy: <span className="text-foreground font-semibold">{efficiencyData.quizScore}%</span></p>
+                <p>• {t("Task completion", "कार्य पूर्णता")}: <span className="text-foreground font-semibold">{efficiencyData.completionRate}%</span></p>
+                <p>• {t("Quiz accuracy", "क्विज़ सटीकता")}: <span className="text-foreground font-semibold">{efficiencyData.quizScore}%</span></p>
                 {mockTestResults.length > 0 && (
                   <>
-                    <p>• Mock test average: <span className="text-foreground font-semibold">{efficiencyData.mockAvgScore}%</span></p>
-                    <p>• Confidence level: <span className="text-foreground font-semibold">{efficiencyData.mockAvgConfidence}%</span></p>
-                    <p>• Score consistency: <span className="text-foreground font-semibold">{efficiencyData.consistencyScore}%</span></p>
+                    <p>• {t("Mock test average", "मॉक टेस्ट औसत")}: <span className="text-foreground font-semibold">{efficiencyData.mockAvgScore}%</span></p>
+                    <p>• {t("Confidence level", "आत्मविश्वास स्तर")}: <span className="text-foreground font-semibold">{efficiencyData.mockAvgConfidence}%</span></p>
+                    <p>• {t("Score consistency", "स्कोर निरंतरता")}: <span className="text-foreground font-semibold">{efficiencyData.consistencyScore}%</span></p>
                   </>
                 )}
-                <p>• Overall: <span className="text-primary font-bold">{efficiencyData.overallEfficiency}%</span>
-                  {efficiencyData.overallEfficiency >= 75 ? " — Excellent! 🌟" :
-                   efficiencyData.overallEfficiency >= 50 ? " — Good, keep pushing! 💪" :
-                   " — Needs improvement, stay consistent! 📈"}
+                <p>• {t("Overall", "कुल")}: <span className="text-primary font-bold">{efficiencyData.overallEfficiency}%</span>
+                  {efficiencyData.overallEfficiency >= 75 ? t(" — Excellent! 🌟", " — उत्कृष्ट! 🌟") :
+                   efficiencyData.overallEfficiency >= 50 ? t(" — Good, keep pushing! 💪", " — अच्छा, जारी रखें! 💪") :
+                   t(" — Needs improvement, stay consistent! 📈", " — सुधार आवश्यक, निरंतर रहें! 📈")}
                 </p>
               </div>
             </CardContent>
@@ -529,7 +534,7 @@ const Stats = () => {
           {mockSubjectStrength.length === 0 && topicStats.length === 0 && (
             <Card className="border-0 shadow-sm">
               <CardContent className="p-6 text-center text-sm text-muted-foreground">
-                Complete quizzes and mock tests to see detailed insights.
+                {t("Complete quizzes and mock tests to see detailed insights.", "विस्तृत जानकारी देखने के लिए क्विज़ और मॉक टेस्ट पूरे करें।")}
               </CardContent>
             </Card>
           )}
@@ -539,12 +544,12 @@ const Stats = () => {
         <TabsContent value="topics" className="mt-3 space-y-3">
           <Card className="border-0 shadow-sm">
             <CardContent className="p-3 space-y-2">
-              <p className="text-xs font-display font-bold">Strength Distribution</p>
+              <p className="text-xs font-display font-bold">{t("Strength Distribution", "शक्ति वितरण")}</p>
               <div className="flex gap-2">
                 {[
-                  { label: "Weak", count: weakTopics.length, color: "bg-destructive" },
-                  { label: "Average", count: averageTopics.length, color: "bg-accent" },
-                  { label: "Strong", count: strongTopics.length, color: "bg-success" },
+                  { label: t("Weak", "कमजोर"), count: weakTopics.length, color: "bg-destructive" },
+                  { label: t("Average", "औसत"), count: averageTopics.length, color: "bg-accent" },
+                  { label: t("Strong", "मजबूत"), count: strongTopics.length, color: "bg-success" },
                 ].map(b => (
                   <div key={b.label} className="flex-1 text-center">
                     <div className={`h-2 rounded-full ${b.color} mb-1`} style={{ opacity: 0.7 }} />
@@ -566,7 +571,7 @@ const Stats = () => {
           {weakTopics.length > 0 && (
             <div className="space-y-1.5">
               <p className="text-xs font-display font-bold text-destructive flex items-center gap-1">
-                <TrendingDown className="h-3.5 w-3.5" /> Weak Topics ({weakTopics.length})
+                <TrendingDown className="h-3.5 w-3.5" /> {t("Weak Topics", "कमजोर टॉपिक")} ({weakTopics.length})
               </p>
               {weakTopics.slice(0, 8).map((t, i) => (
                 <TopicRow key={i} topic={t} strengthBg={strengthBg} />
@@ -577,7 +582,7 @@ const Stats = () => {
           {averageTopics.length > 0 && (
             <div className="space-y-1.5">
               <p className="text-xs font-display font-bold text-accent flex items-center gap-1">
-                <Minus className="h-3.5 w-3.5" /> Average Topics ({averageTopics.length})
+                <Minus className="h-3.5 w-3.5" /> {t("Average Topics", "औसत टॉपिक")} ({averageTopics.length})
               </p>
               {averageTopics.slice(0, 8).map((t, i) => (
                 <TopicRow key={i} topic={t} strengthBg={strengthBg} />
@@ -588,7 +593,7 @@ const Stats = () => {
           {strongTopics.length > 0 && (
             <div className="space-y-1.5">
               <p className="text-xs font-display font-bold text-success flex items-center gap-1">
-                <TrendingUp className="h-3.5 w-3.5" /> Strong Topics ({strongTopics.length})
+                <TrendingUp className="h-3.5 w-3.5" /> {t("Strong Topics", "मजबूत टॉपिक")} ({strongTopics.length})
               </p>
               {strongTopics.slice(0, 8).map((t, i) => (
                 <TopicRow key={i} topic={t} strengthBg={strengthBg} />
@@ -599,7 +604,7 @@ const Stats = () => {
           {topicStats.length === 0 && (
             <Card className="border-0 shadow-sm">
               <CardContent className="p-6 text-center text-sm text-muted-foreground">
-                Complete some quizzes to see topic analysis.
+                {t("Complete some quizzes to see topic analysis.", "टॉपिक विश्लेषण देखने के लिए कुछ क्विज़ पूरे करें।")}
               </CardContent>
             </Card>
           )}
@@ -617,8 +622,8 @@ const Stats = () => {
                   </div>
                   <Progress value={s.rate} className="h-2 mb-1.5" />
                   <div className="flex justify-between text-[10px] text-muted-foreground">
-                    <span>{s.completed}/{s.total} completed</span>
-                    {s.avgScore !== null && <span>Avg quiz: {s.avgScore}%</span>}
+                    <span>{s.completed}/{s.total} {t("completed", "पूर्ण")}</span>
+                    {s.avgScore !== null && <span>{t("Avg quiz", "औसत क्विज़")}: {s.avgScore}%</span>}
                   </div>
                 </CardContent>
               </Card>
@@ -627,7 +632,7 @@ const Stats = () => {
           {subjectStats.length === 0 && (
             <Card className="border-0 shadow-sm">
               <CardContent className="p-6 text-center text-sm text-muted-foreground">
-                No subject data available yet.
+                {t("No subject data available yet.", "अभी कोई विषय डेटा उपलब्ध नहीं।")}
               </CardContent>
             </Card>
           )}
@@ -641,7 +646,7 @@ const Stats = () => {
               <Card className="border-0 shadow-lg ring-1 ring-primary/10">
                 <CardContent className="p-4">
                   <p className="text-xs font-display font-bold flex items-center gap-1.5 mb-3">
-                    <FileText className="h-3.5 w-3.5 text-primary" /> Latest Test Result
+                    <FileText className="h-3.5 w-3.5 text-primary" /> {t("Latest Test Result", "नवीनतम टेस्ट परिणाम")}
                   </p>
                   {(() => {
                     const latest = mockTestResults[mockTestResults.length - 1];
@@ -649,15 +654,15 @@ const Stats = () => {
                       <div className="grid grid-cols-3 gap-2">
                         <div className="text-center bg-muted/50 rounded-lg p-2.5">
                           <p className="text-xl font-display font-black text-primary">{Math.round((latest.score / latest.total) * 100)}%</p>
-                          <p className="text-[10px] text-muted-foreground">Score</p>
+                          <p className="text-[10px] text-muted-foreground">{t("Score", "स्कोर")}</p>
                         </div>
                         <div className="text-center bg-muted/50 rounded-lg p-2.5">
                           <p className="text-xl font-display font-black text-primary">{latest.learning_score}%</p>
-                          <p className="text-[10px] text-muted-foreground">Learning</p>
+                          <p className="text-[10px] text-muted-foreground">{t("Learning", "सीखना")}</p>
                         </div>
                         <div className="text-center bg-muted/50 rounded-lg p-2.5">
                           <p className="text-xl font-display font-black text-primary">{latest.confidence}%</p>
-                          <p className="text-[10px] text-muted-foreground">Confidence</p>
+                          <p className="text-[10px] text-muted-foreground">{t("Confidence", "आत्मविश्वास")}</p>
                         </div>
                       </div>
                     );
@@ -669,7 +674,7 @@ const Stats = () => {
               <Card className="border-0 shadow-sm">
                 <CardContent className="p-4 space-y-3">
                   <p className="text-xs font-display font-bold flex items-center gap-1.5">
-                    <TrendingUp className="h-3.5 w-3.5 text-primary" /> Test History ({mockTestResults.length} tests)
+                    <TrendingUp className="h-3.5 w-3.5 text-primary" /> {t("Test History", "टेस्ट इतिहास")} ({mockTestResults.length} {t("tests", "टेस्ट")})
                   </p>
                   <div className="space-y-2">
                     {mockTestResults.slice().reverse().map((result, i) => {
@@ -683,7 +688,7 @@ const Stats = () => {
                             <div className="flex-1">
                               <div className="flex items-center gap-2 mb-1">
                                 <span className="text-xs font-bold">{format(parseISO(result.created_at), "dd MMM yyyy")}</span>
-                                {i === 0 && <Badge variant="outline" className="text-[9px] h-4 bg-primary/10 text-primary border-primary/20">Latest</Badge>}
+                                {i === 0 && <Badge variant="outline" className="text-[9px] h-4 bg-primary/10 text-primary border-primary/20">{t("Latest", "नवीनतम")}</Badge>}
                               </div>
                               <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
                                 <span className="flex items-center gap-0.5"><Brain className="h-3 w-3" /> {result.learning_score}%</span>
@@ -708,7 +713,7 @@ const Stats = () => {
               {/* Averages */}
               <Card className="border-0 shadow-sm">
                 <CardContent className="p-3 space-y-2">
-                  <p className="text-xs font-display font-bold">📊 Test Averages</p>
+                  <p className="text-xs font-display font-bold">📊 {t("Test Averages", "टेस्ट औसत")}</p>
                   {(() => {
                     const avgScore = Math.round(mockTestResults.reduce((s, r) => s + (r.score / r.total) * 100, 0) / mockTestResults.length);
                     const avgLearning = Math.round(mockTestResults.reduce((s, r) => s + r.learning_score, 0) / mockTestResults.length);
@@ -718,19 +723,19 @@ const Stats = () => {
                       <div className="grid grid-cols-2 gap-2">
                         <div className="bg-muted/50 rounded-lg p-2.5 text-center">
                           <p className="text-lg font-display font-black text-primary">{avgScore}%</p>
-                          <p className="text-[10px] text-muted-foreground">Avg Score</p>
+                          <p className="text-[10px] text-muted-foreground">{t("Avg Score", "औसत स्कोर")}</p>
                         </div>
                         <div className="bg-muted/50 rounded-lg p-2.5 text-center">
                           <p className="text-lg font-display font-black text-primary">{avgLearning}%</p>
-                          <p className="text-[10px] text-muted-foreground">Avg Learning</p>
+                          <p className="text-[10px] text-muted-foreground">{t("Avg Learning", "औसत सीखना")}</p>
                         </div>
                         <div className="bg-muted/50 rounded-lg p-2.5 text-center">
                           <p className="text-lg font-display font-black text-primary">{avgConfidence}%</p>
-                          <p className="text-[10px] text-muted-foreground">Avg Confidence</p>
+                          <p className="text-[10px] text-muted-foreground">{t("Avg Confidence", "औसत आत्मविश्वास")}</p>
                         </div>
                         <div className="bg-muted/50 rounded-lg p-2.5 text-center">
                           <p className="text-lg font-display font-black text-primary">{avgTime}s</p>
-                          <p className="text-[10px] text-muted-foreground">Avg Time/Q</p>
+                          <p className="text-[10px] text-muted-foreground">{t("Avg Time/Q", "औसत समय/प्रश्न")}</p>
                         </div>
                       </div>
                     );
@@ -742,8 +747,8 @@ const Stats = () => {
             <Card className="border-0 shadow-sm">
               <CardContent className="p-8 text-center">
                 <FileText className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
-                <p className="text-sm text-muted-foreground">No test results yet.</p>
-                <p className="text-xs text-muted-foreground mt-1">Complete a topic to automatically start a test!</p>
+                <p className="text-sm text-muted-foreground">{t("No test results yet.", "अभी कोई टेस्ट परिणाम नहीं।")}</p>
+                <p className="text-xs text-muted-foreground mt-1">{t("Complete a topic to automatically start a test!", "टेस्ट स्वतः शुरू करने के लिए कोई टॉपिक पूरा करें!")}</p>
               </CardContent>
             </Card>
           )}
@@ -754,7 +759,7 @@ const Stats = () => {
           <Card className="border-0 shadow-sm">
             <CardContent className="p-3">
               <p className="text-xs font-display font-bold flex items-center gap-1 mb-2">
-                <Flame className="h-3.5 w-3.5 text-destructive" /> Topics Needing More Practice
+                <Flame className="h-3.5 w-3.5 text-destructive" /> {t("Topics Needing More Practice", "अधिक अभ्यास चाहिए ऐसे टॉपिक")}
               </p>
               {needsPractice.length > 0 ? (
                 <div className="space-y-1.5">
@@ -765,7 +770,7 @@ const Stats = () => {
                         <p className="text-[10px] text-muted-foreground">{t.subject}</p>
                       </div>
                       <div className="flex items-center gap-2 ml-2">
-                        <span className="text-[10px] text-muted-foreground">{t.attempts} attempt{t.attempts !== 1 ? "s" : ""}</span>
+                        <span className="text-[10px] text-muted-foreground">{t.attempts} {t.attempts !== 1 ? "attempts" : "attempt"}</span>
                         <Badge variant="outline" className={strengthBg(t.strength)}>
                           {t.avgScore}%
                         </Badge>
