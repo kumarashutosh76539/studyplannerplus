@@ -272,7 +272,7 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
                 <div className="flex items-start gap-2">
                   {isCorrect ? <CheckCircle2 className="h-4 w-4 text-success flex-shrink-0 mt-0.5" /> : <XCircle className="h-4 w-4 text-destructive flex-shrink-0 mt-0.5" />}
                   <div className="flex-1 text-sm md:text-base font-medium leading-relaxed">
-                    <span className="font-semibold">Q{qi + 1}.</span>{" "}
+                    <span className="font-semibold text-primary">Q{qi + 1}.</span>{" "}
                     <QuestionContent>{q.question}</QuestionContent>
                   </div>
                 </div>
@@ -435,7 +435,7 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
           <Card className="border-0 shadow-lg mb-3">
             <CardHeader className="pb-2 md:pb-3">
               <CardTitle className="text-sm md:text-lg font-display leading-relaxed">
-                <span className="font-bold">Q{currentQ + 1}.</span>
+                <span className="font-bold text-primary">Q{currentQ + 1}.</span>
                 <QuestionContent className="mt-1">{q.question}</QuestionContent>
               </CardTitle>
             </CardHeader>
