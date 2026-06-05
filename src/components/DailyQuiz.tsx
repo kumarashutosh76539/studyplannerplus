@@ -289,7 +289,7 @@ const DailyQuiz = ({ task, onComplete, onBack }: DailyQuizProps) => {
                     <XCircle className="h-4 w-4 md:h-5 md:w-5 text-destructive flex-shrink-0 mt-0.5" />
                   )}
                   <div className="flex-1 text-sm md:text-base font-medium leading-relaxed">
-                    <span className="font-semibold">Q{qi + 1}.</span>{" "}
+                    <span className="font-semibold text-primary">Q{qi + 1}.</span>{" "}
                     <QuestionContent>{q.question}</QuestionContent>
                   </div>
                   <div className="flex items-center gap-1 flex-shrink-0">
@@ -511,7 +511,7 @@ const DailyQuiz = ({ task, onComplete, onBack }: DailyQuizProps) => {
           <Card className="border-0 shadow-lg mb-3 md:mb-4">
             <CardHeader className="pb-2 md:pb-3">
               <CardTitle className="text-sm md:text-lg font-display leading-relaxed">
-                <span className="font-bold">Q{currentQ + 1}.</span>
+                <span className="font-bold text-primary">Q{currentQ + 1}.</span>
                 <QuestionContent className="mt-1">{q.question}</QuestionContent>
               </CardTitle>
             </CardHeader>
