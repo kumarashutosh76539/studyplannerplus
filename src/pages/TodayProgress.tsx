@@ -1115,7 +1115,7 @@ const TodayProgress = () => {
             <div className="flex items-center gap-2 mb-3">
               <Clock className="h-4 w-4 text-accent" />
               <h3 className="text-sm font-display font-bold">{t("Missed Topics", "छूटे हुए टॉपिक")}</h3>
-              <span className="text-[10px] bg-accent/15 text-accent-foreground px-2 py-0.5 rounded-full font-bold">{missedTasks.length}</span>
+              <span className="text-[10px] bg-accent/15 text-accent px-2 py-0.5 rounded-full font-bold">{missedTasks.length}</span>
             </div>
             <div className="space-y-2">
               {missedTasks.slice(0, 5).map((task) => (
