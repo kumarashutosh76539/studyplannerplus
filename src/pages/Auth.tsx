@@ -286,7 +286,7 @@ const Auth = () => {
                       <p className="text-xs text-muted-foreground mt-1">We'll send a 6-digit code to verify your identity</p>
                     </div>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground stroke-[2.5]" />
                       <Input type="email" placeholder="your@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required className="h-11 pl-10" />
                     </div>
                     <Button type="submit" className="w-full h-11 gradient-primary font-bold text-sm" disabled={loading}>
@@ -372,7 +372,7 @@ const Auth = () => {
                     {view === "signup" && (
                       <>
                         <div className="relative">
-                          <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                          <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground stroke-[2.5]" />
                           <Input placeholder="Full name" value={fullName} onChange={(e) => setFullName(e.target.value)} required className="h-11 pl-10" />
                         </div>
                         <label className="text-xs text-muted-foreground ml-1 mb-0.5">Date of Birth</label>
@@ -409,7 +409,7 @@ const Auth = () => {
                           </Select>
                         </div>
                         <div className="relative">
-                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground stroke-[2.5]" />
                           <Input
                             placeholder="Phone number (optional, 10 digits)"
                             value={phoneNumber}
@@ -429,7 +429,7 @@ const Auth = () => {
                       </>
                     )}
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground stroke-[2.5]" />
                       <Input type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} required className="h-11 pl-10" />
                     </div>
                     <PasswordInput placeholder="Password (min 8 characters)" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} className="h-11" />
