@@ -10,6 +10,7 @@
   "background_color": "#ffffff",
   "theme_color": "#4f46e5",
   "orientation": "portrait",
+  "iarc_rating_id": "",
   "lang": "en-IN",
   "dir": "ltr",
   "categories": ["education", "productivity", "books"],
@@ -61,6 +62,13 @@
       "type": "image/png",
       "form_factor": "narrow",
       "label": "Full-length mock tests with analytics"
+    },
+    {
+      "src": "/screenshots/desktop.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "StudyPlanner+ on desktop"
     }
   ],
   "shortcuts": [
