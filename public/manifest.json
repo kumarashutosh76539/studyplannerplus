@@ -10,7 +10,12 @@
   "background_color": "#ffffff",
   "theme_color": "#4f46e5",
   "orientation": "portrait",
-  "iarc_rating_id": "",
+  "iarc_rating_id": "e84b072d-71fc-4f76-8a87-39f6f4ec3b53",
+  "related_applications": [],
+  "scope_extensions": [
+    { "origin": "https://studyplannerplus.online" },
+    { "origin": "https://studyplannerplus.lovable.app" }
+  ],
   "lang": "en-IN",
   "dir": "ltr",
   "categories": ["education", "productivity", "books"],
