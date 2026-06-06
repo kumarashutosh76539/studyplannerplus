@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, Icosahedron, MeshDistortMaterial, Sphere, TorusKnot, Environment } from "@react-three/drei";
+import { Float, Icosahedron, MeshDistortMaterial, Sphere, TorusKnot } from "@react-three/drei";
 import type { Mesh } from "three";
 
 type Breakpoint = "mobile" | "tablet" | "desktop";
@@ -162,7 +162,7 @@ const Hero3D = () => {
             <Crystal position={[0, 2.2 * v, 0.5]} color="#a78bfa" scale={cfg.crystalScale} />
           )}
 
-          <Environment preset="city" />
+          {/* Removed drei <Environment preset="city" /> — it fetches an HDR from a CDN that fails behind some networks. Scene lighting is handled by the lights elsewhere in the Canvas. */}
         </Suspense>
       </Canvas>
     </div>
