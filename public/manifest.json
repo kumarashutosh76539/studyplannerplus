@@ -22,6 +22,60 @@
     { "origin": "https://www.studyplannerplus.online" },
     { "origin": "https://studyplannerplus.lovable.app" }
   ],
+  "launch_handler": {
+    "client_mode": ["navigate-existing", "auto"]
+  },
+  "edge_side_panel": {
+    "preferred_width": 480
+  },
+  "protocol_handlers": [
+    {
+      "protocol": "web+studyplanner",
+      "url": "/dashboard?ref=%s"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "/doubt-solver",
+      "accept": {
+        "image/png": [".png"],
+        "image/jpeg": [".jpg", ".jpeg"]
+      }
+    }
+  ],
+  "share_target": {
+    "action": "/doubt-solver",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "note_taking": {
+    "new_note_url": "/doubt-solver"
+  },
+  "widgets": [
+    {
+      "name": "Today's Study Plan",
+      "short_name": "Today",
+      "description": "Quick view of today's study tasks",
+      "tag": "today-plan",
+      "ms_ac_template": "/widgets/today-template.json",
+      "data": "/widgets/today-data.json",
+      "type": "application/json",
+      "screenshots": [
+        {
+          "src": "/screenshots/today.png",
+          "sizes": "1080x1920",
+          "label": "Today's plan widget"
+        }
+      ],
+      "icons": [
+        { "src": "/pwa-192x192.png", "sizes": "192x192" }
+      ]
+    }
+  ],
   "lang": "en-IN",
   "dir": "ltr",
   "categories": ["education", "productivity", "books"],
