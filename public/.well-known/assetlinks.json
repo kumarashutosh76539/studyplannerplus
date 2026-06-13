@@ -5,8 +5,7 @@
       "namespace": "android_app",
       "package_name": "com.studyplannerplus.app",
       "sha256_cert_fingerprints": [
-        "E4:01:DF:E2:04:CA:A5:7A:A6:A8:D0:AA:DD:49:97:F5:6D:50:36:03:4C:5D:5E:2B:3F:4D:27:6E:4D:48:51:3C",
-        "REPLACE_WITH_PLAY_APP_SIGNING_SHA256_FROM_PLAY_CONSOLE"
+        "E4:01:DF:E2:04:CA:A5:7A:A6:A8:D0:AA:DD:49:97:F5:6D:50:36:03:4C:5D:5E:2B:3F:4D:27:6E:4D:48:51:3C"
       ]
     }
   }
