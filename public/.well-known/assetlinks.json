@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "com.studyplannerplus.app",
-        "sha256_cert_fingerprints": ["E4:01:DF:E2:04:CA:A5:7A:A6:A8:D0:AA:DD:49:97:F5:6D:50:36:03:4C:5D:5E:2B:3F:4D:27:6E:4D:48:51:3C"]
+        "sha256_cert_fingerprints": ["57:F8:47:36:1F:21:40:BB:4E:8F:AD:15:A4:2C:62:7C:39:0A:27:66:6C:84:4C:40:69:02:C8:33:A2:86:C7:8C"]
       }
     }]
