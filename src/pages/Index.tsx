@@ -109,9 +109,26 @@ const Index = () => {
   };
 
   const exams = [
-    "JEE Main & Advanced", "NEET UG", "UPSC CSE", "SSC CGL", "CTET",
-    "UGC NET", "GATE", "CAT", "CLAT", "NDA", "Bank PO", "RRB NTPC",
-    "UP Super TET", "KVS", "DSSSB"
+    // Engineering & Science
+    "JEE Main", "JEE Advanced", "BITSAT", "VITEEE", "MHT-CET", "KCET", "COMEDK", "GATE", "ISRO", "DRDO",
+    // Medical
+    "NEET UG", "NEET PG", "AIIMS", "JIPMER", "INI CET", "ICAR AIEEA",
+    // Civil Services & State PSCs
+    "UPSC CSE", "UPSC CAPF", "BPSC", "UPPSC", "MPPSC", "RAS (RPSC)", "TNPSC", "KPSC", "MPSC", "JKPSC", "HPSC", "APSC",
+    // SSC
+    "SSC CGL", "SSC CHSL", "SSC MTS", "SSC GD", "SSC JE", "SSC Stenographer",
+    // Banking & Insurance
+    "IBPS PO", "IBPS Clerk", "SBI PO", "SBI Clerk", "RBI Grade B", "RBI Assistant", "NABARD", "LIC AAO", "EPFO",
+    // Railways
+    "RRB NTPC", "RRB Group D", "RRB JE", "RRB ALP",
+    // Teaching
+    "CTET", "UP Super TET", "UPTET", "HTET", "REET", "MP-TET", "Bihar TET", "KVS", "NVS", "DSSSB", "UGC NET",
+    // Defence & Police
+    "NDA", "CDS", "AFCAT", "Agniveer", "UP Police", "Delhi Police", "Rajasthan Police", "Bihar Police",
+    // Management & Law
+    "CAT", "XAT", "SNAP", "NMAT", "MAT", "IIFT", "CMAT", "CLAT", "AILET", "LSAT India", "AIBE",
+    // Universities & Design
+    "CUET UG", "CUET PG", "IPU CET", "NIFT", "NID", "UCEED", "CEED"
   ];
 
   const features = [
