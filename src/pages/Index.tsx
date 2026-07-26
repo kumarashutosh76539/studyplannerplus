@@ -155,7 +155,7 @@ const Index = () => {
   ];
 
   const stats = [
-    { value: "15+", label: "Exams Supported" },
+    { value: "80+", label: "Exams Supported" },
     { value: "AI", label: "Powered Study Plans" },
     { value: "∞", label: "Study Materials" },
     { value: "24/7", label: "AI Doubt Solver" },
