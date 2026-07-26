@@ -109,9 +109,26 @@ const Index = () => {
   };
 
   const exams = [
-    "JEE Main & Advanced", "NEET UG", "UPSC CSE", "SSC CGL", "CTET",
-    "UGC NET", "GATE", "CAT", "CLAT", "NDA", "Bank PO", "RRB NTPC",
-    "UP Super TET", "KVS", "DSSSB"
+    // Engineering & Science
+    "JEE Main", "JEE Advanced", "BITSAT", "VITEEE", "MHT-CET", "KCET", "COMEDK", "GATE", "ISRO", "DRDO",
+    // Medical
+    "NEET UG", "NEET PG", "AIIMS", "JIPMER", "INI CET", "ICAR AIEEA",
+    // Civil Services & State PSCs
+    "UPSC CSE", "UPSC CAPF", "BPSC", "UPPSC", "MPPSC", "RAS (RPSC)", "TNPSC", "KPSC", "MPSC", "JKPSC", "HPSC", "APSC",
+    // SSC
+    "SSC CGL", "SSC CHSL", "SSC MTS", "SSC GD", "SSC JE", "SSC Stenographer",
+    // Banking & Insurance
+    "IBPS PO", "IBPS Clerk", "SBI PO", "SBI Clerk", "RBI Grade B", "RBI Assistant", "NABARD", "LIC AAO", "EPFO",
+    // Railways
+    "RRB NTPC", "RRB Group D", "RRB JE", "RRB ALP",
+    // Teaching
+    "CTET", "UP Super TET", "UPTET", "HTET", "REET", "MP-TET", "Bihar TET", "KVS", "NVS", "DSSSB", "UGC NET",
+    // Defence & Police
+    "NDA", "CDS", "AFCAT", "Agniveer", "UP Police", "Delhi Police", "Rajasthan Police", "Bihar Police",
+    // Management & Law
+    "CAT", "XAT", "SNAP", "NMAT", "MAT", "IIFT", "CMAT", "CLAT", "AILET", "LSAT India", "AIBE",
+    // Universities & Design
+    "CUET UG", "CUET PG", "IPU CET", "NIFT", "NID", "UCEED", "CEED"
   ];
 
   const features = [
@@ -138,7 +155,7 @@ const Index = () => {
   ];
 
   const stats = [
-    { value: "15+", label: "Exams Supported" },
+    { value: "80+", label: "Exams Supported" },
     { value: "AI", label: "Powered Study Plans" },
     { value: "∞", label: "Study Materials" },
     { value: "24/7", label: "AI Doubt Solver" },
@@ -371,18 +388,29 @@ const Index = () => {
       {/* Supported Exams */}
       <AnimatedSection className="py-12 md:py-20 max-w-5xl mx-auto px-4">
         <SectionHeading
-          badge="Exams We Support"
-          title="Prepare for Any Competitive Exam"
-          subtitle="From engineering to civil services — we've got every major Indian exam covered"
+          badge={t("Exams We Support", "समर्थित परीक्षाएँ")}
+          title={t("Prepare for 80+ Competitive Exams", "80+ प्रतियोगी परीक्षाओं की तैयारी")}
+          subtitle={t(
+            "Engineering, medical, civil services, banking, teaching, defence, law, MBA and more — all covered.",
+            "इंजीनियरिंग, मेडिकल, सिविल सर्विस, बैंकिंग, टीचिंग, डिफेंस, लॉ, MBA और भी बहुत कुछ।"
+          )}
         />
-        <motion.div variants={stagger} className="flex flex-wrap justify-center gap-2 md:gap-3">
-          {exams.map((exam, i) => (
-            <motion.span key={exam} variants={fadeUp} custom={i}
-              className="px-3 py-1.5 md:px-4 md:py-2 bg-card rounded-xl border border-border/50 text-xs md:text-sm font-semibold text-foreground shadow-sm hover:shadow-md hover:border-primary/30 transition-all cursor-default"
-            >
-              {exam}
-            </motion.span>
-          ))}
+        <motion.div variants={stagger} className="flex flex-wrap justify-center gap-2 md:gap-2.5">
+          {exams.map((exam, i) => {
+            const tints = [
+              "bg-primary/10 text-primary border-primary/20 hover:bg-primary/15",
+              "bg-secondary/10 text-secondary border-secondary/20 hover:bg-secondary/15",
+              "bg-accent/10 text-accent border-accent/20 hover:bg-accent/15",
+            ];
+            const tint = tints[i % tints.length];
+            return (
+              <motion.span key={exam} variants={fadeUp} custom={Math.min(i, 8)}
+                className={`px-3 py-1.5 rounded-full border text-[11px] md:text-xs font-semibold shadow-sm transition-all cursor-default ${tint}`}
+              >
+                {exam}
+              </motion.span>
+            );
+          })}
         </motion.div>
       </AnimatedSection>
 
@@ -425,6 +453,84 @@ const Index = () => {
           </div>
         </div>
       </AnimatedSection>
+
+      {/* Visual Step-by-Step Guide (Bilingual, with screenshots) */}
+      <AnimatedSection className="py-12 md:py-20 max-w-6xl mx-auto px-4">
+        <SectionHeading
+          badge={t("Visual Guide", "विज़ुअल गाइड")}
+          title={t("See How the App Works — Step by Step", "देखें ऐप कैसे काम करता है — स्टेप बाय स्टेप")}
+          subtitle={t(
+            "Real app screenshots to help you install, set up, and start preparing in minutes.",
+            "असली ऐप स्क्रीनशॉट्स — इंस्टॉल, सेटअप और तैयारी शुरू करने में मिनटों की मदद।"
+          )}
+        />
+        <motion.div variants={stagger} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
+          {[
+            {
+              img: "/howto/signup.png",
+              en: { title: "1. Install & Sign Up", desc: "Install the PWA from your browser and create a free account with email or phone." },
+              hi: { title: "1. इंस्टॉल और साइन अप", desc: "ब्राउज़र से PWA इंस्टॉल करें और ईमेल या फ़ोन से फ्री अकाउंट बनाएँ।" },
+            },
+            {
+              img: "/howto/setup.png",
+              en: { title: "2. Add Your Exam", desc: "Pick your exam, exam date, daily study hours, and language — that's all AI needs." },
+              hi: { title: "2. अपनी परीक्षा जोड़ें", desc: "परीक्षा, तारीख, रोज़ के घंटे और भाषा चुनें — बस इतना ही चाहिए।" },
+            },
+            {
+              img: "/howto/dashboard.png",
+              en: { title: "3. Get Your Dashboard", desc: "See your exam countdown, progress, streaks and today's plan in one clean view." },
+              hi: { title: "3. डैशबोर्ड पाएँ", desc: "एक ही जगह पर परीक्षा काउंटडाउन, प्रगति, स्ट्रीक और आज का प्लान देखें।" },
+            },
+            {
+              img: "/howto/today.png",
+              en: { title: "4. Study Today's Topics", desc: "Open each topic, read AI-generated notes, and mark done, retry or reschedule." },
+              hi: { title: "4. आज के टॉपिक पढ़ें", desc: "हर टॉपिक खोलें, AI नोट्स पढ़ें और डन, रीट्राय या रीशेड्यूल करें।" },
+            },
+            {
+              img: "/howto/mock-test.png",
+              en: { title: "5. Take Mock Tests", desc: "Real exam-style timed tests with question palette and per-question timer." },
+              hi: { title: "5. मॉक टेस्ट दें", desc: "असली परीक्षा जैसा टाइम्ड टेस्ट — क्वेश्चन पैलेट और टाइमर के साथ।" },
+            },
+            {
+              img: "/howto/stats.png",
+              en: { title: "6. Track Your Growth", desc: "Weekly heatmap, accuracy, streaks, and weak-topic insights to keep improving." },
+              hi: { title: "6. अपनी प्रगति देखें", desc: "साप्ताहिक हीटमैप, सटीकता, स्ट्रीक और कमज़ोर टॉपिक की जानकारी।" },
+            },
+          ].map((s, i) => {
+            const c = lang === "hi" ? s.hi : s.en;
+            return (
+              <motion.div key={i} variants={fadeUp} custom={Math.min(i, 5)}
+                className="group bg-card rounded-3xl border border-border/50 overflow-hidden shadow-sm hover:shadow-xl hover:border-primary/30 transition-all"
+              >
+                <div className="relative bg-gradient-to-br from-primary/10 via-secondary/5 to-accent/10 p-4 md:p-5">
+                  <div className="absolute top-3 left-3 w-7 h-7 rounded-full gradient-primary flex items-center justify-center shadow-md z-10">
+                    <span className="text-[11px] font-black text-primary-foreground">{i + 1}</span>
+                  </div>
+                  <div className="mx-auto max-w-[240px] rounded-2xl overflow-hidden border border-border/60 shadow-lg bg-background">
+                    <img
+                      src={s.img}
+                      alt={c.title}
+                      loading="lazy"
+                      className="w-full h-auto block group-hover:scale-[1.02] transition-transform duration-500"
+                    />
+                  </div>
+                </div>
+                <div className="p-4 md:p-5">
+                  <h3 className="font-display font-bold text-foreground text-base mb-1.5">{c.title}</h3>
+                  <p className="text-muted-foreground text-xs md:text-sm leading-relaxed">{c.desc}</p>
+                </div>
+              </motion.div>
+            );
+          })}
+        </motion.div>
+
+        <motion.div variants={fadeUp} className="mt-8 text-center">
+          <Button onClick={() => navigate("/how-to-use")} variant="outline" size="lg" className="h-12 px-6 rounded-xl font-bold gap-2">
+            <PlayCircle className="h-5 w-5" /> {t("Read Full Guide", "पूरी गाइड पढ़ें")} <ArrowRight className="h-4 w-4" />
+          </Button>
+        </motion.div>
+      </AnimatedSection>
+
 
       {/* All Features */}
       <AnimatedSection className="py-12 md:py-20 max-w-5xl mx-auto px-4">
