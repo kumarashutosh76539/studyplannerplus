@@ -388,18 +388,29 @@ const Index = () => {
       {/* Supported Exams */}
       <AnimatedSection className="py-12 md:py-20 max-w-5xl mx-auto px-4">
         <SectionHeading
-          badge="Exams We Support"
-          title="Prepare for Any Competitive Exam"
-          subtitle="From engineering to civil services — we've got every major Indian exam covered"
+          badge={t("Exams We Support", "समर्थित परीक्षाएँ")}
+          title={t("Prepare for 80+ Competitive Exams", "80+ प्रतियोगी परीक्षाओं की तैयारी")}
+          subtitle={t(
+            "Engineering, medical, civil services, banking, teaching, defence, law, MBA and more — all covered.",
+            "इंजीनियरिंग, मेडिकल, सिविल सर्विस, बैंकिंग, टीचिंग, डिफेंस, लॉ, MBA और भी बहुत कुछ।"
+          )}
         />
-        <motion.div variants={stagger} className="flex flex-wrap justify-center gap-2 md:gap-3">
-          {exams.map((exam, i) => (
-            <motion.span key={exam} variants={fadeUp} custom={i}
-              className="px-3 py-1.5 md:px-4 md:py-2 bg-card rounded-xl border border-border/50 text-xs md:text-sm font-semibold text-foreground shadow-sm hover:shadow-md hover:border-primary/30 transition-all cursor-default"
-            >
-              {exam}
-            </motion.span>
-          ))}
+        <motion.div variants={stagger} className="flex flex-wrap justify-center gap-2 md:gap-2.5">
+          {exams.map((exam, i) => {
+            const tints = [
+              "bg-primary/10 text-primary border-primary/20 hover:bg-primary/15",
+              "bg-secondary/10 text-secondary border-secondary/20 hover:bg-secondary/15",
+              "bg-accent/10 text-accent border-accent/20 hover:bg-accent/15",
+            ];
+            const tint = tints[i % tints.length];
+            return (
+              <motion.span key={exam} variants={fadeUp} custom={Math.min(i, 8)}
+                className={`px-3 py-1.5 rounded-full border text-[11px] md:text-xs font-semibold shadow-sm transition-all cursor-default ${tint}`}
+              >
+                {exam}
+              </motion.span>
+            );
+          })}
         </motion.div>
       </AnimatedSection>
 
