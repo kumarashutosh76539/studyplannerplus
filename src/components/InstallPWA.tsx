@@ -113,11 +113,13 @@ const InstallPWA = () => {
               >
                 Install
               </Button>
-              {!isLandingPage && (
-                <button onClick={handleDismiss} className="text-primary-foreground/50 hover:text-primary-foreground p-1">
-                  <X className="h-4 w-4" />
-                </button>
-              )}
+              <button
+                onClick={handleDismiss}
+                aria-label="Dismiss"
+                className={`text-primary-foreground/60 hover:text-primary-foreground p-1 flex-shrink-0 ${isLandingPage ? '' : ''}`}
+              >
+                <X className={isLandingPage ? "h-5 w-5" : "h-4 w-4"} />
+              </button>
             </div>
           </motion.div>
         )}
