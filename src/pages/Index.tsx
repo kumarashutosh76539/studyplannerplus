@@ -13,6 +13,14 @@ import {
   HelpCircle, Languages, UserPlus, ListChecks, Rocket, PlayCircle
 } from "lucide-react";
 
+import {
+  isIndependenceWindow,
+  TricolorStrip,
+  AshokaChakra,
+  IndependenceHeroDecor,
+  IndependenceBanner,
+} from "@/components/landing/IndependenceTheme";
+
 const Hero3D = lazy(() => import("@/components/landing/Hero3D"));
 
 interface BeforeInstallPromptEvent extends Event {
@@ -78,6 +86,11 @@ const Index = () => {
     setLang(next);
     localStorage.setItem("landing_lang", next);
   };
+
+  // Festive Independence Day skin — auto-enables 14–16 Aug (IST) only
+  const festive = isIndependenceWindow();
+
+
 
   useEffect(() => {
     // Capture referral code from URL (?ref=xxx) on landing
@@ -183,68 +196,100 @@ const Index = () => {
   return (
     <div className="min-h-[100dvh] bg-background">
       {/* Header */}
-      <header className="flex items-center justify-between px-4 md:px-8 py-3 bg-card/80 backdrop-blur-xl border-b border-border/50 sticky top-0 z-50">
-        <div className="flex items-center gap-2.5">
-          <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-8 w-8 rounded-xl" />
-          <span className="font-display font-extrabold text-[17px] gradient-text tracking-tight">StudyPlanner+</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={toggleLang}
-            className="h-9 px-3 text-xs font-bold rounded-xl gap-1.5"
-            aria-label="Change language"
-          >
-            <Languages className="h-3.5 w-3.5" />
-            {lang === "en" ? "हिं" : "EN"}
-          </Button>
-          {deferredPrompt && !isStandalone && (
-            <Button variant="outline" size="sm" onClick={handleInstall} className="h-9 px-3 text-xs font-bold rounded-xl gap-1.5 hidden sm:inline-flex">
-              <Download className="h-3.5 w-3.5" /> {t("Install App", "ऐप इंस्टॉल करें")}
+      <div className="sticky top-0 z-50">
+        <header className="flex items-center justify-between px-4 md:px-8 py-3 bg-card/75 backdrop-blur-2xl border-b border-border/50">
+          <div className="flex items-center gap-2.5">
+            <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-8 w-8 rounded-xl" />
+            <span className="font-display font-extrabold text-[17px] gradient-text tracking-tight">StudyPlanner+</span>
+            {festive && <AshokaChakra className="h-4 w-4 ml-1 animate-[spin_12s_linear_infinite] hidden sm:block" />}
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={toggleLang}
+              className="h-9 px-3 text-xs font-bold rounded-xl gap-1.5"
+              aria-label="Change language"
+            >
+              <Languages className="h-3.5 w-3.5" />
+              {lang === "en" ? "हिं" : "EN"}
             </Button>
-          )}
-          <Button onClick={() => navigate("/auth")} size="sm" className="h-9 px-4 text-sm font-bold rounded-xl">
-            {t("Sign In", "साइन इन")}
-          </Button>
-        </div>
-      </header>
+            {deferredPrompt && !isStandalone && (
+              <Button variant="outline" size="sm" onClick={handleInstall} className="h-9 px-3 text-xs font-bold rounded-xl gap-1.5 hidden sm:inline-flex">
+                <Download className="h-3.5 w-3.5" /> {t("Install App", "ऐप इंस्टॉल करें")}
+              </Button>
+            )}
+            <Button onClick={() => navigate("/auth")} size="sm" className="h-9 px-4 text-sm font-bold rounded-xl">
+              {t("Sign In", "साइन इन")}
+            </Button>
+          </div>
+        </header>
+        {festive && <TricolorStrip />}
+      </div>
 
       {/* Hero Section */}
       <section className="relative overflow-hidden min-h-[88vh] flex items-center">
         <AuroraBackground />
-        <div className="absolute inset-0 opacity-70 mix-blend-screen dark:mix-blend-normal">
+        <div className={`absolute inset-0 mix-blend-screen dark:mix-blend-normal ${festive ? "opacity-40" : "opacity-70"}`}>
           <Suspense fallback={null}>
             <Hero3D />
           </Suspense>
         </div>
+        {festive && <IndependenceHeroDecor />}
         <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/10 to-background/80 pointer-events-none" />
 
         <div className="max-w-4xl mx-auto px-4 pt-12 pb-8 md:pt-20 md:pb-16 text-center relative w-full">
           <motion.div initial="hidden" animate="visible" variants={stagger}>
+            {festive && (
+              <motion.div variants={fadeUp} custom={0} className="mb-4 flex justify-center">
+                <IndependenceBanner lang={lang} />
+              </motion.div>
+            )}
+
             <motion.div variants={fadeUp} custom={0}
               className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 backdrop-blur-sm border border-primary/20 text-primary text-xs font-bold mb-6 shadow-lg shadow-primary/10"
             >
-              <Sparkles className="w-3.5 h-3.5 animate-pulse" /> India's Smartest Exam Prep Platform
+              <Sparkles className="w-3.5 h-3.5 animate-pulse" />
+              {t("India's Smartest Exam Prep Platform", "भारत का सबसे स्मार्ट एग्ज़ाम प्रेप प्लेटफ़ॉर्म")}
             </motion.div>
 
             <motion.h1 variants={fadeUp} custom={1}
               className="text-4xl md:text-6xl lg:text-7xl font-display font-black text-foreground mb-4 leading-[1.1] tracking-tight drop-shadow-sm"
             >
-              Study Smarter,{" "}
-              <span
-                className="bg-gradient-to-r from-primary via-accent to-secondary bg-clip-text text-transparent bg-[length:200%_auto] animate-shimmer"
-                style={{ backgroundImage: "linear-gradient(90deg, hsl(var(--primary)), hsl(var(--accent)), hsl(var(--secondary)), hsl(var(--primary)))" }}
-              >
-                Score Higher
-              </span>
+              {festive ? (
+                <>
+                  {t("Freedom to", "आज़ादी")}{" "}
+                  <span
+                    className="bg-clip-text text-transparent bg-[length:200%_auto] animate-shimmer"
+                    style={{
+                      backgroundImage:
+                        "linear-gradient(90deg, hsl(var(--saffron)), hsl(var(--foreground)), hsl(var(--india-green)), hsl(var(--saffron)))",
+                    }}
+                  >
+                    {t("Learn Your Way", "अपने तरीके से पढ़ने की")}
+                  </span>
+                </>
+              ) : (
+                <>
+                  {t("Study Smarter,", "स्मार्ट पढ़ाई,")}{" "}
+                  <span
+                    className="bg-clip-text text-transparent bg-[length:200%_auto] animate-shimmer"
+                    style={{ backgroundImage: "linear-gradient(90deg, hsl(var(--primary)), hsl(var(--accent)), hsl(var(--secondary)), hsl(var(--primary)))" }}
+                  >
+                    {t("Score Higher", "बेहतर स्कोर")}
+                  </span>
+                </>
+              )}
             </motion.h1>
 
             <motion.p variants={fadeUp} custom={2}
               className="text-base md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed"
             >
-              AI-powered study plans, daily quizzes, mock tests & instant doubt solving —
-              everything you need to crack JEE, NEET, UPSC & 15+ competitive exams. <strong>100% Free.</strong>
+              {t(
+                "AI-powered study plans, daily quizzes, mock tests & instant doubt solving — everything you need to crack JEE, NEET, UPSC & 80+ competitive exams.",
+                "AI स्टडी प्लान, डेली क्विज़, मॉक टेस्ट और तुरंत डाउट सॉल्विंग — JEE, NEET, UPSC और 80+ परीक्षाओं की तैयारी के लिए सब कुछ।"
+              )}{" "}
+              <strong className="text-foreground">{t("100% Free.", "100% फ्री।")}</strong>
             </motion.p>
 
             <motion.div variants={fadeUp} custom={3} className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-6">
@@ -253,7 +298,7 @@ const Index = () => {
                   className="w-full sm:w-auto h-13 px-8 text-base font-display font-bold rounded-xl shadow-xl shadow-primary/30 gap-2 relative overflow-hidden group"
                 >
                   <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
-                  <Sparkles className="h-5 w-5" /> Get Started Free <ArrowRight className="h-4 w-4" />
+                  <Sparkles className="h-5 w-5" /> {t("Get Started Free", "फ्री में शुरू करें")} <ArrowRight className="h-4 w-4" />
                 </Button>
               </motion.div>
               {deferredPrompt && !isStandalone && (
@@ -261,16 +306,20 @@ const Index = () => {
                   <Button variant="outline" size="lg" onClick={handleInstall}
                     className="w-full sm:w-auto h-13 px-8 text-base font-bold rounded-xl gap-2 backdrop-blur-sm bg-background/60"
                   >
-                    <Download className="h-5 w-5" /> Install App
+                    <Download className="h-5 w-5" /> {t("Install App", "ऐप इंस्टॉल करें")}
                   </Button>
                 </motion.div>
               )}
             </motion.div>
 
-            <motion.p variants={fadeUp} custom={4} className="text-xs text-muted-foreground flex items-center justify-center gap-1.5">
-              <Shield className="h-3.5 w-3.5" /> No credit card required · Works on any device
-            </motion.p>
+            {/* Trust bar */}
+            <motion.div variants={fadeUp} custom={4} className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5"><Shield className="h-3.5 w-3.5 text-success" /> {t("No credit card", "कोई कार्ड नहीं")}</span>
+              <span className="inline-flex items-center gap-1.5"><Smartphone className="h-3.5 w-3.5 text-primary" /> {t("Works on any device", "हर डिवाइस पर चले")}</span>
+              <span className="inline-flex items-center gap-1.5"><Languages className="h-3.5 w-3.5 text-secondary" /> {t("English & हिंदी", "अंग्रेज़ी और हिंदी")}</span>
+            </motion.div>
           </motion.div>
+
 
           {/* Scroll indicator */}
           <motion.div
