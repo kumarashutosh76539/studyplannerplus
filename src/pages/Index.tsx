@@ -13,6 +13,14 @@ import {
   HelpCircle, Languages, UserPlus, ListChecks, Rocket, PlayCircle
 } from "lucide-react";
 
+import {
+  isIndependenceWindow,
+  TricolorStrip,
+  AshokaChakra,
+  IndependenceHeroDecor,
+  IndependenceBanner,
+} from "@/components/landing/IndependenceTheme";
+
 const Hero3D = lazy(() => import("@/components/landing/Hero3D"));
 
 interface BeforeInstallPromptEvent extends Event {
