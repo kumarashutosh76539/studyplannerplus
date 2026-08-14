@@ -98,6 +98,12 @@
     --preexam-day: 30 75% 50%;
     --exam-day: 0 62% 45%;
 
+    /* Independence Day palette (dark-tuned) */
+    --saffron: 27 90% 60%;
+    --india-green: 145 55% 45%;
+    --chakra-blue: 222 70% 62%;
+
+
     --border: 222 14% 18%;
     --input: 222 14% 18%;
     --ring: 245 65% 68%;
