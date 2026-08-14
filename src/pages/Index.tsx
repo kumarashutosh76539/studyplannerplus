@@ -87,6 +87,11 @@ const Index = () => {
     localStorage.setItem("landing_lang", next);
   };
 
+  // Festive Independence Day skin — auto-enables 14–16 Aug (IST) only
+  const festive = isIndependenceWindow();
+
+
+
   useEffect(() => {
     // Capture referral code from URL (?ref=xxx) on landing
     import("@/lib/referral").then(m => m.captureReferralFromUrl());
