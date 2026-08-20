@@ -14,6 +14,7 @@ import { LogIn, UserPlus, Phone, ArrowLeft, Mail, Lock, User, ShieldCheck, Loade
 
 import { cn } from "@/lib/utils";
 import { getPendingReferralCode, clearPendingReferralCode } from "@/lib/referral";
+import Seo from "@/components/Seo";
 
 type AuthView = "login" | "signup" | "forgot" | "otp" | "reset-otp" | "new-password";
 
@@ -223,6 +224,7 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 relative overflow-hidden">
+      <Seo title={"Sign In or Create Account | StudyPlanner+"} description={"Log in or create your free StudyPlanner+ account to start an AI-powered study plan for your Indian competitive exam."} path={"/auth"} noindex />
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-[28rem] h-[28rem] rounded-full bg-primary/10 blur-3xl animate-pulse" style={{ animationDuration: "6s" }} />
         <div className="absolute -bottom-40 -left-40 w-[32rem] h-[32rem] rounded-full bg-secondary/10 blur-3xl animate-pulse" style={{ animationDuration: "8s" }} />

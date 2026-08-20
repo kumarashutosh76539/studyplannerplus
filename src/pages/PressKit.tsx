@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useState } from "react";
 import { toast } from "@/hooks/use-toast";
+import Seo from "@/components/Seo";
 
 const SHORT_DESC_EN =
   "AI-powered study planner for UPSC, SSC, JEE, NEET, CTET & banking exams with daily plans, quizzes & mocks.";
@@ -91,6 +92,7 @@ const PressKit = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <Seo title={"StudyPlanner+ Press Kit | Brand Assets & Media Resources"} description={"Logos, screenshots, brand colours and company facts for journalists and creators covering StudyPlanner+."} path={"/press"} />
       <header className="border-b border-border sticky top-0 bg-background/80 backdrop-blur z-10">
         <div className="max-w-3xl mx-auto px-4 h-14 flex items-center gap-3">
           <Link to="/" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
