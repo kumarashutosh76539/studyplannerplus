@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 @layer base {
   :root {
@@ -449,3 +450,21 @@
 .study-plan-content p {
   margin: 0.5rem 0;
 }
+
+/* Landing page typography — Sora headings + Manrope body */
+.landing-type {
+  font-family: 'Manrope', system-ui, sans-serif;
+  letter-spacing: -0.011em;
+}
+.landing-type h1,
+.landing-type h2,
+.landing-type h3,
+.landing-type h4,
+.landing-type h5,
+.landing-type h6,
+.landing-type .font-display {
+  font-family: 'Sora', system-ui, sans-serif;
+  letter-spacing: -0.035em;
+}
+.landing-type h1 { line-height: 1.06; }
+.landing-type p { letter-spacing: -0.008em; }

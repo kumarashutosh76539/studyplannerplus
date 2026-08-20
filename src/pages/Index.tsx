@@ -195,7 +195,7 @@ const Index = () => {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   return (
-    <div className="min-h-[100dvh] bg-background">
+    <div className="landing-type min-h-[100dvh] bg-background">
       <Seo title={"StudyPlanner+ | AI Study Planner for JEE, NEET, UPSC, SSC & 80+ Indian Exams"} description={"Free AI-powered, bilingual (English/Hindi) study plans, daily quizzes and mock tests for JEE, NEET, UPSC, SSC, Banking, Railways and 80+ Indian competitive exams. Start a free 3-day trial."} path={"/"} />
       {/* Header */}
       <div className="sticky top-0 z-50">
