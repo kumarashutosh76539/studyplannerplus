@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import { KeyRound, GraduationCap } from "lucide-react";
+import Seo from "@/components/Seo";
 
 const ResetPassword = () => {
   const [password, setPassword] = useState("");
@@ -58,6 +59,7 @@ const ResetPassword = () => {
 
   return (
     <div className="min-h-screen gradient-primary flex items-center justify-center p-4">
+      <Seo title={"Reset Password | StudyPlanner+"} description={"Reset your StudyPlanner+ account password securely."} path={"/reset-password"} noindex />
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm mb-4">

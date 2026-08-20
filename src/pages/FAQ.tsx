@@ -5,6 +5,7 @@ import { ArrowLeft, ChevronDown, ChevronRight, HelpCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
+import Seo from "@/components/Seo";
 
 const faqsBilingual = [
   {
@@ -88,6 +89,7 @@ const FAQ = () => {
 
   return (
     <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-4 pb-24">
+      <Seo title={"StudyPlanner+ FAQ | Study Plans, Quizzes, Premium & Referrals"} description={"Answers to common questions about StudyPlanner+: how AI study plans are made, daily quizzes, mock tests, premium pricing, referrals and language support."} path={"/faq"} />
       <div className="flex items-center gap-2 mb-2">
         <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
           <ArrowLeft className="h-4 w-4 mr-1" /> {t("Back", "वापस")}

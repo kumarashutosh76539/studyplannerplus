@@ -1,7 +1,9 @@
 import { createRoot } from "react-dom/client";
+import { HelmetProvider } from "react-helmet-async";
 import App from "./App.tsx";
 import "./index.css";
 import "katex/dist/katex.min.css";
+
 
 // Guard: unregister service workers in iframe/preview contexts to prevent 404s
 const isInIframe = (() => {
@@ -17,4 +19,9 @@ if (isPreviewHost || isInIframe) {
   });
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  <HelmetProvider>
+    <App />
+  </HelmetProvider>,
+);
+

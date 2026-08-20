@@ -7,6 +7,7 @@ import {
   ClipboardList, Sparkles, Bookmark, MessageCircle, Crown, Share2,
   Bell, CheckCircle2, ChevronRight, Rocket, PlayCircle,
 } from "lucide-react";
+import Seo from "@/components/Seo";
 
 type Lang = "en" | "hi";
 
@@ -173,6 +174,7 @@ const HowToUse = () => {
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
+      <Seo title={"How to Use StudyPlanner+ | Step-by-Step Guide (English & Hindi)"} description={"Learn how to install StudyPlanner+, create an account, set your exam, follow the daily study plan, take quizzes and mock tests — explained step by step in English and Hindi."} path={"/how-to-use"} />
       {/* Background ornaments */}
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div className="absolute -top-32 -right-24 h-80 w-80 rounded-full bg-primary/15 blur-3xl" />

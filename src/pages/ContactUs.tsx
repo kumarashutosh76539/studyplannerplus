@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Mail, MessageSquare, Phone, MapPin } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
+import Seo from "@/components/Seo";
 
 const ContactUs = () => {
   const navigate = useNavigate();
@@ -10,6 +11,7 @@ const ContactUs = () => {
 
   return (
     <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-4 pb-24">
+      <Seo title={"Contact StudyPlanner+ | Support for Exam Aspirants"} description={"Get in touch with the StudyPlanner+ team for support, feedback, billing help or partnership queries."} path={"/contact"} />
       <div className="flex items-center gap-2 mb-2">
         <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
           <ArrowLeft className="h-4 w-4 mr-1" /> {t("Back", "वापस")}

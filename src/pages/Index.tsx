@@ -20,6 +20,7 @@ import {
   IndependenceHeroDecor,
   IndependenceBanner,
 } from "@/components/landing/IndependenceTheme";
+import Seo from "@/components/Seo";
 
 const Hero3D = lazy(() => import("@/components/landing/Hero3D"));
 
@@ -195,6 +196,7 @@ const Index = () => {
 
   return (
     <div className="min-h-[100dvh] bg-background">
+      <Seo title={"StudyPlanner+ | AI Study Planner for JEE, NEET, UPSC, SSC & 80+ Indian Exams"} description={"Free AI-powered, bilingual (English/Hindi) study plans, daily quizzes and mock tests for JEE, NEET, UPSC, SSC, Banking, Railways and 80+ Indian competitive exams. Start a free 3-day trial."} path={"/"} />
       {/* Header */}
       <div className="sticky top-0 z-50">
         <header className="flex items-center justify-between px-4 md:px-8 py-3 bg-card/75 backdrop-blur-2xl border-b border-border/50">

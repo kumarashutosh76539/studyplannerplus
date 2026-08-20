@@ -1,12 +1,14 @@
 import { ArrowLeft } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import Seo from "@/components/Seo";
 
 const RefundPolicy = () => {
   const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-background">
+      <Seo title={"Refund Policy | StudyPlanner+ Premium"} description={"Refund eligibility, timelines and how to request a refund for StudyPlanner+ premium subscriptions."} path={"/refund-policy"} />
       <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm border-b px-4 py-3 flex items-center gap-3">
         <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
           <ArrowLeft className="h-5 w-5" />
