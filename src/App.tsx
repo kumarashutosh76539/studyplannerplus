@@ -22,6 +22,7 @@ import MyExams from "./pages/MyExams";
 import TodayProgress from "./pages/TodayProgress";
 import Profile from "./pages/Profile";
 import Bookmarks from "./pages/Bookmarks";
+import StudyHistory from "./pages/StudyHistory";
 import Referrals from "./pages/Referrals";
 import Stats from "./pages/Stats";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
