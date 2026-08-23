@@ -8,7 +8,7 @@ import { buildReferralUrl } from "@/lib/referral";
 import {
   Home, BookOpen, CalendarCheck, User, Plus, LogOut, BarChart3, GraduationCap, Shield,
   Bookmark, FileText, Lock, HelpCircle, Mail, Layers, MessageCircle, Share2, ClipboardList, Crown,
-  Sun, Moon, Monitor, Gift,
+  Sun, Moon, Monitor, Gift, History,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
