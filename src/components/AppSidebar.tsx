@@ -39,6 +39,7 @@ const AppSidebar = () => {
     { title: t("My Exams", "मेरी परीक्षाएँ"), url: "/my-exams", icon: BookOpen },
     { title: t("Today's Progress", "आज की प्रगति"), url: "/today", icon: CalendarCheck },
     { title: t("Stats", "आंकड़े"), url: "/stats", icon: BarChart3 },
+    { title: t("Study History", "अध्ययन इतिहास"), url: "/history", icon: History },
     { title: t("Bookmarks", "बुकमार्क"), url: "/bookmarks", icon: Bookmark },
     { title: t("Flashcards", "फ्लैशकार्ड"), url: "/flashcards", icon: Layers },
     { title: t("Doubt Solver", "डाउट सॉल्वर"), url: "/doubt-solver", icon: MessageCircle },
