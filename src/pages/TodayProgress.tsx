@@ -1144,7 +1144,7 @@ const TodayProgress = () => {
               <span className="text-[10px] bg-accent/15 text-accent px-2 py-0.5 rounded-full font-bold">{missedTasks.length}</span>
             </div>
             <div className="space-y-2">
-              {missedTasks.slice(0, 5).map((task) => (
+              {(showAllMissed ? missedTasks : missedTasks.slice(0, 5)).map((task) => (
                 <div key={task.id} className="bg-muted/50 rounded-lg p-2.5 space-y-2">
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-medium">{task.topic}</p>
