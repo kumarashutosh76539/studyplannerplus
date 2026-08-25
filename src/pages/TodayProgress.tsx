@@ -19,6 +19,7 @@ import rehypeKatex from "rehype-katex";
 import { normalizeMath } from "@/lib/normalizeMath";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { fetchCachedMaterial } from "@/lib/materialCache";
 
 const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
 const REST_DAY_CONTAINS = /(विश्राम|आराम\s*दिन|छुट्टी|no\s*study)/i;
@@ -536,6 +537,25 @@ const TodayProgress = () => {
       return;
     }
 
+    // Shared database cache (free — no AI call)
+    if (typeof navigator === "undefined" || navigator.onLine) {
+      const subMapForKey: Record<string, string[]> = {};
+      const infoForKey = subtopicMap[task.id];
+      if (infoForKey?.subtopics?.length) subMapForKey[task.topic] = infoForKey.subtopics;
+      const dbCached = await fetchCachedMaterial(
+        examNames[examIdForMaterial] || "Exam",
+        [task.topic],
+        subMapForKey,
+        examMediums[examIdForMaterial] || "english"
+      );
+      if (dbCached) {
+        setMaterialContent(dbCached);
+        setMaterialLoading(false);
+        try { localStorage.setItem(cacheKey, dbCached); } catch {}
+        return;
+      }
+    }
+
     // No cache — require network
     if (typeof navigator !== "undefined" && !navigator.onLine) {
       setMaterialContent("");
@@ -653,6 +673,13 @@ const TodayProgress = () => {
 
       const medium = examMediums[examIdForMaterial] || "english";
       const examName = examNames[examIdForMaterial] || "Exam";
+
+      const dbCached = await fetchCachedMaterial(examName, topicsList, subtopicsMapData, medium);
+      if (dbCached) {
+        setMaterialContent(dbCached);
+        setMaterialLoading(false);
+        return;
+      }
 
       const resp = await fetch(MATERIAL_URL, {
         method: "POST",
