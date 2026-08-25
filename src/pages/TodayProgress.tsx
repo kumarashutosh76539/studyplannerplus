@@ -1195,7 +1195,16 @@ const TodayProgress = () => {
                 </div>
               ))}
               {missedTasks.length > 5 && (
-                <p className="text-[10px] text-muted-foreground text-center">+{missedTasks.length - 5} {t("more missed topics", "और छूटे हुए टॉपिक")}</p>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-full h-8 text-[11px] text-accent font-semibold"
+                  onClick={() => setShowAllMissed((v) => !v)}
+                >
+                  {showAllMissed
+                    ? t("Show less", "कम दिखाएँ")
+                    : `${t("Show all", "सभी देखें")} ${missedTasks.length} ${t("missed topics", "छूटे हुए टॉपिक")}`}
+                </Button>
               )}
             </div>
           </CardContent>
