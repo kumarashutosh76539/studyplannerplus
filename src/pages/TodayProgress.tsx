@@ -674,6 +674,13 @@ const TodayProgress = () => {
       const medium = examMediums[examIdForMaterial] || "english";
       const examName = examNames[examIdForMaterial] || "Exam";
 
+      const dbCached = await fetchCachedMaterial(examName, topicsList, subtopicsMapData, medium);
+      if (dbCached) {
+        setMaterialContent(dbCached);
+        setMaterialLoading(false);
+        return;
+      }
+
       const resp = await fetch(MATERIAL_URL, {
         method: "POST",
         headers: {
