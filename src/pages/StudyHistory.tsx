@@ -25,6 +25,7 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { normalizeMath } from "@/lib/normalizeMath";
 import { cn } from "@/lib/utils";
+import { fetchCachedMaterial } from "@/lib/materialCache";
 
 interface CompletedTask {
   id: string;
