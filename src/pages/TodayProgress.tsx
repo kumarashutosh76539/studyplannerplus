@@ -83,6 +83,7 @@ const TodayProgress = () => {
   const { t } = useLanguage();
   const [tasks, setTasks] = useState<DailyTask[]>([]);
   const [missedTasks, setMissedTasks] = useState<DailyTask[]>([]);
+  const [showAllMissed, setShowAllMissed] = useState(false);
   const [upcomingTasks, setUpcomingTasks] = useState<DailyTask[]>([]);
   const [reschedulingIds, setReschedulingIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
