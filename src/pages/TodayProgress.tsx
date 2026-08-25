@@ -140,8 +140,7 @@ const TodayProgress = () => {
       .eq("user_id", user.id)
       .lt("task_date", today)
       .in("status", ["pending", "failed"])
-      .order("task_date", { ascending: false })
-      .limit(20);
+      .order("task_date", { ascending: false });
     const missedList = (missed || []).filter(t => !isRestDay(t.topic) && !isSpecialDay(t.topic)) as DailyTask[];
     setMissedTasks(missedList);
 
@@ -354,7 +353,7 @@ const TodayProgress = () => {
         status: "failed", quiz_score: score,
         failed_at: new Date().toISOString(),
       }).eq("id", taskId);
-      toast({ title: `Score: ${score}% ⚠️`, description: "Re-study this topic. Retry after 1 hour.", variant: "destructive" });
+      toast({ title: `Score: ${score}% ⚠️`, description: "Re-study this topic. Retry after 15 minutes.", variant: "destructive" });
     }
     setQuizTask(null);
     fetchTodayTasks();
