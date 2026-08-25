@@ -537,6 +537,25 @@ const TodayProgress = () => {
       return;
     }
 
+    // Shared database cache (free — no AI call)
+    if (typeof navigator === "undefined" || navigator.onLine) {
+      const subMapForKey: Record<string, string[]> = {};
+      const infoForKey = subtopicMap[task.id];
+      if (infoForKey?.subtopics?.length) subMapForKey[task.topic] = infoForKey.subtopics;
+      const dbCached = await fetchCachedMaterial(
+        examNames[examIdForMaterial] || "Exam",
+        [task.topic],
+        subMapForKey,
+        examMediums[examIdForMaterial] || "english"
+      );
+      if (dbCached) {
+        setMaterialContent(dbCached);
+        setMaterialLoading(false);
+        try { localStorage.setItem(cacheKey, dbCached); } catch {}
+        return;
+      }
+    }
+
     // No cache — require network
     if (typeof navigator !== "undefined" && !navigator.onLine) {
       setMaterialContent("");
