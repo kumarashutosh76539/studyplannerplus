@@ -273,18 +273,18 @@ const TodayProgress = () => {
     setQuizTask(task);
   };
 
+  const RETRY_WAIT_MINUTES = 15;
+
   const canRetry = (task: DailyTask): boolean => {
     if (task.status !== "failed" || !task.failed_at) return false;
-    return differenceInHours(new Date(), new Date(task.failed_at)) >= 1;
+    return (Date.now() - new Date(task.failed_at).getTime()) / 60000 >= RETRY_WAIT_MINUTES;
   };
 
   const getRetryTimeLeft = (task: DailyTask): string => {
     if (!task.failed_at) return "";
-    const minutesLeft = Math.max(0, Math.ceil((1 * 60) - ((Date.now() - new Date(task.failed_at).getTime()) / 60000)));
+    const minutesLeft = Math.max(0, Math.ceil(RETRY_WAIT_MINUTES - ((Date.now() - new Date(task.failed_at).getTime()) / 60000)));
     if (minutesLeft <= 0) return "";
-    const m = minutesLeft % 60;
-    const h = Math.floor(minutesLeft / 60);
-    return h > 0 ? `${h}h ${m}m` : `${m}m`;
+    return `${minutesLeft}m`;
   };
 
   // Live countdown ticker for failed tasks
