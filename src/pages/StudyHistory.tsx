@@ -150,7 +150,21 @@ const StudyHistory = () => {
       return;
     }
 
-    // 3. Generate fresh
+    // 3. Shared AI cache in the database (free — no AI call)
+    const dbCached = await fetchCachedMaterial(
+      examNames[task.exam_id] || "Exam",
+      [task.topic],
+      {},
+      examMediums[task.exam_id] || "english"
+    );
+    if (dbCached) {
+      setMaterialContent(dbCached);
+      setMaterialLoading(false);
+      try { localStorage.setItem(cacheKey(task), dbCached); } catch {}
+      return;
+    }
+
+    // 4. Generate fresh
     if (typeof navigator !== "undefined" && !navigator.onLine) {
       setMaterialLoading(false);
       toast({
