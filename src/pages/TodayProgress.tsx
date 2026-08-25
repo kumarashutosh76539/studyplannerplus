@@ -83,6 +83,7 @@ const TodayProgress = () => {
   const { t } = useLanguage();
   const [tasks, setTasks] = useState<DailyTask[]>([]);
   const [missedTasks, setMissedTasks] = useState<DailyTask[]>([]);
+  const [showAllMissed, setShowAllMissed] = useState(false);
   const [upcomingTasks, setUpcomingTasks] = useState<DailyTask[]>([]);
   const [reschedulingIds, setReschedulingIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
@@ -140,8 +141,7 @@ const TodayProgress = () => {
       .eq("user_id", user.id)
       .lt("task_date", today)
       .in("status", ["pending", "failed"])
-      .order("task_date", { ascending: false })
-      .limit(20);
+      .order("task_date", { ascending: false });
     const missedList = (missed || []).filter(t => !isRestDay(t.topic) && !isSpecialDay(t.topic)) as DailyTask[];
     setMissedTasks(missedList);
 
@@ -273,18 +273,18 @@ const TodayProgress = () => {
     setQuizTask(task);
   };
 
+  const RETRY_WAIT_MINUTES = 15;
+
   const canRetry = (task: DailyTask): boolean => {
     if (task.status !== "failed" || !task.failed_at) return false;
-    return differenceInHours(new Date(), new Date(task.failed_at)) >= 1;
+    return (Date.now() - new Date(task.failed_at).getTime()) / 60000 >= RETRY_WAIT_MINUTES;
   };
 
   const getRetryTimeLeft = (task: DailyTask): string => {
     if (!task.failed_at) return "";
-    const minutesLeft = Math.max(0, Math.ceil((1 * 60) - ((Date.now() - new Date(task.failed_at).getTime()) / 60000)));
+    const minutesLeft = Math.max(0, Math.ceil(RETRY_WAIT_MINUTES - ((Date.now() - new Date(task.failed_at).getTime()) / 60000)));
     if (minutesLeft <= 0) return "";
-    const m = minutesLeft % 60;
-    const h = Math.floor(minutesLeft / 60);
-    return h > 0 ? `${h}h ${m}m` : `${m}m`;
+    return `${minutesLeft}m`;
   };
 
   // Live countdown ticker for failed tasks
@@ -354,7 +354,7 @@ const TodayProgress = () => {
         status: "failed", quiz_score: score,
         failed_at: new Date().toISOString(),
       }).eq("id", taskId);
-      toast({ title: `Score: ${score}% ⚠️`, description: "Re-study this topic. Retry after 1 hour.", variant: "destructive" });
+      toast({ title: `Score: ${score}% ⚠️`, description: "Re-study this topic. Retry after 15 minutes.", variant: "destructive" });
     }
     setQuizTask(null);
     fetchTodayTasks();
@@ -1145,7 +1145,7 @@ const TodayProgress = () => {
               <span className="text-[10px] bg-accent/15 text-accent px-2 py-0.5 rounded-full font-bold">{missedTasks.length}</span>
             </div>
             <div className="space-y-2">
-              {missedTasks.slice(0, 5).map((task) => (
+              {(showAllMissed ? missedTasks : missedTasks.slice(0, 5)).map((task) => (
                 <div key={task.id} className="bg-muted/50 rounded-lg p-2.5 space-y-2">
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-medium">{task.topic}</p>
@@ -1196,7 +1196,16 @@ const TodayProgress = () => {
                 </div>
               ))}
               {missedTasks.length > 5 && (
-                <p className="text-[10px] text-muted-foreground text-center">+{missedTasks.length - 5} {t("more missed topics", "और छूटे हुए टॉपिक")}</p>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-full h-8 text-[11px] text-accent font-semibold"
+                  onClick={() => setShowAllMissed((v) => !v)}
+                >
+                  {showAllMissed
+                    ? t("Show less", "कम दिखाएँ")
+                    : `${t("Show all", "सभी देखें")} ${missedTasks.length} ${t("missed topics", "छूटे हुए टॉपिक")}`}
+                </Button>
               )}
             </div>
           </CardContent>

@@ -365,7 +365,7 @@ const DailyQuiz = ({ task, onComplete, onBack }: DailyQuizProps) => {
               </p>
               {!passed && (
                 <p className="mt-2 text-xs md:text-sm text-destructive font-medium">
-                  ⚠️ Need at least 10/15. Re-study and retry after 2 hours.
+                  ⚠️ Need at least 10/15. Re-study and retry after 15 minutes.
                 </p>
               )}
             </CardContent>
