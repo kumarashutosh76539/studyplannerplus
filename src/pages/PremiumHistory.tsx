@@ -89,146 +89,200 @@ const PremiumHistory = () => {
     ? Math.max(0, Math.ceil((new Date(subscription.ends_at).getTime() - Date.now()) / 86400000))
     : 0;
 
-  const downloadReceipt = (p: PaymentRow) => {
+  const loadLogo = async (): Promise<string | null> => {
+    try {
+      const res = await fetch("/pwa-192x192.png");
+      const blob = await res.blob();
+      return await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(blob);
+      });
+    } catch {
+      return null;
+    }
+  };
+
+  const downloadReceipt = async (p: PaymentRow) => {
     const doc = new jsPDF({ unit: "pt", format: "a4" });
     const pageW = doc.internal.pageSize.getWidth();
+    const pageH = doc.internal.pageSize.getHeight();
     const margin = 48;
-    let y = 64;
+    const INDIGO: [number, number, number] = [79, 70, 229];
+    const INK: [number, number, number] = [24, 24, 32];
+    const MUTED: [number, number, number] = [122, 122, 138];
 
-    // Header band
-    doc.setFillColor(79, 70, 229); // indigo
-    doc.rect(0, 0, pageW, 90, "F");
+    const isPaid = p.status === "approved" || p.status === "active";
+    const logo = await loadLogo();
+
+    // ---------- Header ----------
+    doc.setFillColor(...INDIGO);
+    doc.rect(0, 0, pageW, 120, "F");
+    // subtle accent stripes
+    doc.setFillColor(99, 91, 255);
+    doc.circle(pageW - 40, 20, 70, "F");
+    doc.setFillColor(...INDIGO);
+    doc.circle(pageW - 40, 20, 46, "F");
+
+    if (logo) {
+      doc.setFillColor(255, 255, 255);
+      doc.roundedRect(margin, 30, 54, 54, 12, 12, "F");
+      try { doc.addImage(logo, "PNG", margin + 6, 36, 42, 42); } catch { /* ignore */ }
+    }
+
+    const textX = logo ? margin + 70 : margin;
     doc.setTextColor(255, 255, 255);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(22);
-    doc.text("StudyPlanner+", margin, 50);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(11);
-    doc.text("Payment Receipt", margin, 70);
-
-    y = 130;
-    doc.setTextColor(20, 20, 20);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(16);
-    doc.text("Receipt", margin, y);
-
+    doc.text("StudyPlanner+", textX, 56);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
-    doc.setTextColor(110, 110, 110);
-    doc.text(`Receipt ID: ${p.id.slice(0, 8).toUpperCase()}`, pageW - margin, y, { align: "right" });
-    doc.text(`Issued: ${formatDateTime(p.created_at)}`, pageW - margin, y + 14, { align: "right" });
+    doc.text("AI Study Planner for Competitive Exams", textX, 72);
+    doc.text("studyplannerplus.online  ·  support@studyplannerplus.online", textX, 86);
 
-    y += 40;
-    doc.setDrawColor(230, 230, 230);
-    doc.line(margin, y, pageW - margin, y);
-
-    // Billed to
-    y += 24;
-    doc.setTextColor(110, 110, 110);
-    doc.setFontSize(9);
-    doc.text("BILLED TO", margin, y);
-    doc.setTextColor(20, 20, 20);
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(11);
-    doc.text(user?.email || "—", margin, y + 16);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(10);
-    doc.setTextColor(110, 110, 110);
-    doc.text(`User ID: ${user?.id?.slice(0, 8).toUpperCase() || "—"}`, margin, y + 32);
-
-    // Status
-    doc.setTextColor(110, 110, 110);
-    doc.setFontSize(9);
-    doc.text("STATUS", pageW - margin, y, { align: "right" });
-    const statusText =
-      p.status === "approved" || p.status === "active"
-        ? "PAID"
-        : p.status.toUpperCase();
-    if (statusText === "PAID") doc.setTextColor(34, 139, 76);
-    else if (p.status === "pending") doc.setTextColor(202, 138, 4);
-    else doc.setTextColor(200, 50, 50);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(13);
-    doc.text(statusText, pageW - margin, y + 18, { align: "right" });
-
-    // Item table
-    y += 70;
-    doc.setFillColor(245, 246, 250);
-    doc.rect(margin, y, pageW - margin * 2, 28, "F");
-    doc.setTextColor(70, 70, 70);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
-    doc.text("DESCRIPTION", margin + 12, y + 18);
-    doc.text("AMOUNT", pageW - margin - 12, y + 18, { align: "right" });
-
-    y += 44;
-    doc.setTextColor(20, 20, 20);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(11);
-    doc.text(`${planLabel(p.plan)} Premium Plan`, margin + 12, y);
+    doc.setFontSize(15);
+    doc.text("PAYMENT RECEIPT", pageW - margin, 56, { align: "right" });
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
-    doc.setTextColor(110, 110, 110);
-    const planDesc =
-      p.plan === "monthly" ? "30 days access"
-      : p.plan === "quarterly" ? "90 days access"
-      : p.plan === "yearly" ? "365 days access"
-      : "Premium subscription";
-    doc.text(planDesc, margin + 12, y + 14);
+    doc.text(`No. SP-${p.id.slice(0, 8).toUpperCase()}`, pageW - margin, 72, { align: "right" });
+    doc.text(formatDateTime(p.created_at), pageW - margin, 86, { align: "right" });
 
-    doc.setTextColor(20, 20, 20);
+    // ---------- Status stamp ----------
+    let y = 152;
+    const stampW = 96, stampH = 30;
+    const stampColor: [number, number, number] = isPaid ? [22, 163, 74] : p.status === "pending" ? [202, 138, 4] : [200, 50, 50];
+    doc.setFillColor(stampColor[0], stampColor[1], stampColor[2]);
+    doc.roundedRect(pageW - margin - stampW, y - 20, stampW, stampH, 8, 8, "F");
+    doc.setTextColor(255, 255, 255);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(12);
-    doc.text(`Rs. ${p.amount}`, pageW - margin - 12, y, { align: "right" });
+    doc.text(isPaid ? "PAID" : p.status.toUpperCase(), pageW - margin - stampW / 2, y, { align: "center" });
 
-    // Total
-    y += 50;
-    doc.setDrawColor(230, 230, 230);
-    doc.line(margin, y, pageW - margin, y);
-    y += 28;
+    // ---------- Billed to ----------
+    doc.setTextColor(...MUTED);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.text("BILLED TO", margin, y - 8);
+    doc.setTextColor(...INK);
+    doc.setFontSize(12);
+    doc.text(user?.email || "—", margin, y + 10);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(...MUTED);
+    doc.text(`Customer ID: ${user?.id?.slice(0, 8).toUpperCase() || "—"}`, margin, y + 26);
+
+    // ---------- Item card ----------
+    y += 60;
+    const cardW = pageW - margin * 2;
+    doc.setFillColor(247, 247, 252);
+    doc.roundedRect(margin, y, cardW, 116, 12, 12, "F");
+
+    doc.setTextColor(...MUTED);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.text("DESCRIPTION", margin + 18, y + 24);
+    doc.text("AMOUNT", pageW - margin - 18, y + 24, { align: "right" });
+
+    doc.setDrawColor(226, 226, 238);
+    doc.line(margin + 18, y + 34, pageW - margin - 18, y + 34);
+
+    doc.setTextColor(...INK);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(12);
+    doc.text(`${planLabel(p.plan)} Premium Plan`, margin + 18, y + 58);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(...MUTED);
+    const planDesc =
+      p.plan === "monthly" ? "30 days full access"
+      : p.plan === "quarterly" ? "90 days full access"
+      : p.plan === "yearly" ? "365 days full access"
+      : "Premium subscription";
+    doc.text(planDesc, margin + 18, y + 74);
+    doc.text("Unlimited AI plans, quizzes, mock tests & analytics", margin + 18, y + 88);
+
+    doc.setTextColor(...INK);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(13);
+    doc.text(`Rs. ${p.amount}.00`, pageW - margin - 18, y + 58, { align: "right" });
+
+    // Total band
+    y += 132;
+    doc.setFillColor(...INDIGO);
+    doc.roundedRect(pageW - margin - 230, y, 230, 46, 10, 10, "F");
+    doc.setTextColor(255, 255, 255);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(11);
-    doc.setTextColor(110, 110, 110);
-    doc.text("Total Paid", pageW - margin - 110, y, { align: "right" });
+    doc.text("Total Paid", pageW - margin - 214, y + 28);
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(16);
-    doc.setTextColor(20, 20, 20);
-    doc.text(`Rs. ${p.amount}`, pageW - margin, y, { align: "right" });
+    doc.setFontSize(18);
+    doc.text(`Rs. ${p.amount}.00`, pageW - margin - 16, y + 30, { align: "right" });
 
-    // Transaction details
-    y += 50;
+    // ---------- Transaction details ----------
+    y += 82;
+    doc.setTextColor(...INK);
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
-    doc.setTextColor(70, 70, 70);
+    doc.setFontSize(11);
     doc.text("Transaction Details", margin, y);
-    y += 18;
+    y += 10;
+    doc.setDrawColor(232, 232, 240);
+    doc.line(margin, y, pageW - margin, y);
+    y += 22;
+
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
-    doc.setTextColor(90, 90, 90);
     const rows: [string, string][] = [
-      ["Payment Method", "Razorpay"],
+      ["Payment Method", "Razorpay (UPI / Card / Netbanking)"],
       ["Transaction ID", p.utr_number || "—"],
       ["Payment Date", formatDateTime(p.created_at)],
+      ["Currency", "INR (Indian Rupee)"],
     ];
     if (p.reviewed_at) rows.push(["Verified On", formatDateTime(p.reviewed_at)]);
-    rows.forEach(([k, v]) => {
-      doc.setTextColor(110, 110, 110);
-      doc.text(k, margin, y);
-      doc.setTextColor(20, 20, 20);
-      doc.text(v, pageW - margin, y, { align: "right" });
-      y += 16;
+    rows.forEach(([k, v], i) => {
+      if (i % 2 === 0) {
+        doc.setFillColor(250, 250, 253);
+        doc.rect(margin, y - 12, pageW - margin * 2, 22, "F");
+      }
+      doc.setTextColor(...MUTED);
+      doc.text(k, margin + 8, y + 2);
+      doc.setTextColor(...INK);
+      doc.text(v, pageW - margin - 8, y + 2, { align: "right" });
+      y += 22;
     });
 
-    // Footer
-    const footY = doc.internal.pageSize.getHeight() - 60;
-    doc.setDrawColor(230, 230, 230);
+    // ---------- Note ----------
+    y += 18;
+    doc.setFillColor(238, 242, 255);
+    doc.roundedRect(margin, y, cardW, 52, 10, 10, "F");
+    doc.setTextColor(...INDIGO);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.text("NOTE", margin + 14, y + 18);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(90, 90, 110);
+    doc.text(
+      "Your premium access is activated instantly after successful payment. Keep this receipt",
+      margin + 14, y + 32
+    );
+    doc.text("for your records. For any billing query, contact our support team.", margin + 14, y + 44);
+
+    // ---------- Footer ----------
+    const footY = pageH - 70;
+    doc.setDrawColor(232, 232, 240);
     doc.line(margin, footY, pageW - margin, footY);
     doc.setFontSize(9);
-    doc.setTextColor(140, 140, 140);
-    doc.text("Thank you for choosing StudyPlanner+", pageW / 2, footY + 18, { align: "center" });
-    doc.text("This is a system-generated receipt and does not require a signature.", pageW / 2, footY + 32, { align: "center" });
+    doc.setTextColor(...INDIGO);
+    doc.setFont("helvetica", "bold");
+    doc.text("Thank you for choosing StudyPlanner+", pageW / 2, footY + 20, { align: "center" });
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(150, 150, 162);
+    doc.setFontSize(8);
+    doc.text("This is a system-generated receipt and does not require a signature.", pageW / 2, footY + 34, { align: "center" });
+    doc.text("studyplannerplus.online", pageW / 2, footY + 46, { align: "center" });
 
-    doc.save(`StudyPlannerPlus-Receipt-${p.id.slice(0, 8)}.pdf`);
+    doc.save(`StudyPlannerPlus-Receipt-${p.id.slice(0, 8).toUpperCase()}.pdf`);
   };
 
 
