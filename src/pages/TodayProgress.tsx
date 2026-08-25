@@ -19,6 +19,7 @@ import rehypeKatex from "rehype-katex";
 import { normalizeMath } from "@/lib/normalizeMath";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { fetchCachedMaterial } from "@/lib/materialCache";
 
 const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
 const REST_DAY_CONTAINS = /(विश्राम|आराम\s*दिन|छुट्टी|no\s*study)/i;
