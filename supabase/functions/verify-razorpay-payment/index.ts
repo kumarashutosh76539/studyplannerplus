@@ -129,46 +129,73 @@ serve(async (req) => {
         const fmt = (d: Date) =>
           d.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 
+        const logoUrl = "https://studyplannerplus.online/pwa-192x192.png";
         const html = `
 <!DOCTYPE html>
-<html><body style="margin:0;background:#f5f6fa;font-family:Arial,sans-serif;color:#222;">
-  <div style="max-width:560px;margin:0 auto;background:#fff;">
-    <div style="background:#4f46e5;padding:32px 28px;color:#fff;">
-      <h1 style="margin:0;font-size:24px;">StudyPlanner+ Premium</h1>
-      <p style="margin:6px 0 0;opacity:.9;font-size:14px;">Welcome aboard, ${fullName}! 🎉</p>
-    </div>
-    <div style="padding:28px;">
-      <p style="font-size:15px;line-height:1.6;">
-        Your premium subscription is now <b style="color:#16a34a;">active</b>. Here are the details:
-      </p>
-      <table style="width:100%;border-collapse:collapse;margin:18px 0;font-size:14px;">
-        <tr><td style="padding:10px 0;color:#666;border-bottom:1px solid #eee;">Plan</td>
-            <td style="padding:10px 0;text-align:right;font-weight:600;border-bottom:1px solid #eee;">${planLabel}</td></tr>
-        <tr><td style="padding:10px 0;color:#666;border-bottom:1px solid #eee;">Amount Paid</td>
-            <td style="padding:10px 0;text-align:right;font-weight:600;border-bottom:1px solid #eee;">₹${PLANS[plan].amount}</td></tr>
-        <tr><td style="padding:10px 0;color:#666;border-bottom:1px solid #eee;">Started On</td>
-            <td style="padding:10px 0;text-align:right;font-weight:600;border-bottom:1px solid #eee;">${fmt(now)}</td></tr>
-        <tr><td style="padding:10px 0;color:#666;border-bottom:1px solid #eee;">Expires On</td>
-            <td style="padding:10px 0;text-align:right;font-weight:600;border-bottom:1px solid #eee;">${fmt(endsAt)}</td></tr>
-        <tr><td style="padding:10px 0;color:#666;">Transaction ID</td>
-            <td style="padding:10px 0;text-align:right;font-family:monospace;font-size:12px;">${razorpay_payment_id}</td></tr>
-      </table>
-      <div style="background:#eef2ff;border-radius:10px;padding:16px;margin:16px 0;">
-        <p style="margin:0 0 8px;font-weight:600;color:#4f46e5;">What's unlocked:</p>
-        <ul style="margin:0;padding-left:20px;font-size:13px;line-height:1.7;color:#444;">
-          <li>Unlimited AI study plans &amp; mock tests</li>
-          <li>Personalized daily quizzes &amp; doubt solver</li>
-          <li>Flashcards, weak-topic insights, full analytics</li>
-          <li>Priority support</li>
-        </ul>
+<html><body style="margin:0;background:#f1f5f9;font-family:'Segoe UI',Arial,sans-serif;color:#1e293b;">
+  <div style="max-width:600px;margin:0 auto;padding:24px 12px;">
+    <div style="background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 6px 24px rgba(15,23,42,.08);">
+      <div style="background:linear-gradient(135deg,#4f46e5 0%,#6366f1 55%,#0d9488 100%);padding:32px 28px;color:#fff;text-align:center;">
+        <img src="${logoUrl}" width="64" height="64" alt="StudyPlanner+"
+             style="display:block;margin:0 auto 12px;border-radius:16px;background:#fff;padding:6px;" />
+        <h1 style="margin:0;font-size:23px;letter-spacing:-.3px;">StudyPlanner+ Premium</h1>
+        <p style="margin:8px 0 0;opacity:.92;font-size:14px;">Payment Receipt</p>
       </div>
-      <p style="font-size:12px;color:#888;margin-top:24px;text-align:center;">
+
+      <div style="padding:28px;">
+        <p style="font-size:15px;line-height:1.6;margin:0 0 8px;">Hi ${fullName},</p>
+        <p style="font-size:15px;line-height:1.6;margin:0 0 18px;">
+          Thank you for your payment. Your premium subscription is now
+          <b style="color:#16a34a;">active</b>.
+        </p>
+
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:14px 16px;margin:0 0 20px;">
+          <span style="display:inline-block;background:#16a34a;color:#fff;font-size:11px;font-weight:700;
+                       letter-spacing:.6px;padding:4px 10px;border-radius:999px;">ACTIVE</span>
+          <span style="font-size:14px;font-weight:600;margin-left:8px;">${planLabel}</span>
+        </div>
+
+        <table style="width:100%;border-collapse:collapse;font-size:14px;">
+          <tr style="background:#f8fafc;"><td style="padding:11px 12px;color:#64748b;border-bottom:1px solid #eef2f7;">Plan</td>
+              <td style="padding:11px 12px;text-align:right;font-weight:600;border-bottom:1px solid #eef2f7;">${planLabel}</td></tr>
+          <tr><td style="padding:11px 12px;color:#64748b;border-bottom:1px solid #eef2f7;">Started On</td>
+              <td style="padding:11px 12px;text-align:right;font-weight:600;border-bottom:1px solid #eef2f7;">${fmt(now)}</td></tr>
+          <tr style="background:#f8fafc;"><td style="padding:11px 12px;color:#64748b;border-bottom:1px solid #eef2f7;">Valid Till</td>
+              <td style="padding:11px 12px;text-align:right;font-weight:600;border-bottom:1px solid #eef2f7;">${fmt(endsAt)}</td></tr>
+          <tr><td style="padding:11px 12px;color:#64748b;">Transaction ID</td>
+              <td style="padding:11px 12px;text-align:right;font-family:monospace;font-size:12px;">${razorpay_payment_id}</td></tr>
+        </table>
+
+        <div style="background:#4f46e5;border-radius:12px;padding:16px;margin:18px 0;color:#fff;
+                    display:flex;justify-content:space-between;">
+          <span style="font-size:14px;opacity:.9;">Amount Paid</span>
+          <span style="font-size:20px;font-weight:700;float:right;">₹${PLANS[plan].amount}</span>
+        </div>
+
+        <div style="background:#eef2ff;border-radius:12px;padding:16px;margin:16px 0;">
+          <p style="margin:0 0 8px;font-weight:700;color:#4f46e5;font-size:14px;">What's unlocked</p>
+          <ul style="margin:0;padding-left:20px;font-size:13px;line-height:1.8;color:#334155;">
+            <li>Unlimited AI study plans &amp; mock tests</li>
+            <li>Personalized daily quizzes &amp; doubt solver</li>
+            <li>Flashcards, weak-topic insights, full analytics</li>
+            <li>Priority support</li>
+          </ul>
+        </div>
+
+        <p style="font-size:12px;color:#94a3b8;line-height:1.7;margin:20px 0 0;">
+          This is a computer-generated receipt and does not require a signature.
+        </p>
+      </div>
+
+      <div style="background:#0f172a;color:#cbd5e1;padding:20px 28px;text-align:center;font-size:12px;line-height:1.7;">
+        <b style="color:#fff;">StudyPlanner+</b><br/>
         Need help? Reply to this email or visit our contact page.<br/>
-        Thank you for choosing StudyPlanner+.
-      </p>
+        <span style="opacity:.7;">Thank you for choosing StudyPlanner+.</span>
+      </div>
     </div>
   </div>
 </body></html>`;
+
 
         const resendKey = Deno.env.get("RESEND_API_KEY");
         if (resendKey) {
