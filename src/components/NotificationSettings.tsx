@@ -51,6 +51,54 @@ const NotificationSettings = () => {
     setSettings(s => ({ ...s, [key]: !s[key] }));
   };
 
+  // ---- Daily routine push reminder (works even when app is closed) ----
+  const [dailyPush, setDailyPush] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
+
+  useEffect(() => {
+    isDailyPushActive().then(setDailyPush).catch(() => {});
+  }, []);
+
+  const reminderHour = Number(settings.reminderTime.split(":")[0] || 20);
+
+  useEffect(() => {
+    if (dailyPush) updateReminderHour(reminderHour).catch(() => {});
+  }, [reminderHour, dailyPush]);
+
+  const toggleDailyPush = async (next: boolean) => {
+    setPushBusy(true);
+    try {
+      if (next) {
+        const res = await enableDailyPush(reminderHour);
+        if (res.ok) {
+          setDailyPush(true);
+          toast({
+            title: "Daily reminders on 🔔",
+            description: "We'll ping you if today's routine isn't marked yet.",
+          });
+        } else {
+          toast({
+            title: "Couldn't enable reminders",
+            description:
+              res.reason === "denied"
+                ? "Allow notifications in your browser settings."
+                : res.reason === "no-sw"
+                ? "Install the app (Add to Home Screen) to receive reminders."
+                : "Please try again.",
+            variant: "destructive",
+          });
+        }
+      } else {
+        await disableDailyPush();
+        setDailyPush(false);
+        toast({ title: "Daily reminders turned off" });
+      }
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+
   const notSupported = !("Notification" in window);
 
   if (notSupported) {
