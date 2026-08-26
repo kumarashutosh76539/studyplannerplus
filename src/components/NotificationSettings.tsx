@@ -4,7 +4,7 @@ import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Bell, Clock, Flame, FileText, BellRing } from "lucide-react";
+import { Bell, Clock, Flame, FileText, BellRing, CalendarCheck } from "lucide-react";
 import {
   getSettings,
   saveSettings,
@@ -12,6 +12,13 @@ import {
   scheduleReminder,
   type ReminderSettings,
 } from "@/hooks/useNotifications";
+import {
+  enableDailyPush,
+  disableDailyPush,
+  isDailyPushActive,
+  updateReminderHour,
+  pushSupported,
+} from "@/lib/push";
 
 const NotificationSettings = () => {
   const { toast } = useToast();
