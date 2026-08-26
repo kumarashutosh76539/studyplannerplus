@@ -21,6 +21,7 @@ export default defineConfig(({ mode }) => ({
       devOptions: { enabled: false },
       manifest: false, // using public/manifest.json
       workbox: {
+        importScripts: ["/push-handler.js"],
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/~oauth/, /\.\w+$/],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
