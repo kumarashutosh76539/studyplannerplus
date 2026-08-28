@@ -15,48 +15,63 @@ import { format, differenceInDays } from "date-fns";
 import { cn } from "@/lib/utils";
 import { EXAM_SUB_OPTIONS, shouldShowSubOption, areSubOptionsComplete, buildSubOptionSuffix, type SubOption } from "@/config/examSubOptions";
 
-const EXAMS = [
-  // Engineering / Medical / Science
-  "JEE Main", "JEE Advanced", "BITSAT", "VITEEE", "WBJEE", "MHT CET", "KCET", "COMEDK",
-  "NEET", "NEET PG", "AIIMS PG (INI-CET)", "FMGE", "GPAT", "NEST", "IISER Aptitude Test",
-  "GATE", "ESE (UPSC IES)", "ISRO Scientist", "DRDO Scientist (RAC)", "BARC OCES",
-  // UPSC & Central Civil Services
-  "UPSC CSE", "UPSC CAPF", "UPSC NDA", "UPSC CDS", "UPSC EPFO", "UPSC CMS",
-  // State PSCs
-  "UPPSC PCS", "BPSC", "MPPSC", "RPSC RAS", "MPSC (Maharashtra)", "TNPSC Group 1", "TNPSC Group 2",
-  "KPSC KAS", "WBPSC WBCS", "APPSC Group 1", "TSPSC Group 1", "HPSC HCS", "JKPSC", "JPSC", "OPSC OAS", "GPSC",
-  // SSC
-  "SSC CGL", "SSC CHSL", "SSC MTS", "SSC GD Constable", "SSC CPO", "SSC Stenographer", "SSC JE", "SSC Selection Post",
-  // Banking & Insurance
-  "IBPS PO", "IBPS Clerk", "IBPS SO", "IBPS RRB PO", "IBPS RRB Clerk",
-  "SBI PO", "SBI Clerk", "SBI SO", "RBI Grade B", "RBI Assistant",
-  "LIC AAO", "LIC ADO", "NIACL AO", "NIACL Assistant", "NABARD Grade A",
-  // Railways
-  "RRB NTPC", "RRB Group D", "RRB ALP", "RRB JE", "RRB Technician", "RPF Constable", "RPF SI",
-  // Teaching
-  "UPTET", "CTET", "SUPER TET", "UP TGT/PGT", "KVS PGT/TGT", "NVS PGT/TGT", "DSSSB TGT/PGT",
-  "REET (Rajasthan)", "HTET (Haryana)", "MPTET", "BTET (Bihar)", "TET (Tamil Nadu)",
-  "UGC NET", "CSIR NET", "SET / SLET",
-  // State Police & Constabulary
-  "UP Police Constable (UPP)", "UP SI", "UP Lekhpal", "UP VDO", "UP RO/ARO", "UP Junior Assistant",
-  "Bihar Police SI", "Bihar Police Constable", "MP Police Constable", "MP Police SI",
-  "Rajasthan Police Constable", "Rajasthan Police SI", "Delhi Police Constable", "Delhi Police Head Constable",
-  "Haryana Police Constable", "Maharashtra Police Constable", "Punjab Police Constable",
-  // Defence
-  "NDA", "CDS", "AFCAT", "INET (Indian Navy)", "Indian Coast Guard Navik", "Agniveer Army (CEE)",
-  "Agniveer Navy (SSR/MR)", "Agniveer Air Force",
-  // Management / Law / Design
-  "CAT", "XAT", "MAT", "CMAT", "SNAP", "NMAT", "IIFT", "TISSNET",
-  "CLAT", "AILET", "LSAT India",
-  "NID DAT", "NIFT Entrance", "UCEED", "CEED",
-  // Commerce / Accounts
-  "CA Foundation", "CA Intermediate", "CA Final", "CS Executive", "CS Professional", "CMA Foundation", "CMA Intermediate",
-  // Government / PSU / Misc
-  "DRDO MTS", "FCI Manager", "FCI Assistant Grade III", "EPFO Assistant", "ESIC UDC", "ESIC MTS",
-  "Income Tax Inspector", "Intelligence Bureau (IB ACIO)", "CAPF Assistant Commandant", "DSSSB Group B/C",
-  // Other competitive
-  "GRE", "GMAT", "IELTS", "TOEFL", "SAT",
-];
+const EXAM_CATEGORIES: Record<string, string[]> = {
+  "Engineering & Science": [
+    "JEE Main", "JEE Advanced", "BITSAT", "VITEEE", "WBJEE", "MHT CET", "KCET", "COMEDK",
+    "GATE", "ESE (UPSC IES)", "ISRO Scientist", "DRDO Scientist (RAC)", "BARC OCES",
+    "NEST", "IISER Aptitude Test", "CUET UG", "CUET PG",
+  ],
+  "Medical": ["NEET", "NEET PG", "AIIMS PG (INI-CET)", "FMGE", "GPAT", "NEET MDS", "NEET SS", "AIIMS Nursing Officer (NORCET)", "ESIC Nursing Officer"],
+  "UPSC & Central Services": ["UPSC CSE", "UPSC CAPF", "UPSC NDA", "UPSC CDS", "UPSC EPFO", "UPSC CMS", "UPSC IFS (Forest Service)", "UPSC Geo-Scientist"],
+  "State PSC": [
+    "UPPSC PCS", "UPPSC RO/ARO", "UPPSC AE", "BPSC", "MPPSC", "RPSC RAS", "MPSC (Maharashtra)",
+    "TNPSC Group 1", "TNPSC Group 2", "KPSC KAS", "WBPSC WBCS", "APPSC Group 1", "TSPSC Group 1",
+    "HPSC HCS", "JKPSC", "JPSC", "OPSC OAS", "GPSC", "CGPSC", "UKPSC", "HPPSC",
+  ],
+  "SSC": ["SSC CGL", "SSC CHSL", "SSC MTS", "SSC GD Constable", "SSC CPO", "SSC Stenographer", "SSC JE", "SSC Selection Post", "SSC JHT", "SSC CAPF"],
+  "UPSSSC & State Recruitment": [
+    "UPSSSC PET", "UPSSSC Lekhpal", "UPSSSC Junior Assistant", "UPSSSC Forest Guard (Van Daroga)",
+    "UPSSSC VDO", "UPSSSC Stenographer", "UPSSSC Mandi Parishad", "UPSSSC Gram Panchayat Adhikari",
+    "UPSSSC Auditor / Assistant Accountant", "UPSSSC ANM", "UPSSSC X-Ray Technician",
+    "Bihar SSC (BSSC) CGL", "Bihar SSC Inter Level", "RSMSSB CET (Rajasthan)", "Rajasthan Patwari",
+    "Haryana CET (HSSC)", "MPESB Group 2 / Group 4", "WBSSC", "JSSC CGL", "CGVYAPAM",
+  ],
+  "Banking & Insurance": [
+    "IBPS PO", "IBPS Clerk", "IBPS SO", "IBPS RRB PO", "IBPS RRB Clerk",
+    "SBI PO", "SBI Clerk", "SBI SO", "RBI Grade B", "RBI Assistant",
+    "LIC AAO", "LIC ADO", "LIC Assistant", "NIACL AO", "NIACL Assistant", "NABARD Grade A", "SIDBI Grade A", "IRDAI Assistant Manager",
+  ],
+  "Railways": ["RRB NTPC", "RRB Group D", "RRB ALP", "RRB JE", "RRB Technician", "RRB Paramedical", "RRB Ministerial & Isolated", "RPF Constable", "RPF SI"],
+  "Teaching & UGC": [
+    "UPTET", "CTET", "SUPER TET", "UP TGT/PGT", "KVS PGT/TGT", "NVS PGT/TGT", "DSSSB TGT/PGT",
+    "REET (Rajasthan)", "HTET (Haryana)", "MPTET", "BTET (Bihar)", "TET (Tamil Nadu)",
+    "UGC NET", "CSIR NET", "SET / SLET", "Bihar STET", "UP B.Ed JEE", "DElEd / BTC Entrance",
+  ],
+  "Police & Constabulary": [
+    "UP Police Constable (UPP)", "UP SI", "UP Lekhpal", "UP VDO", "UP RO/ARO", "UP Junior Assistant",
+    "UP Police Computer Operator", "Bihar Police SI", "Bihar Police Constable", "MP Police Constable", "MP Police SI",
+    "Rajasthan Police Constable", "Rajasthan Police SI", "Delhi Police Constable", "Delhi Police Head Constable",
+    "Haryana Police Constable", "Maharashtra Police Constable", "Punjab Police Constable", "WB Police Constable", "Jharkhand Police Constable",
+  ],
+  "Defence": [
+    "NDA", "CDS", "AFCAT", "INET (Indian Navy)", "Indian Coast Guard Navik", "Agniveer Army (CEE)",
+    "Agniveer Navy (SSR/MR)", "Agniveer Air Force", "Territorial Army", "BSF / CISF Head Constable",
+  ],
+  "Management, Law & Design": [
+    "CAT", "XAT", "MAT", "CMAT", "SNAP", "NMAT", "IIFT", "TISSNET",
+    "CLAT", "AILET", "LSAT India", "NID DAT", "NIFT Entrance", "UCEED", "CEED",
+  ],
+  "Commerce & Accounts": ["CA Foundation", "CA Intermediate", "CA Final", "CS Executive", "CS Professional", "CMA Foundation", "CMA Intermediate", "CMA Final"],
+  "PSU & Other Government": [
+    "DRDO MTS", "FCI Manager", "FCI Assistant Grade III", "EPFO Assistant", "ESIC UDC", "ESIC MTS",
+    "Income Tax Inspector", "Intelligence Bureau (IB ACIO)", "CAPF Assistant Commandant", "DSSSB Group B/C",
+    "NTPC Executive Trainee", "ONGC Non-Executive", "IOCL Apprentice", "AAI Junior Executive", "Coal India MT",
+  ],
+  "International & Language": ["GRE", "GMAT", "IELTS", "TOEFL", "SAT", "PTE", "DUOLINGO English Test"],
+};
+
+const EXAMS = Object.values(EXAM_CATEGORIES).flat();
+
 
 
 // Exams that have paper/stage/tier variants the user must choose from
