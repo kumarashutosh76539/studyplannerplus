@@ -927,16 +927,78 @@ const ExamSetup = () => {
                   <CardDescription className="text-xs">Select the exam you're preparing for</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  <Select value={examName} onValueChange={setExamName}>
-                    <SelectTrigger className="h-11 text-sm font-medium">
-                      <SelectValue placeholder="Select an exam..." />
-                    </SelectTrigger>
-                    <SelectContent className="max-h-60">
-                      {EXAMS.map((exam) => (
-                        <SelectItem key={exam} value={exam}>{exam}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  {/* Search */}
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      value={examSearch}
+                      onChange={(e) => setExamSearch(e.target.value)}
+                      placeholder="Search exam (e.g. UPSSSC PET, NEET)..."
+                      className="h-11 pl-9 pr-9 text-sm font-medium"
+                    />
+                    {examSearch && (
+                      <button
+                        onClick={() => setExamSearch("")}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                        aria-label="Clear search"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Category filter chips */}
+                  <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none">
+                    {["All", ...Object.keys(EXAM_CATEGORIES)].map((cat) => (
+                      <button
+                        key={cat}
+                        onClick={() => setExamCategory(cat)}
+                        className={cn(
+                          "shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all press",
+                          examCategory === cat
+                            ? "gradient-primary text-primary-foreground border-transparent"
+                            : "bg-muted/50 text-muted-foreground border-border hover:border-primary/50"
+                        )}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Results */}
+                  <div className="max-h-72 overflow-y-auto rounded-xl border border-border divide-y divide-border">
+                    {filteredExams.length === 0 && (
+                      <p className="p-4 text-center text-xs text-muted-foreground">No exam found. Try another keyword.</p>
+                    )}
+                    {filteredExams.map(([cat, list]) => (
+                      <div key={cat}>
+                        <p className="sticky top-0 z-10 bg-muted/80 backdrop-blur px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                          {cat}
+                        </p>
+                        {list.map((exam) => (
+                          <button
+                            key={exam}
+                            onClick={() => setExamName(exam)}
+                            className={cn(
+                              "w-full text-left px-3 py-2.5 text-sm font-medium transition-colors",
+                              examName === exam
+                                ? "bg-primary/10 text-primary font-bold"
+                                : "hover:bg-muted/60 text-foreground"
+                            )}
+                          >
+                            {exam}
+                          </button>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+
+                  {examName && (
+                    <p className="text-xs text-muted-foreground font-medium">
+                      Selected: <span className="text-foreground font-bold">{examName}</span>
+                    </p>
+                  )}
+
                   <Button onClick={handleNext} disabled={!examName} className="w-full h-11 gradient-primary font-bold">
                     Next →
                   </Button>
