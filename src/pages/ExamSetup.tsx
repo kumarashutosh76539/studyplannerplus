@@ -596,6 +596,17 @@ const ExamSetup = () => {
   const { toast } = useToast();
   const [step, setStep] = useState(1);
   const [examName, setExamName] = useState("");
+  const [examSearch, setExamSearch] = useState("");
+  const [examCategory, setExamCategory] = useState("All");
+
+  const filteredExams = useMemo(() => {
+    const q = examSearch.trim().toLowerCase();
+    return Object.entries(EXAM_CATEGORIES)
+      .filter(([cat]) => examCategory === "All" || cat === examCategory)
+      .map(([cat, list]) => [cat, q ? list.filter((e) => e.toLowerCase().includes(q)) : list] as [string, string[]])
+      .filter(([, list]) => list.length > 0);
+  }, [examSearch, examCategory]);
+
   const [examVariant, setExamVariant] = useState<string[]>([]);
   const [subOptionValues, setSubOptionValues] = useState<Record<string, string | string[]>>({});
   const [examDate, setExamDate] = useState<Date>();
