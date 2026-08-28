@@ -10,7 +10,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
-import { CalendarIcon, Clock, Loader2, BookOpen, Target, Languages, Home, LogOut, Heart, Layers, ChevronDown } from "lucide-react";
+import { CalendarIcon, Clock, Loader2, BookOpen, Target, Languages, Home, LogOut, Heart, Layers, ChevronDown, Search, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { format, differenceInDays } from "date-fns";
 import { cn } from "@/lib/utils";
 import { EXAM_SUB_OPTIONS, shouldShowSubOption, areSubOptionsComplete, buildSubOptionSuffix, type SubOption } from "@/config/examSubOptions";
