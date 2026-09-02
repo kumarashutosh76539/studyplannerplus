@@ -1,17 +1,18 @@
-import { useEffect, useState, useRef, lazy, Suspense } from "react";
+import { useEffect, useState, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { motion, useInView } from "framer-motion";
-import AuroraBackground from "@/components/landing/AuroraBackground";
+import EduMotifs from "@/components/landing/EduMotifs";
 import {
   GraduationCap, BookOpen, Brain, Target, Sparkles, Download,
   CheckCircle2, Clock, BarChart3, Zap, BookMarked, MessageCircle,
   Trophy, CalendarDays, ArrowRight, Star, Shield, Smartphone,
   ChevronDown, Users, TrendingUp, Lightbulb, FileText, Timer,
-  HelpCircle, Languages, UserPlus, ListChecks, Rocket, PlayCircle
+  HelpCircle, Languages, UserPlus, ListChecks, Rocket, PlayCircle, Landmark, BriefcaseBusiness
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 import {
   isIndependenceWindow,
@@ -21,8 +22,6 @@ import {
   IndependenceBanner,
 } from "@/components/landing/IndependenceTheme";
 import Seo from "@/components/Seo";
-
-const Hero3D = lazy(() => import("@/components/landing/Hero3D"));
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -122,27 +121,13 @@ const Index = () => {
     setDeferredPrompt(null);
   };
 
-  const exams = [
-    // Engineering & Science
-    "JEE Main", "JEE Advanced", "BITSAT", "VITEEE", "MHT-CET", "KCET", "COMEDK", "GATE", "ISRO", "DRDO",
-    // Medical
-    "NEET UG", "NEET PG", "AIIMS", "JIPMER", "INI CET", "ICAR AIEEA",
-    // Civil Services & State PSCs
-    "UPSC CSE", "UPSC CAPF", "BPSC", "UPPSC", "MPPSC", "RAS (RPSC)", "TNPSC", "KPSC", "MPSC", "JKPSC", "HPSC", "APSC",
-    // SSC
-    "SSC CGL", "SSC CHSL", "SSC MTS", "SSC GD", "SSC JE", "SSC Stenographer",
-    // Banking & Insurance
-    "IBPS PO", "IBPS Clerk", "SBI PO", "SBI Clerk", "RBI Grade B", "RBI Assistant", "NABARD", "LIC AAO", "EPFO",
-    // Railways
-    "RRB NTPC", "RRB Group D", "RRB JE", "RRB ALP",
-    // Teaching
-    "CTET", "UP Super TET", "UPTET", "HTET", "REET", "MP-TET", "Bihar TET", "KVS", "NVS", "DSSSB", "UGC NET",
-    // Defence & Police
-    "NDA", "CDS", "AFCAT", "Agniveer", "UP Police", "Delhi Police", "Rajasthan Police", "Bihar Police",
-    // Management & Law
-    "CAT", "XAT", "SNAP", "NMAT", "MAT", "IIFT", "CMAT", "CLAT", "AILET", "LSAT India", "AIBE",
-    // Universities & Design
-    "CUET UG", "CUET PG", "IPU CET", "NIFT", "NID", "UCEED", "CEED"
+  const examGroups: { title: string; hiTitle: string; desc: string; hiDesc: string; icon: LucideIcon; exams: string[] }[] = [
+    { title: "Engineering & Science", hiTitle: "इंजीनियरिंग और साइंस", desc: "Build concepts, solve faster", hiDesc: "कॉन्सेप्ट बनाएँ, तेज़ हल करें", icon: Brain, exams: ["JEE Main", "JEE Advanced", "BITSAT", "GATE", "VITEEE", "MHT-CET", "KCET", "COMEDK"] },
+    { title: "Medical", hiTitle: "मेडिकल", desc: "Revise deeply, test daily", hiDesc: "गहराई से रिवाइज़ करें, रोज़ टेस्ट दें", icon: BookOpen, exams: ["NEET UG", "NEET PG", "AIIMS", "JIPMER", "INI CET", "ICAR AIEEA"] },
+    { title: "Civil Services", hiTitle: "सिविल सर्विस", desc: "Make a plan for the vast syllabus", hiDesc: "बड़े सिलेबस के लिए प्लान बनाएँ", icon: Landmark, exams: ["UPSC CSE", "UPSC CAPF", "UPPSC", "BPSC", "MPPSC", "RAS (RPSC)", "TNPSC", "KPSC"] },
+    { title: "SSC & Government", hiTitle: "SSC और सरकारी नौकरी", desc: "Keep every section on track", hiDesc: "हर सेक्शन को ट्रैक पर रखें", icon: BriefcaseBusiness, exams: ["SSC CGL", "SSC CHSL", "SSC MTS", "SSC GD", "SSC JE", "UPSSSC PET", "Lekhpal", "VDO"] },
+    { title: "Banking & Railways", hiTitle: "बैंकिंग और रेलवे", desc: "Practice with accuracy and speed", hiDesc: "सटीकता और गति से अभ्यास करें", icon: BarChart3, exams: ["IBPS PO", "IBPS Clerk", "SBI PO", "RBI Grade B", "RRB NTPC", "RRB Group D", "RRB JE", "RRB ALP"] },
+    { title: "Teaching & Defence", hiTitle: "टीचिंग और डिफेंस", desc: "Prepare consistently with confidence", hiDesc: "आत्मविश्वास से लगातार तैयारी करें", icon: GraduationCap, exams: ["CTET", "UP Super TET", "REET", "KVS", "UGC NET", "NDA", "CDS", "AFCAT"] },
   ];
 
   const features = [
