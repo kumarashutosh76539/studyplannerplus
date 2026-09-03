@@ -58,8 +58,6 @@ serve(async (req) => {
       email_confirm: true,
       user_metadata: {
         full_name: otpRecord.full_name || "",
-        phone_number: otpRecord.phone_number || null,
-        date_of_birth: otpRecord.date_of_birth || null,
       },
     });
 
@@ -116,8 +114,6 @@ serve(async (req) => {
             <table width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px;">
               ${otpRecord.full_name ? `<tr><td style="padding:6px 0;font-size:13px;color:#94a3b8;width:80px;">Name</td><td style="padding:6px 0;font-size:13px;color:#1a1a2e;font-weight:600;">${otpRecord.full_name}</td></tr>` : ""}
               <tr><td style="padding:6px 0;font-size:13px;color:#94a3b8;width:80px;">Email</td><td style="padding:6px 0;font-size:13px;color:#1a1a2e;font-weight:600;">${email}</td></tr>
-              ${otpRecord.phone_number ? `<tr><td style="padding:6px 0;font-size:13px;color:#94a3b8;width:80px;">Phone</td><td style="padding:6px 0;font-size:13px;color:#1a1a2e;font-weight:600;">${otpRecord.phone_number}</td></tr>` : ""}
-              ${otpRecord.date_of_birth ? `<tr><td style="padding:6px 0;font-size:13px;color:#94a3b8;width:80px;">DOB</td><td style="padding:6px 0;font-size:13px;color:#1a1a2e;font-weight:600;">${otpRecord.date_of_birth}</td></tr>` : ""}
             </table>
           </div>
           <!-- CTA -->

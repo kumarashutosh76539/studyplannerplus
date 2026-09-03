@@ -35,7 +35,7 @@ export async function enableDailyPush(reminderHour: number): Promise<{ ok: boole
     Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
   if (permission !== "granted") return { ok: false, reason: "denied" };
 
-  const reg = await navigator.serviceWorker.getRegistration();
+  const reg = await navigator.serviceWorker.getRegistration() ?? await navigator.serviceWorker.ready;
   if (!reg) return { ok: false, reason: "no-sw" };
 
   let sub = await reg.pushManager.getSubscription();
@@ -69,7 +69,7 @@ export async function enableDailyPush(reminderHour: number): Promise<{ ok: boole
 
 /** Update the daily reminder hour for this device. */
 export async function updateReminderHour(reminderHour: number) {
-  const reg = await navigator.serviceWorker.getRegistration();
+  const reg = await navigator.serviceWorker.getRegistration() ?? await navigator.serviceWorker.ready;
   const sub = await reg?.pushManager.getSubscription();
   if (!sub) return;
   await supabase
@@ -83,7 +83,7 @@ export async function updateReminderHour(reminderHour: number) {
 
 /** Stop daily push reminders on this device. */
 export async function disableDailyPush() {
-  const reg = await navigator.serviceWorker.getRegistration();
+  const reg = await navigator.serviceWorker.getRegistration() ?? await navigator.serviceWorker.ready;
   const sub = await reg?.pushManager.getSubscription();
   if (!sub) return;
   await supabase.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
@@ -97,7 +97,7 @@ export async function disableDailyPush() {
 /** Whether this device currently has an active saved subscription. */
 export async function isDailyPushActive(): Promise<boolean> {
   if (!pushSupported() || Notification.permission !== "granted") return false;
-  const reg = await navigator.serviceWorker.getRegistration();
+  const reg = await navigator.serviceWorker.getRegistration() ?? await navigator.serviceWorker.ready;
   const sub = await reg?.pushManager.getSubscription();
   if (!sub) return false;
   const { data } = await supabase
