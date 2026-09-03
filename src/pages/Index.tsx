@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { motion, useInView } from "framer-motion";
 import EduMotifs from "@/components/landing/EduMotifs";
-import AuroraBackground from "@/components/landing/AuroraBackground";
+import AuroraBackgroundLayer from "@/components/landing/AuroraBackground";
 import Hero3D from "@/components/landing/Hero3D";
 import {
   GraduationCap, BookOpen, Brain, Target, Sparkles, Download,
@@ -219,7 +219,7 @@ const Index = () => {
 
       {/* Hero Section */}
       <section className="relative overflow-hidden min-h-[88vh] flex items-center">
-        <AuroraBackground />
+        <AuroraBackgroundLayer />
         <div className={`absolute inset-0 mix-blend-screen dark:mix-blend-normal ${festive ? "opacity-40" : "opacity-70"}`}>
           <Suspense fallback={null}>
             <Hero3D />
