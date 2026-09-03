@@ -5,16 +5,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import PasswordInput from "@/components/PasswordInput";
 import { Card, CardContent } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { useToast } from "@/hooks/use-toast";
 import PasswordStrength from "@/components/PasswordStrength";
 import { motion, AnimatePresence } from "framer-motion";
-import { LogIn, UserPlus, Phone, ArrowLeft, Mail, Lock, User, ShieldCheck, Loader2, KeyRound, CheckCircle2 } from "lucide-react";
+import { LogIn, UserPlus, ArrowLeft, Mail, Lock, User, ShieldCheck, Loader2, KeyRound, CheckCircle2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { getPendingReferralCode, clearPendingReferralCode } from "@/lib/referral";
 import Seo from "@/components/Seo";
+import { lovable } from "@/integrations/lovable";
 
 type AuthView = "login" | "signup" | "forgot" | "otp" | "reset-otp" | "new-password";
 
@@ -23,10 +23,6 @@ const Auth = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [dobDay, setDobDay] = useState("");
-  const [dobMonth, setDobMonth] = useState("");
-  const [dobYear, setDobYear] = useState("");
   const [loading, setLoading] = useState(false);
   const [otpValue, setOtpValue] = useState("");
   const [resendTimer, setResendTimer] = useState(0);
@@ -63,15 +59,10 @@ const Auth = () => {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (phoneNumber && phoneNumber.length !== 10) {
-      toast({ title: "Invalid phone number", description: "Please enter a valid 10-digit phone number.", variant: "destructive" });
-      return;
-    }
     setLoading(true);
     try {
-      const dobFormatted = dobYear && dobMonth && dobDay ? `${dobYear}-${dobMonth.padStart(2, '0')}-${dobDay.padStart(2, '0')}` : null;
       const res = await supabase.functions.invoke("send-otp", {
-        body: { email, password, fullName, phoneNumber: phoneNumber || null, dateOfBirth: dobFormatted },
+        body: { email, password, fullName },
       });
       if (res.error) throw new Error(res.error.message || "Failed to send OTP");
       if (res.data?.error) throw new Error(res.data.error);
@@ -125,9 +116,8 @@ const Auth = () => {
     if (resendTimer > 0) return;
     setLoading(true);
     try {
-      const dobFormatted = dobYear && dobMonth && dobDay ? `${dobYear}-${dobMonth.padStart(2, '0')}-${dobDay.padStart(2, '0')}` : null;
       const res = await supabase.functions.invoke("send-otp", {
-        body: { email, password, fullName, phoneNumber: phoneNumber || null, dateOfBirth: dobFormatted },
+        body: { email, password, fullName },
       });
       if (res.error) throw new Error(res.error.message || "Failed to resend OTP");
       if (res.data?.error) throw new Error(res.data.error);
@@ -136,6 +126,20 @@ const Auth = () => {
     } catch (error: any) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setLoading(true);
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) throw result.error;
+      if (!result.redirected) navigate("/dashboard");
+    } catch (error: any) {
+      toast({ title: "Google sign-in failed", description: error.message || "Please try again.", variant: "destructive" });
       setLoading(false);
     }
   };
@@ -377,57 +381,6 @@ const Auth = () => {
                           <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground stroke-[2.5]" />
                           <Input placeholder="Full name" value={fullName} onChange={(e) => setFullName(e.target.value)} required className="h-11 pl-10" />
                         </div>
-                        <label className="text-xs text-muted-foreground ml-1 mb-0.5">Date of Birth</label>
-                        <div className="flex gap-2">
-                          <Select value={dobDay} onValueChange={setDobDay}>
-                            <SelectTrigger className="h-11 flex-1">
-                              <SelectValue placeholder="Day" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {Array.from({ length: 31 }, (_, i) => (
-                                <SelectItem key={i + 1} value={String(i + 1)}>{i + 1}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <Select value={dobMonth} onValueChange={setDobMonth}>
-                            <SelectTrigger className="h-11 flex-[1.3]">
-                              <SelectValue placeholder="Month" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].map((m, i) => (
-                                <SelectItem key={i + 1} value={String(i + 1)}>{m}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <Select value={dobYear} onValueChange={setDobYear}>
-                            <SelectTrigger className="h-11 flex-1">
-                              <SelectValue placeholder="Year" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {Array.from({ length: new Date().getFullYear() - 1950 + 1 }, (_, i) => new Date().getFullYear() - i).map(y => (
-                                <SelectItem key={y} value={String(y)}>{y}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        <div className="relative">
-                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground stroke-[2.5]" />
-                          <Input
-                            placeholder="Phone number (optional, 10 digits)"
-                            value={phoneNumber}
-                            onChange={(e) => {
-                              const val = e.target.value.replace(/\D/g, "").slice(0, 10);
-                              setPhoneNumber(val);
-                            }}
-                            className="h-11 pl-10"
-                            type="tel"
-                            pattern="[0-9]{10}"
-                            maxLength={10}
-                          />
-                          {phoneNumber && phoneNumber.length > 0 && phoneNumber.length !== 10 && (
-                            <p className="text-[10px] text-destructive mt-0.5 ml-1">Enter a valid 10-digit phone number</p>
-                          )}
-                        </div>
                       </>
                     )}
                     <div className="relative">
@@ -445,6 +398,14 @@ const Auth = () => {
                       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : view === "login" ? <><LogIn className="mr-2 h-4 w-4 stroke-[2.5]" /> Sign In</> : <><UserPlus className="mr-2 h-4 w-4 stroke-[2.5]" /> Create Account</>}
                     </Button>
                   </form>
+                  <div className="relative my-4">
+                    <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-border" /></div>
+                    <div className="relative flex justify-center text-[11px] uppercase"><span className="bg-card px-2 text-muted-foreground">Or continue with</span></div>
+                  </div>
+                  <Button type="button" variant="outline" className="w-full h-11 font-bold" onClick={handleGoogleLogin} disabled={loading}>
+                    <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full border border-border text-sm font-black text-primary">G</span>
+                    Continue with Google
+                  </Button>
                 </motion.div>
               )}
             </AnimatePresence>
