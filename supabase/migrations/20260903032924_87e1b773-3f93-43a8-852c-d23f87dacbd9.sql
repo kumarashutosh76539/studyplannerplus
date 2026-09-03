@@ -1,0 +1,2 @@
+REVOKE EXECUTE ON FUNCTION public.claim_referral_by_code(text, uuid) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) FROM PUBLIC, anon, authenticated;
