@@ -1,10 +1,12 @@
-import { useEffect, useState, useRef } from "react";
+import { Suspense, useEffect, useState, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { motion, useInView } from "framer-motion";
 import EduMotifs from "@/components/landing/EduMotifs";
+import AuroraBackground from "@/components/landing/AuroraBackground";
+import Hero3D from "@/components/landing/Hero3D";
 import {
   GraduationCap, BookOpen, Brain, Target, Sparkles, Download,
   CheckCircle2, Clock, BarChart3, Zap, BookMarked, MessageCircle,
@@ -129,6 +131,7 @@ const Index = () => {
     { title: "Banking & Railways", hiTitle: "बैंकिंग और रेलवे", desc: "Practice with accuracy and speed", hiDesc: "सटीकता और गति से अभ्यास करें", icon: BarChart3, exams: ["IBPS PO", "IBPS Clerk", "SBI PO", "RBI Grade B", "RRB NTPC", "RRB Group D", "RRB JE", "RRB ALP"] },
     { title: "Teaching & Defence", hiTitle: "टीचिंग और डिफेंस", desc: "Prepare consistently with confidence", hiDesc: "आत्मविश्वास से लगातार तैयारी करें", icon: GraduationCap, exams: ["CTET", "UP Super TET", "REET", "KVS", "UGC NET", "NDA", "CDS", "AFCAT"] },
   ];
+  const exams = examGroups.flatMap((group) => group.exams);
 
   const features = [
     { icon: Brain, title: "AI-Powered Syllabus", desc: "Auto-generates your complete exam syllabus with subject-wise breakdown using AI", color: "text-primary" },
