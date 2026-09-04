@@ -7,11 +7,30 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { format, differenceInHours } from "date-fns";
-import { CheckCircle2, XCircle, RefreshCw, BookCheck, Loader2, Trophy, ChevronDown, ChevronRight, Info, Sparkles, Save, Check, Clock, BookOpen, ArrowLeft } from "lucide-react";
+import {
+  CheckCircle2,
+  XCircle,
+  RefreshCw,
+  BookCheck,
+  Loader2,
+  Trophy,
+  ChevronDown,
+  ChevronRight,
+  Info,
+  Sparkles,
+  Save,
+  Check,
+  Clock,
+  BookOpen,
+  ArrowLeft,
+  Timer,
+  Star,
+} from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import DailyQuiz from "@/components/DailyQuiz";
 import MockTest from "@/components/MockTest";
 import BookmarkButton from "@/components/BookmarkButton";
+import StudyTimer from "@/components/StudyTimer";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -20,6 +39,7 @@ import { normalizeMath } from "@/lib/normalizeMath";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { fetchCachedMaterial } from "@/lib/materialCache";
+import { studyDataService } from "@/services/studyDataService";
 
 const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
 const REST_DAY_CONTAINS = /(विश्राम|आराम\s*दिन|छुट्टी|no\s*study)/i;
@@ -115,6 +135,8 @@ const TodayProgress = () => {
   const [materialSaving, setMaterialSaving] = useState(false);
   const [materialSaved, setMaterialSaved] = useState(false);
   const [materialActiveTasks, setMaterialActiveTasks] = useState<DailyTask[]>([]);
+  const [showTimer, setShowTimer] = useState(false);
+  const [timerTopic, setTimerTopic] = useState<string | undefined>(undefined);
 
   const today = format(new Date(), "yyyy-MM-dd");
 
@@ -123,78 +145,70 @@ const TodayProgress = () => {
   }, [user]);
 
   const fetchTodayTasks = async () => {
-    if (!user) return;
-    // Fetch today's tasks
-    const { data } = await supabase
-      .from("daily_tasks")
-      .select("*")
-      .eq("user_id", user.id)
-      .eq("task_date", today)
-      .order("created_at", { ascending: true });
-    const taskList = (data || []) as DailyTask[];
-    setTasks(taskList);
-
-    // Fetch missed tasks (past pending/failed, not rest days)
-    const { data: missed } = await supabase
-      .from("daily_tasks")
-      .select("*")
-      .eq("user_id", user.id)
-      .lt("task_date", today)
-      .in("status", ["pending", "failed"])
-      .order("task_date", { ascending: false });
-    const missedList = (missed || []).filter(t => !isRestDay(t.topic) && !isSpecialDay(t.topic)) as DailyTask[];
-    setMissedTasks(missedList);
-
-    // Fetch upcoming tasks (next 14 days, pending, not special)
-    const { data: upcoming } = await supabase
-      .from("daily_tasks")
-      .select("*")
-      .eq("user_id", user.id)
-      .gt("task_date", today)
-      .eq("status", "pending")
-      .order("task_date", { ascending: true })
-      .limit(30);
-    const upcomingList = (upcoming || []).filter(t => !isRestDay(t.topic) && !isSpecialDay(t.topic)) as DailyTask[];
-    setUpcomingTasks(upcomingList);
-
-    // Collect all exam IDs from all lists
-    const allTasks = [...taskList, ...missedList, ...upcomingList];
-    if (allTasks.length > 0) {
-      const examIds = [...new Set(allTasks.map((t) => t.exam_id))];
-      const { data: exams } = await supabase
-        .from("exams")
-        .select("id, exam_name, syllabus, medium, exam_date")
-        .in("id", examIds);
-
-      const map: Record<string, SubtopicInfo> = {};
-      const mediums: Record<string, string> = {};
-      const names: Record<string, string> = {};
-      const datesMap: Record<string, string> = {};
-      allTasks.forEach((task) => {
-        const exam = exams?.find((e) => e.id === task.exam_id);
-        if (exam) {
-          mediums[task.exam_id] = exam.medium || "english";
-          names[task.exam_id] = exam.exam_name;
-          datesMap[task.exam_id] = exam.exam_date;
-          if (exam.syllabus) {
-            const syllabus = exam.syllabus as { subjects?: { name: string; topics: { name: string; subtopics?: string[] }[] }[] };
-            syllabus.subjects?.forEach((subject) => {
-              subject.topics.forEach((topic) => {
-                if (topic.name === task.topic && topic.subtopics?.length) {
-                  map[task.id] = { subtopics: topic.subtopics };
-                }
-              });
-            });
-          }
-        }
-      });
-      setSubtopicMap(map);
-      setExamMediums(mediums);
-      setExamNames(names);
-      setExamDates(datesMap);
+    if (!user) {
+      setLoading(false);
+      return;
     }
+    setLoading(true);
+    try {
+      // Fetch all tasks for the user using resilient service
+      const allUserTasks = await studyDataService.getAllUserTasks(user.id);
+      const castedAll = allUserTasks as unknown as DailyTask[];
 
-    setLoading(false);
+      // Filter today's tasks
+      const taskList = castedAll.filter(t => t.task_date === today);
+      setTasks(taskList);
+
+      // Fetch missed tasks (past pending/failed, not rest days)
+      const missedList = castedAll
+        .filter(t => t.task_date < today && (t.status === "pending" || t.status === "failed") && !isRestDay(t.topic) && !isSpecialDay(t.topic))
+        .sort((a, b) => b.task_date.localeCompare(a.task_date));
+      setMissedTasks(missedList);
+
+      // Fetch upcoming tasks (next 14-30 days, pending, not special)
+      const upcomingList = castedAll
+        .filter(t => t.task_date > today && t.status === "pending" && !isRestDay(t.topic) && !isSpecialDay(t.topic))
+        .sort((a, b) => a.task_date.localeCompare(b.task_date))
+        .slice(0, 30);
+      setUpcomingTasks(upcomingList);
+
+      // Collect all exam IDs from all lists
+      const activeTasks = [...taskList, ...missedList, ...upcomingList];
+      if (activeTasks.length > 0) {
+        const exams = await studyDataService.getExams(user.id);
+        const map: Record<string, SubtopicInfo> = {};
+        const mediums: Record<string, string> = {};
+        const names: Record<string, string> = {};
+        const datesMap: Record<string, string> = {};
+
+        activeTasks.forEach((task) => {
+          const exam = exams?.find((e) => e.id === task.exam_id);
+          if (exam) {
+            mediums[task.exam_id] = exam.medium || "english";
+            names[task.exam_id] = exam.exam_name;
+            datesMap[task.exam_id] = exam.exam_date;
+            if (exam.syllabus) {
+              const syllabus = exam.syllabus as { subjects?: { name: string; topics: { name: string; subtopics?: string[] }[] }[] };
+              syllabus.subjects?.forEach((subject) => {
+                subject.topics?.forEach((topic) => {
+                  if (topic.name === task.topic && topic.subtopics?.length) {
+                    map[task.id] = { subtopics: topic.subtopics };
+                  }
+                });
+              });
+            }
+          }
+        });
+        setSubtopicMap(map);
+        setExamMediums(mediums);
+        setExamNames(names);
+        setExamDates(datesMap);
+      }
+    } catch (err) {
+      console.error("fetchTodayTasks error:", err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const rescheduleTask = async (task: DailyTask) => {
@@ -241,12 +255,12 @@ const TodayProgress = () => {
 
       const bestDate = dates.reduce((best, d) => counts[d] < counts[best] ? d : best, dates[0]);
 
-      await supabase.from("daily_tasks").update({
+      await studyDataService.updateTask(user.id, task.id, {
         task_date: bestDate,
         status: "pending",
         failed_at: null,
         quiz_score: null,
-      }).eq("id", task.id);
+      });
 
       toast({ title: `Rescheduled to ${format(new Date(bestDate + "T00:00:00"), "MMM d")} 📅` });
       setMissedTasks(prev => prev.filter(t => t.id !== task.id));
@@ -303,10 +317,12 @@ const TodayProgress = () => {
 
   const handleQuizComplete = async (taskId: string, score: number, passed: boolean) => {
     if (passed) {
-      await supabase.from("daily_tasks").update({
-        status: "completed", quiz_score: score,
-        completed_at: new Date().toISOString(), failed_at: null,
-      }).eq("id", taskId);
+      await studyDataService.updateTask(user.id, taskId, {
+        status: "completed",
+        quiz_score: score,
+        completed_at: new Date().toISOString(),
+        failed_at: null,
+      });
       toast({ title: `Great job! 🎉`, description: `You scored ${score}%!` });
       
       // Check if all tasks are now completed → create pending mock test
@@ -328,15 +344,17 @@ const TodayProgress = () => {
         const expiresStr = expiresAt.toISOString().split("T")[0];
 
         for (const [examId, info] of examGroups) {
-          await supabase.from("pending_mock_tests" as any).upsert({
-            user_id: user.id,
-            exam_id: examId,
-            task_date: today,
-            topics: info.topics,
-            subjects: info.subjects,
-            status: "pending",
-            expires_at: expiresStr,
-          } as any, { onConflict: "user_id,exam_id,task_date" });
+          try {
+            await supabase.from("pending_mock_tests" as any).upsert({
+              user_id: user.id,
+              exam_id: examId,
+              task_date: today,
+              topics: info.topics,
+              subjects: info.subjects,
+              status: "pending",
+              expires_at: expiresStr,
+            } as any, { onConflict: "user_id,exam_id,task_date" });
+          } catch {}
         }
       }
 
@@ -344,16 +362,18 @@ const TodayProgress = () => {
       if (!isMockTestTakenToday()) {
         const task = tasks.find(t => t.id === taskId);
         if (task) {
-          const { data: exam } = await supabase.from("exams").select("exam_name").eq("id", task.exam_id).single();
+          const exams = await studyDataService.getExams(user.id);
+          const exam = exams.find(e => e.id === task.exam_id);
           setMockTestExamInfo({ examId: task.exam_id, examName: exam?.exam_name || "Exam" });
           setPendingMockTestAfterQuiz(true);
         }
       }
     } else {
-      await supabase.from("daily_tasks").update({
-        status: "failed", quiz_score: score,
+      await studyDataService.updateTask(user.id, taskId, {
+        status: "failed",
+        quiz_score: score,
         failed_at: new Date().toISOString(),
-      }).eq("id", taskId);
+      });
       toast({ title: `Score: ${score}% ⚠️`, description: "Re-study this topic. Retry after 15 minutes.", variant: "destructive" });
     }
     setQuizTask(null);
@@ -964,6 +984,39 @@ const TodayProgress = () => {
         </CardContent>
       </Card>
 
+      {/* Focus Study Timer */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between px-1">
+          <p className="text-xs font-display font-bold flex items-center gap-1.5 text-muted-foreground">
+            <Timer className="h-3.5 w-3.5 text-primary" /> {t("Focus Study Timer", "फोकस अध्ययन टाइमर")}
+          </p>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowTimer(!showTimer)}
+            className="h-7 px-2 text-xs gap-1 text-primary"
+            id="btn-toggle-today-timer"
+          >
+            {showTimer ? t("Hide Timer", "टाइमर छिपाएँ") : t("Open Timer", "टाइमर खोलें")}
+          </Button>
+        </div>
+
+        {showTimer && (
+          <div id="today-focus-timer">
+            <StudyTimer
+              examId={tasks[0]?.exam_id}
+              examName={tasks[0] ? examNames[tasks[0].exam_id] : undefined}
+              topic={timerTopic}
+              availableTasks={tasks}
+              onStartQuiz={(quizTopic) => {
+                const found = tasks.find((t) => t.topic === quizTopic);
+                if (found) setQuizTask(found);
+              }}
+            />
+          </div>
+        )}
+      </div>
+
       {tasks.length === 0 ? (
         <Card className="border-0 shadow-lg">
           <CardContent className="p-8 text-center">
@@ -1016,6 +1069,28 @@ const TodayProgress = () => {
                         {examNames[task.exam_id] && !rest && (
                           <span className="text-[10px] bg-secondary/10 text-secondary px-2 py-0.5 rounded-full font-bold">{examNames[task.exam_id]}</span>
                         )}
+                        {/* Topic Confidence Badge */}
+                        {(() => {
+                          if (!user || rest) return null;
+                          const conf = studyDataService.getTopicConfidence(user.id, task.topic);
+                          if (!conf) return null;
+                          return (
+                            <span
+                              className={cn(
+                                "text-[10px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1 border",
+                                conf.rating >= 4
+                                  ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                                  : conf.rating === 3
+                                  ? "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border-yellow-500/20"
+                                  : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
+                              )}
+                              title={`Confidence: ${conf.rating}/5 (${conf.level})`}
+                            >
+                              <Star className="h-2.5 w-2.5 fill-current" />
+                              {conf.rating}/5
+                            </span>
+                          );
+                        })()}
                       </div>
                       <p
                         className={cn(
@@ -1049,6 +1124,19 @@ const TodayProgress = () => {
                               onClick={() => generateStudyMaterialForTask(task)}
                             >
                               <BookOpen className="h-3 w-3 text-primary" /> {t("Material", "सामग्री")}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-7 text-[10px] gap-1 border-border text-foreground hover:text-primary hover:border-primary/40"
+                              onClick={() => {
+                                setTimerTopic(task.topic);
+                                setShowTimer(true);
+                                document.getElementById("today-focus-timer")?.scrollIntoView({ behavior: "smooth" });
+                              }}
+                              title={t("Study with Focus Timer", "फोकस टाइमर के साथ अध्ययन करें")}
+                            >
+                              <Timer className="h-3 w-3 text-primary" /> {t("Timer", "टाइमर")}
                             </Button>
                           </div>
                         </>

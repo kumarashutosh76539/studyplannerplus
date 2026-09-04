@@ -65,35 +65,57 @@ const NotificationBell = () => {
 
   // Track known notification IDs to detect truly new ones
   const knownIdsRef = useRef<Set<string>>(new Set());
+  const fetchNotificationsRef = useRef(fetchNotifications);
+  fetchNotificationsRef.current = fetchNotifications;
 
   // Initialize known IDs after first fetch
   useEffect(() => {
-    knownIdsRef.current = new Set(notifications.map(n => n.id));
-  }, [notifications.length === 0]); // only on first load
+    if (notifications.length > 0 && knownIdsRef.current.size === 0) {
+      knownIdsRef.current = new Set(notifications.map(n => n.id));
+    }
+  }, [notifications]);
 
   // Realtime subscription - send push for new admin notifications.
   // SECURITY: subscribe with server-side filters so other users' targeted
   // notifications are never broadcast to this client.
   useEffect(() => {
-    if (!user) return;
-    const handler = (payload: any) => {
-      const newNotif = payload.new as Notification & { user_id?: string | null; is_broadcast?: boolean };
-      if (newNotif && !knownIdsRef.current.has(newNotif.id)) {
-        const isForMe = newNotif.is_broadcast || newNotif.user_id === user.id;
-        if (isForMe) {
-          sendNotification(newNotif.title, newNotif.message, `admin-${newNotif.id}`);
+    if (!user?.id) return;
+    const channelName = `notifications-${user.id}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+
+    try {
+      const handler = (payload: any) => {
+        const newNotif = payload.new as Notification & { user_id?: string | null; is_broadcast?: boolean };
+        if (newNotif && !knownIdsRef.current.has(newNotif.id)) {
+          const isForMe = newNotif.is_broadcast || newNotif.user_id === user.id;
+          if (isForMe) {
+            sendNotification(newNotif.title, newNotif.message, `admin-${newNotif.id}`);
+          }
+          knownIdsRef.current.add(newNotif.id);
         }
-        knownIdsRef.current.add(newNotif.id);
+        fetchNotificationsRef.current();
+      };
+
+      channel = supabase
+        .channel(channelName)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` }, handler)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: "is_broadcast=eq.true" }, handler);
+
+      channel.subscribe((status) => {
+        if (status === "CHANNEL_ERROR") {
+          console.warn("Realtime notification channel subscription warning");
+        }
+      });
+    } catch (err) {
+      console.warn("Failed to subscribe to realtime notifications:", err);
+    }
+
+    return () => {
+      if (channel) {
+        supabase.removeChannel(channel);
       }
-      fetchNotifications();
     };
-    const channel = supabase
-      .channel(`notifications-realtime-${user.id}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` }, handler)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: "is_broadcast=eq.true" }, handler)
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
-  }, [fetchNotifications, user]);
+  }, [user?.id]);
 
   const unreadCount = notifications.filter((n) => !readIds.has(n.id)).length;
 

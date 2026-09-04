@@ -45,6 +45,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setSession(restored);
       setUser(restored?.user ?? null);
       setIsReady(true);
+    }).catch(() => {
+      setIsReady(true);
     });
 
     return () => subscription.unsubscribe();

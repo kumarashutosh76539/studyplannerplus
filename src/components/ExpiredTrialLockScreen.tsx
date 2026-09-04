@@ -32,56 +32,64 @@ const ExpiredTrialLockScreen = ({ pendingPayment = false }: { pendingPayment?: b
   const [secondsLeft, setSecondsLeft] = useState(24 * 60 * 60);
 
   useEffect(() => {
-    if (!user) return;
-    (async () => {
-      const today = new Date().toISOString().slice(0, 10);
-
-      const [{ data: done }, { data: upc }, { data: allTasks }] = await Promise.all([
-        supabase
-          .from("daily_tasks")
-          .select("topic,subject,task_date")
-          .eq("user_id", user.id)
-          .eq("status", "completed")
-          .order("task_date", { ascending: false })
-          .limit(10),
-        supabase
-          .from("daily_tasks")
-          .select("topic,subject,task_date")
-          .eq("user_id", user.id)
-          .neq("status", "completed")
-          .gte("task_date", today)
-          .order("task_date", { ascending: true })
-          .limit(8),
-        supabase
-          .from("daily_tasks")
-          .select("status,task_date")
-          .eq("user_id", user.id),
-      ]);
-
-      setCompleted(done || []);
-      setUpcoming(upc || []);
-
-      const total = allTasks?.length || 0;
-      const doneCount = (allTasks || []).filter((t: any) => t.status === "completed").length;
-      setTotalTopics(total);
-      setCompletedCount(doneCount);
-
-      // streak: count distinct consecutive completed dates ending today/yesterday
-      const dates = Array.from(
-        new Set((allTasks || []).filter((t: any) => t.status === "completed").map((t: any) => t.task_date))
-      ).sort()
-        .reverse();
-      let s = 0;
-      let cur = new Date();
-      for (const d of dates) {
-        const diff = Math.floor((cur.getTime() - new Date(d).getTime()) / 86400000);
-        if (diff <= s + 1) {
-          s++;
-          cur = new Date(d);
-        } else break;
-      }
-      setStreak(s);
+    if (!user) {
       setLoading(false);
+      return;
+    }
+    (async () => {
+      try {
+        const today = new Date().toISOString().slice(0, 10);
+
+        const [{ data: done }, { data: upc }, { data: allTasks }] = await Promise.all([
+          supabase
+            .from("daily_tasks")
+            .select("topic,subject,task_date")
+            .eq("user_id", user.id)
+            .eq("status", "completed")
+            .order("task_date", { ascending: false })
+            .limit(10).catch(() => ({ data: [] })),
+          supabase
+            .from("daily_tasks")
+            .select("topic,subject,task_date")
+            .eq("user_id", user.id)
+            .neq("status", "completed")
+            .gte("task_date", today)
+            .order("task_date", { ascending: true })
+            .limit(8).catch(() => ({ data: [] })),
+          supabase
+            .from("daily_tasks")
+            .select("status,task_date")
+            .eq("user_id", user.id).catch(() => ({ data: [] })),
+        ]);
+
+        setCompleted(done || []);
+        setUpcoming(upc || []);
+
+        const total = allTasks?.length || 0;
+        const doneCount = (allTasks || []).filter((t: any) => t.status === "completed").length;
+        setTotalTopics(total);
+        setCompletedCount(doneCount);
+
+        // streak: count distinct consecutive completed dates ending today/yesterday
+        const dates = Array.from(
+          new Set((allTasks || []).filter((t: any) => t.status === "completed").map((t: any) => t.task_date))
+        ).sort()
+          .reverse();
+        let s = 0;
+        let cur = new Date();
+        for (const d of dates) {
+          const diff = Math.floor((cur.getTime() - new Date(d).getTime()) / 86400000);
+          if (diff <= s + 1) {
+            s++;
+            cur = new Date(d);
+          } else break;
+        }
+        setStreak(s);
+      } catch (e) {
+        console.warn(e);
+      } finally {
+        setLoading(false);
+      }
     })();
   }, [user]);
 

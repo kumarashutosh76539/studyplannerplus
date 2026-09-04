@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
+import { studyDataService } from "@/services/studyDataService";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,34 +64,36 @@ const StudyHistory = () => {
   }, [user]);
 
   const fetchHistory = async () => {
-    if (!user) return;
-    setLoading(true);
-    const { data } = await supabase
-      .from("daily_tasks")
-      .select("id, exam_id, task_date, topic, subject, quiz_score")
-      .eq("user_id", user.id)
-      .eq("status", "completed")
-      .order("task_date", { ascending: false });
-
-    const list = (data || []) as CompletedTask[];
-    setTasks(list);
-
-    const examIds = [...new Set(list.map((x) => x.exam_id))];
-    if (examIds.length) {
-      const { data: exams } = await supabase
-        .from("exams")
-        .select("id, exam_name, medium")
-        .in("id", examIds);
-      const names: Record<string, string> = {};
-      const mediums: Record<string, string> = {};
-      (exams || []).forEach((e: any) => {
-        names[e.id] = e.exam_name;
-        mediums[e.id] = e.medium || "english";
-      });
-      setExamNames(names);
-      setExamMediums(mediums);
+    if (!user) {
+      setLoading(false);
+      return;
     }
-    setLoading(false);
+    setLoading(true);
+    try {
+      const allTasks = await studyDataService.getAllUserTasks(user.id);
+      const list = allTasks
+        .filter((t) => t.status === "completed")
+        .sort((a, b) => b.task_date.localeCompare(a.task_date)) as unknown as CompletedTask[];
+
+      setTasks(list);
+
+      const examIds = [...new Set(list.map((x) => x.exam_id))];
+      if (examIds.length) {
+        const exams = await studyDataService.getExams(user.id);
+        const names: Record<string, string> = {};
+        const mediums: Record<string, string> = {};
+        exams.forEach((e: any) => {
+          names[e.id] = e.exam_name;
+          mediums[e.id] = e.medium || "english";
+        });
+        setExamNames(names);
+        setExamMediums(mediums);
+      }
+    } catch (e) {
+      console.warn("fetchHistory error:", e);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const filtered = useMemo(() => {

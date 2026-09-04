@@ -1,0 +1,6 @@
+{
+  "name": "StudyPlanner+",
+  "description": "AI-powered, bilingual study planner for Indian competitive exams including JEE, NEET, UPSC, SSC, Banking, Railways and more.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

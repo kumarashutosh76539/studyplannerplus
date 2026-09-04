@@ -4,6 +4,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import AppSidebar from "@/components/AppSidebar";
 import BottomNav from "@/components/BottomNav";
 import NotificationBell from "@/components/NotificationBell";
+import ErrorBoundary from "@/components/ErrorBoundary";
 import { Menu, Crown, AlertTriangle, Clock } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useNotificationChecker } from "@/hooks/useNotifications";
@@ -31,7 +32,9 @@ const MobileHeader = () => {
           </span>
         </div>
       </div>
-      <NotificationBell />
+      <ErrorBoundary fallback={null}>
+        <NotificationBell />
+      </ErrorBoundary>
     </header>
   );
 };
@@ -133,7 +136,9 @@ const AppLayoutInner = ({ children }: { children: React.ReactNode }) => {
               </span>
             </div>
           </div>
-          <NotificationBell />
+          <ErrorBoundary fallback={null}>
+            <NotificationBell />
+          </ErrorBoundary>
         </header>
         <MobileHeader />
         <PremiumBanner />

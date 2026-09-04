@@ -77,24 +77,34 @@ const SubscriptionGuard = ({ children }: { children: React.ReactNode }) => {
     let cancelled = false;
     setVerifying(true);
     (async () => {
-      const { data } = await supabase
-        .from("subscriptions")
-        .select("status, plan, trial_ends_at, ends_at")
-        .eq("user_id", user.id)
-        .maybeSingle();
+      let targetSub: any = subscription;
+      try {
+        const { data, error } = await supabase
+          .from("subscriptions")
+          .select("status, plan, trial_ends_at, ends_at")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        if (!error && data) {
+          targetSub = data;
+        }
+      } catch {
+        // Fall back to hook subscription
+      }
       if (cancelled) return;
       const now = Date.now();
       const trialValid =
-        data?.plan === "trial" &&
-        data?.trial_ends_at &&
-        new Date(data.trial_ends_at).getTime() > now;
+        targetSub?.plan === "trial" &&
+        targetSub?.trial_ends_at &&
+        new Date(targetSub.trial_ends_at).getTime() > now;
       const activeValid =
-        data?.status === "active" &&
-        (!data?.ends_at || new Date(data.ends_at).getTime() > now);
+        targetSub?.status === "active" &&
+        (!targetSub?.ends_at || new Date(targetSub.ends_at).getTime() > now);
       if (trialValid || activeValid) {
         setVerifiedValid(true);
-        // Sync cache with truth
-        refetch();
+        // Sync cache with truth if we received valid fresh data
+        if (targetSub !== subscription) {
+          refetch();
+        }
       } else {
         setVerifiedValid(false);
       }

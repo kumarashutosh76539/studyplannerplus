@@ -14,6 +14,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import MobileBackHandler from "@/components/MobileBackHandler";
 import AppLayout from "@/components/AppLayout";
 import SubscriptionGuard from "@/components/SubscriptionGuard";
+import ErrorBoundary from "@/components/ErrorBoundary";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import ExamSetup from "./pages/ExamSetup";
@@ -96,45 +97,47 @@ const App = () => (
             <ScrollToTop />
             <MobileBackHandler />
             <PageViewTracker />
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/setup" element={<ProtectedRoute><ExamSetup /></ProtectedRoute>} />
-              <Route path="/dashboard" element={<ProtectedWithLayout><Dashboard /></ProtectedWithLayout>} />
-              <Route path="/my-exams" element={<ProtectedWithLayout><MyExams /></ProtectedWithLayout>} />
-              <Route path="/today" element={<ProtectedWithLayout><TodayProgress /></ProtectedWithLayout>} />
-              <Route path="/profile" element={<ProtectedWithLayout><Profile /></ProtectedWithLayout>} />
-              <Route path="/bookmarks" element={<ProtectedWithLayout><Bookmarks /></ProtectedWithLayout>} />
-              <Route path="/history" element={<ProtectedWithLayout><StudyHistory /></ProtectedWithLayout>} />
-              <Route path="/stats" element={<ProtectedWithLayout><Stats /></ProtectedWithLayout>} />
-              <Route path="/mock-test" element={<ProtectedWithLayout><MockTestPage /></ProtectedWithLayout>} />
-              <Route path="/flashcards" element={<ProtectedWithLayout><Flashcards /></ProtectedWithLayout>} />
-              <Route path="/doubt-solver" element={<ProtectedWithLayout><DoubtSolver /></ProtectedWithLayout>} />
-              <Route path="/premium" element={<ProtectedWithLayout><Premium /></ProtectedWithLayout>} />
-              <Route path="/premium/history" element={<ProtectedWithLayout><PremiumHistory /></ProtectedWithLayout>} />
-              <Route path="/referrals" element={<ProtectedWithLayout><Referrals /></ProtectedWithLayout>} />
-              {/* Public pages - no auth required */}
-              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-              <Route path="/terms" element={<Terms />} />
-              <Route path="/refund-policy" element={<RefundPolicy />} />
-              <Route path="/faq" element={<FAQ />} />
-              <Route path="/contact" element={<ContactUs />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/press" element={<PressKit />} />
-              <Route path="/how-to-use" element={<HowToUse />} />
-              {/* Admin Routes */}
-              <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
-              <Route path="/admin/users" element={<AdminRoute><AdminUsers /></AdminRoute>} />
-              <Route path="/admin/syllabi" element={<AdminRoute><AdminSyllabi /></AdminRoute>} />
-              <Route path="/admin/exams" element={<AdminRoute><AdminExams /></AdminRoute>} />
-              <Route path="/admin/notifications" element={<AdminRoute><AdminNotifications /></AdminRoute>} />
-              <Route path="/admin/analytics" element={<AdminRoute><AdminAnalytics /></AdminRoute>} />
-              <Route path="/admin/payments" element={<AdminRoute><AdminPayments /></AdminRoute>} />
-              <Route path="/admin/visitors" element={<AdminRoute><AdminVisitors /></AdminRoute>} />
-              <Route path="/admin/guard-audit" element={<AdminRoute><AdminGuardAudit /></AdminRoute>} />
-              <Route path="/admin/ai-usage" element={<AdminRoute><AdminAIUsage /></AdminRoute>} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            <ErrorBoundary>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/auth" element={<Auth />} />
+                <Route path="/setup" element={<ProtectedRoute><ExamSetup /></ProtectedRoute>} />
+                <Route path="/dashboard" element={<ProtectedWithLayout><Dashboard /></ProtectedWithLayout>} />
+                <Route path="/my-exams" element={<ProtectedWithLayout><MyExams /></ProtectedWithLayout>} />
+                <Route path="/today" element={<ProtectedWithLayout><TodayProgress /></ProtectedWithLayout>} />
+                <Route path="/profile" element={<ProtectedWithLayout><Profile /></ProtectedWithLayout>} />
+                <Route path="/bookmarks" element={<ProtectedWithLayout><Bookmarks /></ProtectedWithLayout>} />
+                <Route path="/history" element={<ProtectedWithLayout><StudyHistory /></ProtectedWithLayout>} />
+                <Route path="/stats" element={<ProtectedWithLayout><Stats /></ProtectedWithLayout>} />
+                <Route path="/mock-test" element={<ProtectedWithLayout><MockTestPage /></ProtectedWithLayout>} />
+                <Route path="/flashcards" element={<ProtectedWithLayout><Flashcards /></ProtectedWithLayout>} />
+                <Route path="/doubt-solver" element={<ProtectedWithLayout><DoubtSolver /></ProtectedWithLayout>} />
+                <Route path="/premium" element={<ProtectedWithLayout><Premium /></ProtectedWithLayout>} />
+                <Route path="/premium/history" element={<ProtectedWithLayout><PremiumHistory /></ProtectedWithLayout>} />
+                <Route path="/referrals" element={<ProtectedWithLayout><Referrals /></ProtectedWithLayout>} />
+                {/* Public pages - no auth required */}
+                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                <Route path="/terms" element={<Terms />} />
+                <Route path="/refund-policy" element={<RefundPolicy />} />
+                <Route path="/faq" element={<FAQ />} />
+                <Route path="/contact" element={<ContactUs />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/press" element={<PressKit />} />
+                <Route path="/how-to-use" element={<HowToUse />} />
+                {/* Admin Routes */}
+                <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+                <Route path="/admin/users" element={<AdminRoute><AdminUsers /></AdminRoute>} />
+                <Route path="/admin/syllabi" element={<AdminRoute><AdminSyllabi /></AdminRoute>} />
+                <Route path="/admin/exams" element={<AdminRoute><AdminExams /></AdminRoute>} />
+                <Route path="/admin/notifications" element={<AdminRoute><AdminNotifications /></AdminRoute>} />
+                <Route path="/admin/analytics" element={<AdminRoute><AdminAnalytics /></AdminRoute>} />
+                <Route path="/admin/payments" element={<AdminRoute><AdminPayments /></AdminRoute>} />
+                <Route path="/admin/visitors" element={<AdminRoute><AdminVisitors /></AdminRoute>} />
+                <Route path="/admin/guard-audit" element={<AdminRoute><AdminGuardAudit /></AdminRoute>} />
+                <Route path="/admin/ai-usage" element={<AdminRoute><AdminAIUsage /></AdminRoute>} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </ErrorBoundary>
             <InstallPWA />
             <InstallRequiredModal />
             <PWAUpdatePrompt />

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { studyDataService } from "@/services/studyDataService";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, TrendingDown, ArrowRight } from "lucide-react";
@@ -21,13 +22,14 @@ const WeakTopicsWidget = ({ examId }: { examId: string }) => {
   useEffect(() => {
     if (!user || !examId) return;
     const fetch = async () => {
-      const [{ data: tasks }, { data: quizzes }] = await Promise.all([
-        supabase.from("daily_tasks").select("id, topic, subject, quiz_score, status")
-          .eq("exam_id", examId),
-        supabase.from("quiz_results").select("task_id, score, total")
-          .eq("user_id", user.id),
-      ]);
-      if (!tasks) return;
+      try {
+        const [tasks, quizzesRes] = await Promise.all([
+          studyDataService.getTasks(user.id, examId),
+          supabase.from("quiz_results").select("task_id, score, total")
+            .eq("user_id", user.id).catch(() => ({ data: [] })),
+        ]);
+        if (!tasks || !tasks.length) return;
+        const quizzes = (quizzesRes as any)?.data || [];
 
       const taskIds = new Set(tasks.map(t => t.id));
       const relevantQuizzes = (quizzes || []).filter(q => taskIds.has(q.task_id));
@@ -51,7 +53,27 @@ const WeakTopicsWidget = ({ examId }: { examId: string }) => {
         const avg = v.scores.length > 0 ? Math.round(v.scores.reduce((a, b) => a + b, 0) / v.scores.length) : -1;
         if (avg >= 0 && avg < 50) weak.push({ topic: v.topic, subject: v.subject, avgScore: avg });
       });
+
+      // Factor in low confidence ratings from study sessions
+      const confidences = studyDataService.getAllTopicConfidences(user.id);
+      Object.values(confidences).forEach(conf => {
+        if (conf.rating <= 2) {
+          const alreadyAdded = weak.some(w => w.topic.toLowerCase() === conf.topic.toLowerCase());
+          if (!alreadyAdded) {
+            const matchTask = tasks.find(t => t.topic.toLowerCase() === conf.topic.toLowerCase());
+            weak.push({
+              topic: conf.topic,
+              subject: conf.subject || matchTask?.subject || "General",
+              avgScore: Math.round((conf.rating / 5) * 100),
+            });
+          }
+        }
+      });
+
       setWeakTopics(weak.sort((a, b) => a.avgScore - b.avgScore).slice(0, 5));
+      } catch (e) {
+        console.warn("WeakTopicsWidget fetch error:", e);
+      }
     };
     fetch();
   }, [user, examId]);

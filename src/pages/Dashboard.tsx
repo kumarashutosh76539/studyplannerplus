@@ -27,6 +27,7 @@ import WeeklyStats from "@/components/WeeklyStats";
 import StudyTimer from "@/components/StudyTimer";
 import BookmarkButton from "@/components/BookmarkButton";
 import WeakTopicsWidget from "@/components/WeakTopicsWidget";
+import { studyDataService } from "@/services/studyDataService";
 
 interface DailyTask {
   id: string;
@@ -81,42 +82,60 @@ const Dashboard = () => {
 
   const fetchProfile = async () => {
     if (!user) return;
-    const { data } = await supabase.from("profiles").select("full_name").eq("user_id", user.id).single();
-    setProfileName(data?.full_name || user.email?.split("@")[0] || "Student");
+    try {
+      const { data } = await supabase.from("profiles").select("full_name").eq("user_id", user.id).single();
+      setProfileName(data?.full_name || user.email?.split("@")[0] || "Student");
+    } catch {
+      setProfileName(user.email?.split("@")[0] || "Student");
+    }
   };
 
   const fetchExams = async () => {
-    if (!user) return;
+    if (!user) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
-    const { data } = await supabase
-      .from("exams").select("*").eq("user_id", user.id)
-      .order("created_at", { ascending: false });
+    try {
+      const examList = await studyDataService.getExams(user.id);
+      if (!examList?.length) {
+        navigate("/setup");
+        return;
+      }
 
-    if (!data?.length) { navigate("/setup"); return; }
-
-    setExams(data as Exam[]);
-    const examId = selectedExamId || data[0].id;
-    setSelectedExamId(examId);
-    await fetchTasks(examId);
-    setLoading(false);
+      setExams(examList as unknown as Exam[]);
+      const examId = selectedExamId && examList.some(e => e.id === selectedExamId) ? selectedExamId : examList[0].id;
+      setSelectedExamId(examId);
+      await fetchTasks(examId);
+    } catch (err) {
+      console.error("fetchExams error:", err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const [allTasks, setAllTasks] = useState<DailyTask[]>([]);
 
   const fetchTasks = async (examId: string) => {
-    const { data: fetchedTasks } = await supabase
-      .from("daily_tasks").select("*").eq("exam_id", examId)
-      .order("task_date", { ascending: true });
-    const all = (fetchedTasks || []) as DailyTask[];
-    setAllTasks(all);
-    setTasks(all.filter(t => !isRestDay(t.topic)));
+    if (!user) return;
+    try {
+      const all = await studyDataService.getTasks(user.id, examId);
+      const casted = all as unknown as DailyTask[];
+      setAllTasks(casted);
+      setTasks(casted.filter(t => !isRestDay(t.topic)));
+    } catch (e) {
+      console.error("fetchTasks error:", e);
+    }
   };
 
   const handleExamSwitch = async (examId: string) => {
     setSelectedExamId(examId);
     setLoading(true);
-    await fetchTasks(examId);
-    setLoading(false);
+    try {
+      await fetchTasks(examId);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const toggleSubject = (name: string) => {
@@ -435,7 +454,14 @@ const Dashboard = () => {
           {showTimer ? (<><EyeOff className="h-3.5 w-3.5" /> Hide</>) : (<><Timer className="h-3.5 w-3.5" /> Show</>)}
         </Button>
       </div>
-      {showTimer && <StudyTimer examId={selectedExamId} />}
+      {showTimer && (
+        <StudyTimer
+          examId={selectedExamId}
+          examName={selectedExam?.exam_name}
+          availableTasks={tasks}
+          onStartQuiz={() => navigate("/progress")}
+        />
+      )}
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>

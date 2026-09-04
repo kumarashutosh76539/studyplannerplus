@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { format, differenceInDays } from "date-fns";
 import { cn } from "@/lib/utils";
 import { EXAM_SUB_OPTIONS, shouldShowSubOption, areSubOptionsComplete, buildSubOptionSuffix, type SubOption } from "@/config/examSubOptions";
+import { studyDataService } from "@/services/studyDataService";
 
 const EXAM_CATEGORIES: Record<string, string[]> = {
   "Engineering & Science": [
@@ -656,11 +657,19 @@ const ExamSetup = () => {
   }, [daysPerWeek]);
 
   const checkExamLimit = async () => {
-    if (!user) return;
-    const { count } = await supabase
-      .from("exams").select("*", { count: "exact", head: true }).eq("user_id", user.id);
-    setExamCount(count || 0);
-    setCheckingLimit(false);
+    if (!user) {
+      setCheckingLimit(false);
+      return;
+    }
+    try {
+      const exams = await studyDataService.getExams(user.id);
+      setExamCount(exams.length);
+    } catch (e) {
+      console.warn("checkExamLimit error:", e);
+      setExamCount(0);
+    } finally {
+      setCheckingLimit(false);
+    }
   };
 
   const toggleRestDay = (day: string) => {
@@ -701,52 +710,26 @@ const ExamSetup = () => {
     setLoading(true);
     try {
       const effectiveName = getEffectiveExamName();
-      const { data: exam, error } = await supabase.from("exams").insert({
-        user_id: user.id,
-        exam_name: effectiveName,
-        exam_date: format(examDate, "yyyy-MM-dd"),
-        hours_per_day: parseInt(hoursPerDay),
-        days_per_week: parseInt(daysPerWeek),
+      toast({ title: "Loading syllabus... 🧠", description: "AI is preparing the syllabus for " + effectiveName });
+
+      // Create exam and daily study plan using resilient pipeline
+      await studyDataService.createExamAndPlan({
+        userId: user.id,
+        examName: effectiveName,
+        examDate: format(examDate, "yyyy-MM-dd"),
+        hoursPerDay: parseInt(hoursPerDay) || 4,
+        daysPerWeek: parseInt(daysPerWeek) || 6,
         medium,
-        status: "generating",
-      }).select().single();
-
-      if (error) throw error;
-
-      toast({ title: "Loading syllabus... 🧠", description: "AI is loading the syllabus for " + effectiveName });
-
-      const syllabusRes = await supabase.functions.invoke("generate-syllabus", {
-        body: {
-          examName: effectiveName,
-          examId: exam.id,
-          medium,
-          variant: examVariant.length > 0 ? examVariant.join(" + ") : undefined,
-          baseExamName: examName,
-          subOptions: subOptionValues,
-        },
+        restDays: parseInt(daysPerWeek) < 7 ? restDays : [],
+        variant: examVariant.length > 0 ? examVariant.join(" + ") : undefined,
+        subOptions: subOptionValues,
       });
-      if (syllabusRes.error) throw new Error("Failed to generate syllabus");
-
-      toast({ title: "Creating study plan... 📅", description: "Building your daily schedule" });
-
-      const planRes = await supabase.functions.invoke("generate-study-plan", {
-        body: {
-          examId: exam.id,
-          examName: effectiveName,
-          examDate: format(examDate, "yyyy-MM-dd"),
-          hoursPerDay: parseInt(hoursPerDay),
-          daysPerWeek: parseInt(daysPerWeek),
-          medium,
-          restDays: parseInt(daysPerWeek) < 7 ? restDays : [],
-          variant: examVariant.length > 0 ? examVariant.join(" + ") : undefined,
-        },
-      });
-      if (planRes.error) throw new Error("Failed to generate study plan");
 
       toast({ title: "All set! 🎉", description: "Your study plan is ready!" });
       navigate("/dashboard");
     } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      console.error("handleCreate error:", error);
+      toast({ title: "Error", description: error.message || "Failed to generate plan", variant: "destructive" });
     } finally {
       setLoading(false);
     }

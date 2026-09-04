@@ -23,6 +23,7 @@ const isNonStudyDay = (topic: string) => {
     PREEXAM_PATTERNS.test(t) || PREEXAM_CONTAINS.test(t);
 };
 import { motion } from "framer-motion";
+import { studyDataService } from "@/services/studyDataService";
 import StudyTime3DGraph from "@/components/StudyTime3DGraph";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -81,14 +82,21 @@ const Stats = () => {
   const [period, setPeriod] = useState<"daily" | "weekly" | "monthly">("weekly");
 
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      setLoading(false);
+      return;
+    }
     const load = async () => {
-      const { data: examsData } = await supabase
-        .from("exams").select("id, exam_name, exam_date").eq("user_id", user.id)
-        .order("created_at", { ascending: false });
-      if (examsData?.length) {
-        setExams(examsData);
-        setSelectedExamId(examsData[0].id);
+      try {
+        const examsData = await studyDataService.getExams(user.id);
+        if (examsData?.length) {
+          setExams(examsData.map(e => ({ id: e.id, exam_name: e.exam_name, exam_date: e.exam_date })));
+          setSelectedExamId(examsData[0].id);
+        } else {
+          setLoading(false);
+        }
+      } catch {
+        setLoading(false);
       }
     };
     load();
@@ -98,19 +106,23 @@ const Stats = () => {
     if (!selectedExamId || !user) return;
     const fetchData = async () => {
       setLoading(true);
-      const [{ data: t }, { data: q }, { data: m }] = await Promise.all([
-        supabase.from("daily_tasks").select("id, exam_id, task_date, topic, subject, status, quiz_score")
-          .eq("exam_id", selectedExamId).order("task_date", { ascending: true }),
-        supabase.from("quiz_results").select("id, task_id, score, total, passed, created_at")
-          .eq("user_id", user.id).order("created_at", { ascending: true }),
-        supabase.from("mock_test_results" as any).select("id, score, total, accuracy, learning_score, speed_rating, confidence, avg_time_per_question, total_time_taken, timed_out, topic_stats, created_at")
-          .eq("user_id", user.id).eq("exam_id", selectedExamId).order("created_at", { ascending: true }),
-      ]);
-      const filtered = (t || []).filter((task: any) => !isNonStudyDay(task.topic));
-      setTasks(filtered as DailyTask[]);
-      setQuizResults((q || []) as QuizResult[]);
-      setMockTestResults((m || []) as unknown as MockTestResult[]);
-      setLoading(false);
+      try {
+        const [tasksData, qRes, mRes] = await Promise.all([
+          studyDataService.getTasks(user.id, selectedExamId),
+          supabase.from("quiz_results").select("id, task_id, score, total, passed, created_at")
+            .eq("user_id", user.id).order("created_at", { ascending: true }).catch(() => ({ data: [] })),
+          supabase.from("mock_test_results" as any).select("id, score, total, accuracy, learning_score, speed_rating, confidence, avg_time_per_question, total_time_taken, timed_out, topic_stats, created_at")
+            .eq("user_id", user.id).eq("exam_id", selectedExamId).order("created_at", { ascending: true }).catch(() => ({ data: [] })),
+        ]);
+        const filtered = (tasksData || []).filter((task: any) => !isNonStudyDay(task.topic));
+        setTasks(filtered as unknown as DailyTask[]);
+        setQuizResults(((qRes as any)?.data || []) as QuizResult[]);
+        setMockTestResults(((mRes as any)?.data || []) as unknown as MockTestResult[]);
+      } catch (e) {
+        console.warn("Stats fetchData error:", e);
+      } finally {
+        setLoading(false);
+      }
     };
     fetchData();
   }, [selectedExamId, user]);

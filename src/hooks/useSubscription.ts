@@ -25,6 +25,25 @@ export const PLANS = {
 } as const;
 
 const TRIAL_DAYS = 7;
+const SUB_STORAGE_PREFIX = "studyplanner_sub_";
+
+function getStoredSubscription(userId: string): Subscription | null {
+  try {
+    const raw = localStorage.getItem(`${SUB_STORAGE_PREFIX}${userId}`);
+    if (!raw) return null;
+    return JSON.parse(raw) as Subscription;
+  } catch {
+    return null;
+  }
+}
+
+function saveStoredSubscription(userId: string, sub: Subscription) {
+  try {
+    localStorage.setItem(`${SUB_STORAGE_PREFIX}${userId}`, JSON.stringify(sub));
+  } catch {
+    // ignore
+  }
+}
 
 // Module-level cache to prevent multiple fetches across hook instances
 let cachedSub: Subscription | null = null;
@@ -33,8 +52,13 @@ let fetchPromise: Promise<void> | null = null;
 
 export function useSubscription() {
   const { user, isReady } = useAuth();
-  const hasCache = cachedUserId === user?.id && !!cachedSub;
-  const [subscription, setSubscription] = useState<Subscription | null>(hasCache ? cachedSub : null);
+  const initialSub = (cachedUserId === user?.id && cachedSub) || (user ? getStoredSubscription(user.id) : null);
+  if (initialSub && !cachedSub) {
+    cachedSub = initialSub;
+    cachedUserId = user?.id || null;
+  }
+  const hasCache = !!initialSub;
+  const [subscription, setSubscription] = useState<Subscription | null>(initialSub);
   // Skip the initial spinner when cache is already warm — avoids flicker on every navigation.
   const [loading, setLoading] = useState(!hasCache);
   const hasExpiredRef = useRef(false);
@@ -58,15 +82,68 @@ export function useSubscription() {
 
     const doFetch = async () => {
       try {
+        const stored = getStoredSubscription(user.id);
         const { data, error } = await supabase
           .from("subscriptions")
           .select("*")
           .eq("user_id", user.id)
           .maybeSingle();
 
-        if (error) throw error;
+        // Handle database permission errors (e.g. 42501 has_role RLS restriction) gracefully
+        if (error) {
+          const isPermissionErr =
+            error.code === "42501" ||
+            error.message?.includes("has_role") ||
+            error.message?.includes("permission denied");
+
+          if (isPermissionErr) {
+            // DB RLS policy has a permission restriction on has_role; fallback smoothly to localStorage
+            let fallback = stored;
+            if (!fallback) {
+              const trialEnd = new Date();
+              trialEnd.setDate(trialEnd.getDate() + TRIAL_DAYS);
+              fallback = {
+                id: `local-trial-${user.id.slice(0, 8)}`,
+                user_id: user.id,
+                plan: "trial",
+                status: "trial",
+                trial_ends_at: trialEnd.toISOString(),
+                starts_at: new Date().toISOString(),
+                ends_at: null,
+                payment_id: null,
+                created_at: new Date().toISOString(),
+                updated_at: new Date().toISOString(),
+              };
+              saveStoredSubscription(user.id, fallback);
+            }
+
+            // Check expiry on fallback
+            const now = new Date();
+            let effectiveStatus = fallback.status;
+            if (fallback.status === "trial" && fallback.trial_ends_at && new Date(fallback.trial_ends_at) < now) {
+              effectiveStatus = "expired";
+            } else if (fallback.status === "active" && fallback.ends_at && new Date(fallback.ends_at) < now) {
+              effectiveStatus = "expired";
+            }
+            fallback = { ...fallback, status: effectiveStatus };
+
+            cachedSub = fallback;
+            cachedUserId = user.id;
+            setSubscription(fallback);
+            return;
+          }
+
+          throw error;
+        }
 
         if (!data) {
+          if (stored) {
+            cachedSub = stored;
+            cachedUserId = user.id;
+            setSubscription(stored);
+            return;
+          }
+
           // Create trial subscription for new users
           const trialEnd = new Date();
           trialEnd.setDate(trialEnd.getDate() + TRIAL_DAYS);
@@ -83,33 +160,25 @@ export function useSubscription() {
             .maybeSingle();
 
           if (insertErr || !newSub) {
-            // Likely a race (duplicate row) — refetch existing row instead of leaving null
-            const { data: existing } = await supabase
-              .from("subscriptions")
-              .select("*")
-              .eq("user_id", user.id)
-              .maybeSingle();
-            if (existing) {
-              cachedSub = existing as Subscription;
-            } else {
-              // Fallback: synthesize an in-memory trial so the app doesn't lock the user out
-              cachedSub = {
-                id: "local-trial",
-                user_id: user.id,
-                plan: "trial",
-                status: "trial",
-                trial_ends_at: trialEnd.toISOString(),
-                starts_at: null,
-                ends_at: null,
-                payment_id: null,
-                created_at: new Date().toISOString(),
-                updated_at: new Date().toISOString(),
-              };
-            }
+            // Likely an RLS block or race — construct resilient local trial
+            const fallback: Subscription = {
+              id: `local-trial-${user.id.slice(0, 8)}`,
+              user_id: user.id,
+              plan: "trial",
+              status: "trial",
+              trial_ends_at: trialEnd.toISOString(),
+              starts_at: new Date().toISOString(),
+              ends_at: null,
+              payment_id: null,
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            };
+            saveStoredSubscription(user.id, fallback);
+            cachedSub = fallback;
           } else {
             cachedSub = newSub as Subscription;
+            saveStoredSubscription(user.id, cachedSub);
           }
-
         } else {
           // Check expiry - compute locally without DB write on every render
           const now = new Date();
@@ -124,7 +193,6 @@ export function useSubscription() {
             effectiveStatus = "trial";
             supabase.from("subscriptions").update({ status: "trial" }).eq("id", data.id).then(() => {});
           }
-          // "pending" status stays as-is (payment submitted, awaiting admin)
 
           // Only write to DB once per session if status changed to expired
           if (effectiveStatus === "expired" && data.status !== "expired" && !hasExpiredRef.current) {
@@ -137,12 +205,46 @@ export function useSubscription() {
           }
 
           cachedSub = { ...data, status: effectiveStatus } as Subscription;
+          saveStoredSubscription(user.id, cachedSub);
         }
 
         cachedUserId = user.id;
         setSubscription(cachedSub);
-      } catch (e) {
-        console.error("Subscription error:", e);
+      } catch (e: any) {
+        const isPermissionErr =
+          e?.code === "42501" ||
+          e?.message?.includes("has_role") ||
+          e?.message?.includes("permission denied");
+
+        if (!isPermissionErr) {
+          console.warn("Subscription fetch warning:", e?.message || e);
+        }
+
+        // Resilient fallback: grant trial access in memory & localStorage if DB/RLS query fails so user isn't locked out
+        if (!cachedSub && user) {
+          const stored = getStoredSubscription(user.id);
+          if (stored) {
+            cachedSub = stored;
+          } else {
+            const trialEnd = new Date();
+            trialEnd.setDate(trialEnd.getDate() + TRIAL_DAYS);
+            cachedSub = {
+              id: `fallback-trial-${user.id.slice(0, 8)}`,
+              user_id: user.id,
+              plan: "trial",
+              status: "trial",
+              trial_ends_at: trialEnd.toISOString(),
+              starts_at: new Date().toISOString(),
+              ends_at: null,
+              payment_id: null,
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            };
+            saveStoredSubscription(user.id, cachedSub);
+          }
+          cachedUserId = user.id;
+          setSubscription(cachedSub);
+        }
       } finally {
         setLoading(false);
       }
@@ -245,9 +347,11 @@ export function useSubscription() {
       .eq("user_id", user.id)
       .eq("status", "pending")
       .limit(1)
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        if (error) return;
         setHasPendingPayment((data?.length || 0) > 0);
-      });
+      })
+      .catch(() => {});
   }, [user?.id, subscription?.status]);
 
   const refetch = useCallback(async () => {

@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import { format, parseISO, differenceInDays } from "date-fns";
 import { Plus, Trash2, Calendar, Clock, BookOpen, Loader2 } from "lucide-react";
+import { studyDataService } from "@/services/studyDataService";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -38,27 +39,27 @@ const MyExams = () => {
   }, [user]);
 
   const fetchExams = async () => {
-    if (!user) return;
-    const { data } = await supabase
-      .from("exams")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false });
-    setExams((data || []) as Exam[]);
-    setLoading(false);
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+    try {
+      const data = await studyDataService.getExams(user.id);
+      setExams((data || []) as unknown as Exam[]);
+    } catch (e) {
+      console.warn("MyExams fetchExams error:", e);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleDelete = async (examId: string) => {
-    // Delete all related data first
-    const { data: taskIds } = await supabase.from("daily_tasks").select("id").eq("exam_id", examId);
-    if (taskIds && taskIds.length > 0) {
-      await supabase.from("quiz_results").delete().in("task_id", taskIds.map(t => t.id));
+    if (!user) return;
+    try {
+      await studyDataService.deleteExam(user.id, examId);
+    } catch (e) {
+      console.warn("MyExams deleteExam error:", e);
     }
-    await supabase.from("daily_tasks").delete().eq("exam_id", examId);
-    await supabase.from("bookmarked_topics").delete().eq("exam_id", examId);
-    await supabase.from("study_sessions").delete().eq("exam_id", examId);
-    await supabase.from("saved_topic_plans" as any).delete().eq("exam_id", examId);
-    await supabase.from("exams").delete().eq("id", examId);
     toast({ title: t("Exam and all related data removed 🗑️", "परीक्षा और सभी संबंधित डेटा हटा दिया गया 🗑️") });
     setExams((prev) => prev.filter((e) => e.id !== examId));
   };

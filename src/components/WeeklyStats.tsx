@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { studyDataService } from "@/services/studyDataService";
 import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -34,20 +35,19 @@ const WeeklyStats = ({ examId }: WeeklyStatsProps) => {
     const today = new Date();
     const weekAgo = subDays(today, 7);
     const twoWeeksAgo = subDays(today, 14);
+    const weekAgoStr = format(weekAgo, "yyyy-MM-dd");
+    const todayStr = format(today, "yyyy-MM-dd");
+    const twoWeeksAgoStr = format(twoWeeksAgo, "yyyy-MM-dd");
 
-    const [thisWeekRes, prevWeekRes, quizRes] = await Promise.all([
-      supabase.from("daily_tasks").select("*").eq("exam_id", examId)
-        .gte("task_date", format(weekAgo, "yyyy-MM-dd"))
-        .lte("task_date", format(today, "yyyy-MM-dd")),
-      supabase.from("daily_tasks").select("*").eq("exam_id", examId)
-        .gte("task_date", format(twoWeeksAgo, "yyyy-MM-dd"))
-        .lt("task_date", format(weekAgo, "yyyy-MM-dd")),
-      supabase.from("quiz_results").select("score, task_id").eq("user_id", user.id),
-    ]);
+    try {
+      const [allTasks, quizRes] = await Promise.all([
+        studyDataService.getTasks(user.id, examId),
+        supabase.from("quiz_results").select("score, task_id").eq("user_id", user.id).catch(() => ({ data: [] })),
+      ]);
 
-    const thisWeek = thisWeekRes.data || [];
-    const prevWeek = prevWeekRes.data || [];
-    const quizzes = quizRes.data || [];
+      const thisWeek = allTasks.filter(t => t.task_date >= weekAgoStr && t.task_date <= todayStr);
+      const prevWeek = allTasks.filter(t => t.task_date >= twoWeeksAgoStr && t.task_date < weekAgoStr);
+      const quizzes = (quizRes as any)?.data || [];
 
     const thisCompleted = thisWeek.filter((t: any) => t.status === "completed").length;
     setWeekTotal({ completed: thisCompleted, total: thisWeek.length });
@@ -80,6 +80,9 @@ const WeeklyStats = ({ examId }: WeeklyStatsProps) => {
         }))
         .sort((a, b) => b.total - a.total)
     );
+    } catch (e) {
+      console.warn("WeeklyStats fetch error:", e);
+    }
   };
 
   const thisWeekPercent = weekTotal.total > 0 ? Math.round((weekTotal.completed / weekTotal.total) * 100) : 0;
