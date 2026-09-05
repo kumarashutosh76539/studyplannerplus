@@ -135,9 +135,19 @@ const Auth = () => {
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
         redirect_uri: window.location.origin,
+        extraParams: { prompt: "select_account" },
       });
       if (result.error) throw result.error;
-      if (!result.redirected) navigate("/dashboard");
+      if (!result.redirected) {
+        const { data: { user: signedInUser }, error: userError } = await supabase.auth.getUser();
+        if (userError || !signedInUser) throw userError || new Error("Google sign-in could not be verified.");
+        const { data: exams } = await supabase
+          .from("exams")
+          .select("id")
+          .eq("user_id", signedInUser.id)
+          .limit(1);
+        navigate(exams?.length ? "/dashboard" : "/setup", { replace: true });
+      }
     } catch (error: any) {
       toast({ title: "Google sign-in failed", description: error.message || "Please try again.", variant: "destructive" });
       setLoading(false);

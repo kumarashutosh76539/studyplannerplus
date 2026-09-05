@@ -41,25 +41,25 @@ const ExpiredTrialLockScreen = ({ pendingPayment = false }: { pendingPayment?: b
         const today = new Date().toISOString().slice(0, 10);
 
         const [{ data: done }, { data: upc }, { data: allTasks }] = await Promise.all([
-          supabase
+          Promise.resolve(supabase
             .from("daily_tasks")
             .select("topic,subject,task_date")
             .eq("user_id", user.id)
             .eq("status", "completed")
             .order("task_date", { ascending: false })
-            .limit(10).catch(() => ({ data: [] })),
-          supabase
+            .limit(10)).catch(() => ({ data: [] })),
+          Promise.resolve(supabase
             .from("daily_tasks")
             .select("topic,subject,task_date")
             .eq("user_id", user.id)
             .neq("status", "completed")
             .gte("task_date", today)
             .order("task_date", { ascending: true })
-            .limit(8).catch(() => ({ data: [] })),
-          supabase
+            .limit(8)).catch(() => ({ data: [] })),
+          Promise.resolve(supabase
             .from("daily_tasks")
             .select("status,task_date")
-            .eq("user_id", user.id).catch(() => ({ data: [] })),
+            .eq("user_id", user.id)).catch(() => ({ data: [] })),
         ]);
 
         setCompleted(done || []);
@@ -71,8 +71,8 @@ const ExpiredTrialLockScreen = ({ pendingPayment = false }: { pendingPayment?: b
         setCompletedCount(doneCount);
 
         // streak: count distinct consecutive completed dates ending today/yesterday
-        const dates = Array.from(
-          new Set((allTasks || []).filter((t: any) => t.status === "completed").map((t: any) => t.task_date))
+        const dates = Array.from<string>(
+          new Set<string>((allTasks || []).filter((t: any) => t.status === "completed").map((t: any) => String(t.task_date)))
         ).sort()
           .reverse();
         let s = 0;

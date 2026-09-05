@@ -40,16 +40,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     );
 
-    // 2. Then restore session from storage
+    // 2. Then restore session from storage. Never leave the app behind a
+    // permanent loading screen if storage or the auth network request stalls.
+    const restoreTimeout = window.setTimeout(() => setIsReady(true), 8_000);
     supabase.auth.getSession().then(({ data: { session: restored } }) => {
+      window.clearTimeout(restoreTimeout);
       setSession(restored);
       setUser(restored?.user ?? null);
       setIsReady(true);
     }).catch(() => {
+      window.clearTimeout(restoreTimeout);
+      setSession(null);
+      setUser(null);
       setIsReady(true);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      window.clearTimeout(restoreTimeout);
+      subscription.unsubscribe();
+    };
   }, []);
 
   const signOut = async () => {

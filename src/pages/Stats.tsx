@@ -109,10 +109,10 @@ const Stats = () => {
       try {
         const [tasksData, qRes, mRes] = await Promise.all([
           studyDataService.getTasks(user.id, selectedExamId),
-          supabase.from("quiz_results").select("id, task_id, score, total, passed, created_at")
-            .eq("user_id", user.id).order("created_at", { ascending: true }).catch(() => ({ data: [] })),
-          supabase.from("mock_test_results" as any).select("id, score, total, accuracy, learning_score, speed_rating, confidence, avg_time_per_question, total_time_taken, timed_out, topic_stats, created_at")
-            .eq("user_id", user.id).eq("exam_id", selectedExamId).order("created_at", { ascending: true }).catch(() => ({ data: [] })),
+          Promise.resolve(supabase.from("quiz_results").select("id, task_id, score, total, passed, created_at")
+            .eq("user_id", user.id).order("created_at", { ascending: true })).catch(() => ({ data: [] })),
+          Promise.resolve(supabase.from("mock_test_results" as any).select("id, score, total, accuracy, learning_score, speed_rating, confidence, avg_time_per_question, total_time_taken, timed_out, topic_stats, created_at")
+            .eq("user_id", user.id).eq("exam_id", selectedExamId).order("created_at", { ascending: true })).catch(() => ({ data: [] })),
         ]);
         const filtered = (tasksData || []).filter((task: any) => !isNonStudyDay(task.topic));
         setTasks(filtered as unknown as DailyTask[]);

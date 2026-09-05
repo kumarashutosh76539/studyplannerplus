@@ -457,7 +457,7 @@ const Dashboard = () => {
       {showTimer && (
         <StudyTimer
           examId={selectedExamId}
-          examName={selectedExam?.exam_name}
+          examName={exam?.exam_name}
           availableTasks={tasks}
           onStartQuiz={() => navigate("/progress")}
         />

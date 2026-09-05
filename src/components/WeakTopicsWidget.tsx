@@ -25,8 +25,8 @@ const WeakTopicsWidget = ({ examId }: { examId: string }) => {
       try {
         const [tasks, quizzesRes] = await Promise.all([
           studyDataService.getTasks(user.id, examId),
-          supabase.from("quiz_results").select("task_id, score, total")
-            .eq("user_id", user.id).catch(() => ({ data: [] })),
+          Promise.resolve(supabase.from("quiz_results").select("task_id, score, total")
+            .eq("user_id", user.id)).catch(() => ({ data: [] })),
         ]);
         if (!tasks || !tasks.length) return;
         const quizzes = (quizzesRes as any)?.data || [];

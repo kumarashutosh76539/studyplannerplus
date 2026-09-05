@@ -24,7 +24,7 @@ export const PLANS = {
   yearly: { label: "Yearly", price: 499, duration: "365 Days", days: 365, save: "₹89 saved" },
 } as const;
 
-const TRIAL_DAYS = 7;
+const TRIAL_DAYS = 3;
 const SUB_STORAGE_PREFIX = "studyplanner_sub_";
 
 function getStoredSubscription(userId: string): Subscription | null {
@@ -251,8 +251,11 @@ export function useSubscription() {
     };
 
     fetchPromise = doFetch();
-    await fetchPromise;
-    fetchPromise = null;
+    try {
+      await fetchPromise;
+    } finally {
+      fetchPromise = null;
+    }
   }, [user]);
 
   useEffect(() => {
@@ -341,17 +344,20 @@ export function useSubscription() {
   const [hasPendingPayment, setHasPendingPayment] = useState(false);
   useEffect(() => {
     if (!user) return;
-    supabase
-      .from("payment_requests")
-      .select("id")
-      .eq("user_id", user.id)
-      .eq("status", "pending")
-      .limit(1)
-      .then(({ data, error }) => {
+    void (async () => {
+      try {
+        const { data, error } = await supabase
+          .from("payment_requests")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("status", "pending")
+          .limit(1);
         if (error) return;
         setHasPendingPayment((data?.length || 0) > 0);
-      })
-      .catch(() => {});
+      } catch {
+        setHasPendingPayment(false);
+      }
+    })();
   }, [user?.id, subscription?.status]);
 
   const refetch = useCallback(async () => {
