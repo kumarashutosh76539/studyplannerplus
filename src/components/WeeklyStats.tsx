@@ -42,7 +42,7 @@ const WeeklyStats = ({ examId }: WeeklyStatsProps) => {
     try {
       const [allTasks, quizRes] = await Promise.all([
         studyDataService.getTasks(user.id, examId),
-        supabase.from("quiz_results").select("score, task_id").eq("user_id", user.id).catch(() => ({ data: [] })),
+        Promise.resolve(supabase.from("quiz_results").select("score, task_id").eq("user_id", user.id)).catch(() => ({ data: [] })),
       ]);
 
       const thisWeek = allTasks.filter(t => t.task_date >= weekAgoStr && t.task_date <= todayStr);
