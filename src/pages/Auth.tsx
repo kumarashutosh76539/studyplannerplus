@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { getPendingReferralCode, clearPendingReferralCode } from "@/lib/referral";
 import Seo from "@/components/Seo";
 import { lovable } from "@/integrations/lovable";
+import { useAuth } from "@/contexts/AuthContext";
 
 type AuthView = "login" | "signup" | "forgot" | "otp" | "reset-otp" | "new-password";
 
@@ -32,6 +33,36 @@ const Auth = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { user, isReady } = useAuth();
+  const routingUserRef = useRef<string | null>(null);
+
+  const routeAfterLogin = useCallback(async (userId: string) => {
+    if (routingUserRef.current === userId) return;
+    routingUserRef.current = userId;
+
+    try {
+      const examLookup = supabase
+        .from("exams")
+        .select("id")
+        .eq("user_id", userId)
+        .limit(1);
+      const timeout = new Promise<never>((_, reject) => {
+        window.setTimeout(() => reject(new Error("Account setup check timed out")), 8_000);
+      });
+      const { data, error } = await Promise.race([examLookup, timeout]);
+      if (error) throw error;
+      navigate(data?.length ? "/dashboard" : "/setup", { replace: true });
+    } catch {
+      // A temporary profile/exam lookup failure should never trap a signed-in
+      // user on the auth screen. The dashboard handles an empty exam state.
+      navigate("/dashboard", { replace: true });
+    }
+  }, [navigate]);
+
+  // Handles restored sessions and the full-page return from Google OAuth.
+  useEffect(() => {
+    if (isReady && user) void routeAfterLogin(user.id);
+  }, [isReady, user, routeAfterLogin]);
 
   const startResendTimer = () => {
     setResendTimer(60);
@@ -47,9 +78,13 @@ const Auth = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
       if (error) throw error;
-      navigate("/dashboard");
+      if (!data.user || !data.session) throw new Error("Sign-in did not create a session. Please try again.");
+      await routeAfterLogin(data.user.id);
     } catch (error: any) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } finally {
@@ -134,19 +169,14 @@ const Auth = () => {
     setLoading(true);
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
+        redirect_uri: `${window.location.origin}/auth`,
         extraParams: { prompt: "select_account" },
       });
       if (result.error) throw result.error;
       if (!result.redirected) {
         const { data: { user: signedInUser }, error: userError } = await supabase.auth.getUser();
         if (userError || !signedInUser) throw userError || new Error("Google sign-in could not be verified.");
-        const { data: exams } = await supabase
-          .from("exams")
-          .select("id")
-          .eq("user_id", signedInUser.id)
-          .limit(1);
-        navigate(exams?.length ? "/dashboard" : "/setup", { replace: true });
+        await routeAfterLogin(signedInUser.id);
       }
     } catch (error: any) {
       toast({ title: "Google sign-in failed", description: error.message || "Please try again.", variant: "destructive" });
