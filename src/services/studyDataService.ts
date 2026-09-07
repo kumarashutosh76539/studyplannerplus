@@ -360,7 +360,12 @@ export class StudyDataService {
         .eq("user_id", userId)
         .order("created_at", { ascending: false });
 
-      if (!error && data && data.length > 0) {
+      if (error) {
+        if (localExams.length > 0) return localExams;
+        throw error;
+      }
+
+      if (data && data.length > 0) {
         // Merge Supabase exams with local cache
         const examMap = new Map<string, Exam>();
         // Add local first
@@ -376,7 +381,11 @@ export class StudyDataService {
         return merged;
       }
     } catch (err) {
-      console.warn("Supabase getExams error (using local cache):", err);
+      if (localExams.length > 0) {
+        console.warn("Cloud exam lookup failed; using saved device data:", err);
+        return localExams;
+      }
+      throw err;
     }
 
     return localExams;

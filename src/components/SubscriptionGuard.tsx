@@ -143,14 +143,19 @@ const SubscriptionGuard = ({ children }: { children: React.ReactNode }) => {
     });
   }, [decision, user?.id, location.pathname, subscription?.status, subscription?.plan, subscription?.trial_ends_at, subscription?.ends_at]);
 
-  // Treat "no subscription row yet" as still loading to avoid false "premium required"
-  // flash on first install / right after signup before the trial row is created.
-  if (loading || !subscription || (wouldBlock && verifying)) {
+  // Only the active request is a loading state. The subscription hook always
+  // supplies a safe account fallback after a failed or missing lookup, so a
+  // null result must not leave returning users behind a permanent spinner.
+  if (loading || (wouldBlock && verifying)) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="h-8 w-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     );
+  }
+
+  if (!subscription) {
+    return <>{children}</>;
   }
 
   if (decision === "verified_valid" || decision === "allowed" || decision === "allowed_public_route") {
