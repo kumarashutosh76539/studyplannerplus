@@ -32,12 +32,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     let active = true;
     let authEventReceived = false;
+    let restoreSettled = false;
 
     // 1. Set up listener FIRST (before getSession) to catch all events
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (_event, newSession) => {
         if (!active) return;
         authEventReceived = true;
+        restoreSettled = true;
         setSession(newSession);
         setUser(newSession?.user ?? null);
         setIsReady(true);
@@ -47,19 +49,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // 2. Then restore session from storage. Never leave the app behind a
     // permanent loading screen if storage or the auth network request stalls.
     const restoreTimeout = window.setTimeout(() => {
-      if (active && !authEventReceived) setIsReady(true);
+      if (active && !authEventReceived) {
+        restoreSettled = true;
+        setIsReady(true);
+      }
     }, 8_000);
     supabase.auth.getSession().then(({ data: { session: restored } }) => {
       window.clearTimeout(restoreTimeout);
       // A newer SIGNED_IN/SIGNED_OUT event must never be overwritten by the
-      // result of the session lookup that started when the app mounted.
-      if (!active || authEventReceived) return;
+      // result of the session lookup that started when the app mounted. Also
+      // ignore a result that arrives after the timeout released the UI.
+      if (!active || authEventReceived || restoreSettled) return;
+      restoreSettled = true;
       setSession(restored);
       setUser(restored?.user ?? null);
       setIsReady(true);
     }).catch(() => {
       window.clearTimeout(restoreTimeout);
-      if (!active || authEventReceived) return;
+      if (!active || authEventReceived || restoreSettled) return;
+      restoreSettled = true;
       setSession(null);
       setUser(null);
       setIsReady(true);

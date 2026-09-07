@@ -40,23 +40,10 @@ const Auth = () => {
     if (routingUserRef.current === userId) return;
     routingUserRef.current = userId;
 
-    try {
-      const examLookup = supabase
-        .from("exams")
-        .select("id")
-        .eq("user_id", userId)
-        .limit(1);
-      const timeout = new Promise<never>((_, reject) => {
-        window.setTimeout(() => reject(new Error("Account setup check timed out")), 8_000);
-      });
-      const { data, error } = await Promise.race([examLookup, timeout]);
-      if (error) throw error;
-      navigate(data?.length ? "/dashboard" : "/setup", { replace: true });
-    } catch {
-      // A temporary profile/exam lookup failure should never trap a signed-in
-      // user on the auth screen. The dashboard handles an empty exam state.
-      navigate("/dashboard", { replace: true });
-    }
+    // Never classify an account as new from the auth screen. At this point the
+    // session is authoritative, while profile/exam reads may still be catching
+    // up after OAuth. Dashboard performs the setup check with the settled JWT.
+    navigate("/dashboard", { replace: true });
   }, [navigate]);
 
   // Handles restored sessions and the full-page return from Google OAuth.
@@ -84,6 +71,9 @@ const Auth = () => {
       });
       if (error) throw error;
       if (!data.user || !data.session) throw new Error("Sign-in did not create a session. Please try again.");
+      // AuthContext receives the SIGNED_IN event and performs the navigation.
+      // Calling the same idempotent helper here also covers unusually delayed
+      // auth events without racing a database lookup.
       await routeAfterLogin(data.user.id);
     } catch (error: any) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
@@ -133,7 +123,7 @@ const Auth = () => {
       }
       const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
       if (signInError) throw signInError;
-      navigate("/setup");
+      navigate("/setup", { replace: true });
     } catch (error: any) {
       const msg = error.message || "";
       if (msg.toLowerCase().includes("invalid") || msg.toLowerCase().includes("expired")) {
@@ -177,6 +167,7 @@ const Auth = () => {
         const { data: { user: signedInUser }, error: userError } = await supabase.auth.getUser();
         if (userError || !signedInUser) throw userError || new Error("Google sign-in could not be verified.");
         await routeAfterLogin(signedInUser.id);
+        setLoading(false);
       }
     } catch (error: any) {
       toast({ title: "Google sign-in failed", description: error.message || "Please try again.", variant: "destructive" });
