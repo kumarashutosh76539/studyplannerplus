@@ -69,12 +69,16 @@ const Profile = () => {
       .eq("user_id", user!.id)
       .single();
     setFullName(data?.full_name || "");
-    setPhoneNumber((data as any)?.phone_number || "");
+    setPhoneNumber(String((data as any)?.phone_number || "").replace(/\D/g, "").slice(-10));
     setDateOfBirth((data as any)?.date_of_birth || "");
   };
 
   const handleSave = async () => {
     if (!user) return;
+    if (phoneNumber && !/^[6-9]\d{9}$/.test(phoneNumber)) {
+      toast({ title: t("Invalid phone number", "अमान्य फ़ोन नंबर"), description: t("Enter a valid 10-digit Indian mobile number starting with 6-9.", "6-9 से शुरू होने वाला 10 अंकों का वैध मोबाइल नंबर डालें।"), variant: "destructive" });
+      return;
+    }
     setLoading(true);
     // Enforce phone uniqueness — block if number is linked to another account
     if (phoneNumber) {
@@ -191,7 +195,10 @@ const Profile = () => {
           <CardContent className="space-y-3">
             <div>
               <label className="text-xs font-semibold mb-1 block text-muted-foreground">{t("Full Name", "पूरा नाम")}</label>
-              <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder={t("Enter your name", "अपना नाम लिखें")} className="h-11" />
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10 pointer-events-none" />
+                <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder={t("Enter your name", "अपना नाम लिखें")} className="h-11 pl-10 bg-transparent" />
+              </div>
             </div>
             <div>
               <label className="text-xs font-semibold mb-1 block text-muted-foreground">{t("Email", "ईमेल")}</label>
@@ -203,22 +210,37 @@ const Profile = () => {
             <div>
               <label className="text-xs font-semibold mb-1 block text-muted-foreground">{t("Date of Birth", "जन्म तिथि")}</label>
               <div className="relative">
-                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10 pointer-events-none" />
                 <Input
                   type="date"
                   value={dateOfBirth}
                   onChange={(e) => setDateOfBirth(e.target.value)}
-                  className="h-11 pl-10"
+                  className="h-11 pl-10 bg-transparent"
                 />
               </div>
             </div>
             <div>
               <label className="text-xs font-semibold mb-1 block text-muted-foreground">{t("Phone Number", "फ़ोन नंबर")}</label>
               <div className="relative">
-                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="+91 9876543210" className="h-11 pl-10" type="tel" />
+                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10 pointer-events-none" />
+                <span className="absolute left-9 top-1/2 -translate-y-1/2 text-sm text-muted-foreground z-10 pointer-events-none">+91</span>
+                <Input
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                  placeholder="9876543210"
+                  className="h-11 pl-[4.5rem] bg-transparent"
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                />
               </div>
+              {phoneNumber && !/^[6-9]\d{9}$/.test(phoneNumber) && (
+                <p className="text-[11px] text-destructive mt-1">
+                  {t("Enter a valid 10-digit Indian mobile number starting with 6-9.", "6-9 से शुरू होने वाला वैध 10 अंकों का मोबाइल नंबर डालें।")}
+                </p>
+              )}
             </div>
+
             <Button onClick={handleSave} disabled={loading} className="w-full h-11 gradient-primary font-bold">
               <Save className="h-4 w-4 mr-2" />
               {loading ? t("Saving...", "सहेज रहे हैं...") : t("Save Changes", "बदलाव सहेजें")}
