@@ -14,7 +14,7 @@ import { LogIn, UserPlus, ArrowLeft, Mail, Lock, User, ShieldCheck, Loader2, Key
 import { cn } from "@/lib/utils";
 import { getPendingReferralCode, clearPendingReferralCode } from "@/lib/referral";
 import Seo from "@/components/Seo";
-import { lovable } from "@/integrations/lovable";
+
 import { useAuth } from "@/contexts/AuthContext";
 
 type AuthView = "login" | "signup" | "forgot" | "otp" | "reset-otp" | "new-password";
@@ -46,7 +46,7 @@ const Auth = () => {
     navigate("/dashboard", { replace: true });
   }, [navigate]);
 
-  // Handles restored sessions and the full-page return from Google OAuth.
+  // Handles restored sessions.
   useEffect(() => {
     if (isReady && user) void routeAfterLogin(user.id);
   }, [isReady, user, routeAfterLogin]);
@@ -155,25 +155,8 @@ const Auth = () => {
     }
   };
 
-  const handleGoogleLogin = async () => {
-    setLoading(true);
-    try {
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: `${window.location.origin}/auth`,
-        extraParams: { prompt: "select_account" },
-      });
-      if (result.error) throw result.error;
-      if (!result.redirected) {
-        const { data: { user: signedInUser }, error: userError } = await supabase.auth.getUser();
-        if (userError || !signedInUser) throw userError || new Error("Google sign-in could not be verified.");
-        await routeAfterLogin(signedInUser.id);
-        setLoading(false);
-      }
-    } catch (error: any) {
-      toast({ title: "Google sign-in failed", description: error.message || "Please try again.", variant: "destructive" });
-      setLoading(false);
-    }
-  };
+
+
 
   // --- Forgot password OTP flow ---
   const handleSendResetOTP = async (e: React.FormEvent) => {
@@ -429,14 +412,6 @@ const Auth = () => {
                       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : view === "login" ? <><LogIn className="mr-2 h-4 w-4 stroke-[2.5]" /> Sign In</> : <><UserPlus className="mr-2 h-4 w-4 stroke-[2.5]" /> Create Account</>}
                     </Button>
                   </form>
-                  <div className="relative my-4">
-                    <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-border" /></div>
-                    <div className="relative flex justify-center text-[11px] uppercase"><span className="bg-card px-2 text-muted-foreground">Or continue with</span></div>
-                  </div>
-                  <Button type="button" variant="outline" className="w-full h-11 font-bold" onClick={handleGoogleLogin} disabled={loading}>
-                    <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full border border-border text-sm font-black text-primary">G</span>
-                    Continue with Google
-                  </Button>
                 </motion.div>
               )}
             </AnimatePresence>
