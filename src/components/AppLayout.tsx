@@ -9,6 +9,7 @@ import { Menu, Crown, AlertTriangle, Clock } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useNotificationChecker } from "@/hooks/useNotifications";
 import { useSubscription } from "@/hooks/useSubscription";
+import { LogoMark } from "@/components/BrandLogo";
 
 const MobileHeader = () => {
   const { toggleSidebar } = useSidebar();
@@ -26,7 +27,7 @@ const MobileHeader = () => {
           <Menu className="h-5 w-5 text-foreground stroke-[2.5]" />
         </button>
         <div className="flex items-center gap-2">
-          <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-7 w-7 rounded-lg shadow-sm" />
+          <LogoMark size={28} />
           <span className="font-display font-extrabold text-[15px] gradient-text tracking-tight">
             StudyPlanner+
           </span>
@@ -130,7 +131,7 @@ const AppLayoutInner = ({ children }: { children: React.ReactNode }) => {
           <div className="flex items-center gap-3">
             <SidebarTrigger />
             <div className="flex items-center gap-2">
-              <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-7 w-7 rounded-lg" />
+              <LogoMark size={28} />
               <span className="font-display font-extrabold text-[15px] gradient-text tracking-tight">
                 StudyPlanner+
               </span>

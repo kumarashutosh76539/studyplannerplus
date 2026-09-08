@@ -16,6 +16,7 @@ import { getPendingReferralCode, clearPendingReferralCode } from "@/lib/referral
 import Seo from "@/components/Seo";
 
 import { useAuth } from "@/contexts/AuthContext";
+import { LogoMark } from "@/components/BrandLogo";
 
 type AuthView = "login" | "signup" | "forgot" | "otp" | "reset-otp" | "new-password";
 
@@ -254,7 +255,7 @@ const Auth = () => {
         <div className="text-center mb-6">
           <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", bounce: 0.4, delay: 0.1 }} className="inline-flex items-center justify-center mb-3 relative">
             <div className="absolute inset-0 bg-gradient-to-br from-primary to-secondary blur-2xl opacity-40" />
-            <img src="/pwa-192x192.png" alt="StudyPlanner+" className="relative h-16 w-16 rounded-2xl shadow-xl ring-1 ring-white/20" />
+            <LogoMark size={64} animated className="relative drop-shadow-xl" />
           </motion.div>
           <h1 className="text-2xl font-display font-black tracking-tight gradient-text">StudyPlanner+</h1>
           <p className="text-sm text-muted-foreground mt-1">Smart exam preparation, your way</p>
