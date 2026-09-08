@@ -14,7 +14,7 @@ import { LogIn, UserPlus, ArrowLeft, Mail, Lock, User, ShieldCheck, Loader2, Key
 import { cn } from "@/lib/utils";
 import { getPendingReferralCode, clearPendingReferralCode } from "@/lib/referral";
 import Seo from "@/components/Seo";
-import { lovable } from "@/integrations/lovable";
+
 import { useAuth } from "@/contexts/AuthContext";
 
 type AuthView = "login" | "signup" | "forgot" | "otp" | "reset-otp" | "new-password";
