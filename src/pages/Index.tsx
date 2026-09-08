@@ -932,11 +932,14 @@ const Index = () => {
               <button onClick={() => navigate("/privacy-policy")} className="hover:text-foreground transition-colors">Privacy Policy</button>
               <button onClick={() => navigate("/terms")} className="hover:text-foreground transition-colors">Terms</button>
               <button onClick={() => navigate("/refund-policy")} className="hover:text-foreground transition-colors">Refund Policy</button>
+              <button onClick={() => navigate("/copyright")} className="hover:text-foreground transition-colors">{t("Copyright & Legal", "कॉपीराइट और कानूनी")}</button>
               <button onClick={() => navigate("/how-to-use")} className="hover:text-foreground transition-colors">{t("How to Use", "कैसे उपयोग करें")}</button>
               <button onClick={() => navigate("/faq")} className="hover:text-foreground transition-colors">FAQ</button>
               <button onClick={() => navigate("/contact")} className="hover:text-foreground transition-colors">Contact</button>
             </div>
-            <p className="text-[10px] text-muted-foreground">© 2026 StudyPlanner+. All rights reserved.</p>
+            <button onClick={() => navigate("/copyright")} className="text-[10px] text-muted-foreground hover:text-foreground transition-colors">
+              © {new Date().getFullYear()} StudyPlanner+. All rights reserved. Concept, design & workflow protected.
+            </button>
           </div>
         </div>
       </footer>
