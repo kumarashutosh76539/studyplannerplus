@@ -138,14 +138,14 @@ const Index = () => {
   const exams = examGroups.flatMap((group) => group.exams);
 
   const features = [
-    { icon: Brain, title: "AI-Powered Syllabus", desc: "Auto-generates your complete exam syllabus with subject-wise breakdown using AI", color: "text-primary" },
+    { icon: Brain, title: "Smart Syllabus Builder", desc: "Auto-generates your complete exam syllabus with subject-wise breakdown, automatically", color: "text-primary" },
     { icon: CalendarDays, title: "Smart Study Plans", desc: "Day-by-day personalized schedule that adapts to your pace, availability & exam date", color: "text-secondary" },
     { icon: Target, title: "Daily Task Tracking", desc: "Track topics daily — mark done, skip, or redo. Never lose progress again", color: "text-primary" },
-    { icon: BookOpen, title: "AI Study Material", desc: "Generate rich study notes with tables, formulas & diagrams for any topic instantly", color: "text-secondary" },
+    { icon: BookOpen, title: "Smart Study Material", desc: "Generate rich study notes with tables, formulas & diagrams for any topic instantly", color: "text-secondary" },
     { icon: Zap, title: "Daily Smart Quizzes", desc: "10 MCQs generated daily on your scheduled topics to test retention", color: "text-primary" },
     { icon: FileText, title: "Full Mock Tests", desc: "Timed mock tests with question palette, per-question timer & detailed analytics", color: "text-secondary" },
-    { icon: BookMarked, title: "Flashcards", desc: "AI-generated flashcards for quick revision — flip, learn, repeat", color: "text-primary" },
-    { icon: MessageCircle, title: "AI Doubt Solver", desc: "Ask any doubt and get instant, detailed explanations powered by AI", color: "text-secondary" },
+    { icon: BookMarked, title: "Flashcards", desc: "Auto-generated flashcards for quick revision — flip, learn, repeat", color: "text-primary" },
+    { icon: MessageCircle, title: "Instant Doubt Solver", desc: "Ask any doubt and get instant, detailed explanations in seconds", color: "text-secondary" },
     { icon: BarChart3, title: "Performance Stats", desc: "Weekly heatmaps, quiz scores, study streaks & weak topic analysis", color: "text-primary" },
     { icon: Timer, title: "Study Timer", desc: "Built-in Pomodoro timer to track focused study sessions", color: "text-secondary" },
     { icon: BookMarked, title: "Bookmark & Save", desc: "Save topics, study materials & plans for quick access anytime", color: "text-primary" },
@@ -154,22 +154,22 @@ const Index = () => {
 
   const howItWorks = [
     { step: "01", title: "Choose Your Exam", desc: "Select from 15+ competitive exams. Add language preferences, paper type & optional subjects.", icon: GraduationCap },
-    { step: "02", title: "AI Generates Syllabus", desc: "Our AI builds a complete syllabus with all subjects, units & topics tailored to your exam.", icon: Brain },
+    { step: "02", title: "Smart Syllabus Ready", desc: "The app builds a complete syllabus with all subjects, units & topics tailored to your exam.", icon: Brain },
     { step: "03", title: "Get Your Study Plan", desc: "A day-by-day schedule is created based on your exam date, hours available & days per week.", icon: CalendarDays },
     { step: "04", title: "Study & Track Daily", desc: "Each day shows your topics. Generate study material, take quizzes, and mark progress.", icon: Target },
-    { step: "05", title: "Ace Your Exam", desc: "With consistent tracking, mock tests & AI support — you're fully prepared on exam day.", icon: Trophy },
+    { step: "05", title: "Ace Your Exam", desc: "With consistent tracking, mock tests & instant doubt support — you're fully prepared on exam day.", icon: Trophy },
   ];
 
 
   const testimonials = [
     { name: "Priya S.", exam: "NEET UG", text: "StudyPlanner+ organized my entire NEET syllabus. The daily tasks and quizzes kept me on track!", rating: 5 },
-    { name: "Rahul K.", exam: "JEE Main", text: "The AI study material is incredibly detailed. Tables, formulas, everything I need in one place.", rating: 5 },
+    { name: "Rahul K.", exam: "JEE Main", text: "The study material is incredibly detailed. Tables, formulas, everything I need in one place.", rating: 5 },
     { name: "Anita M.", exam: "UPSC CSE", text: "Managing the vast UPSC syllabus was impossible until I found this app. Total game-changer.", rating: 5 },
   ];
 
   const faqs = [
-    { q: "Is StudyPlanner+ really free?", a: "Yes! All core features including AI study plans, quizzes, mock tests, and doubt solving are completely free to use." },
-    { q: "How does the AI study plan work?", a: "When you add an exam, our AI generates a complete syllabus and creates a day-by-day study schedule based on your exam date, available hours, and study days per week." },
+    { q: "Is StudyPlanner+ really free?", a: "Yes! All core features including smart study plans, quizzes, mock tests, and doubt solving are completely free to use." },
+    { q: "How does the smart study plan work?", a: "When you add an exam, the app generates a complete syllabus and creates a day-by-day study schedule based on your exam date, available hours, and study days per week." },
     { q: "Which exams are supported?", a: "We support 15+ Indian competitive exams including JEE, NEET, UPSC, SSC CGL, CTET, UGC NET, GATE, CAT, CLAT, NDA, Bank PO, RRB NTPC, and more." },
     { q: "Can I use it on my phone?", a: "Absolutely! StudyPlanner+ is a Progressive Web App (PWA). Install it on your phone for an app-like experience with offline support." },
     { q: "How are daily quizzes generated?", a: "Each day, a 10-question quiz is auto-generated based on your scheduled topics. You need to score 60%+ to mark a topic as complete." },
@@ -182,7 +182,7 @@ const Index = () => {
 
   return (
     <div className="landing-type min-h-[100dvh] bg-background">
-      <Seo title={"StudyPlanner+ | AI Study Planner for JEE, NEET, UPSC, SSC & 80+ Indian Exams"} description={"Free AI-powered, bilingual (English/Hindi) study plans, daily quizzes and mock tests for JEE, NEET, UPSC, SSC, Banking, Railways and 80+ Indian competitive exams. Start a free 3-day trial."} path={"/"} />
+      <Seo title={"StudyPlanner+ | Smart Study Planner for JEE, NEET, UPSC, SSC & 80+ Indian Exams"} description={"Free smart, bilingual (English/Hindi) study plans, daily quizzes and mock tests for JEE, NEET, UPSC, SSC, Banking, Railways and 80+ Indian competitive exams. Start a free 3-day trial."} path={"/"} />
       {/* Header */}
       <div className="sticky top-0 z-50">
         <header className="flex items-center justify-between px-4 md:px-8 py-3 bg-card/75 backdrop-blur-2xl border-b border-border/50">
@@ -274,7 +274,7 @@ const Index = () => {
                         className="bg-clip-text text-transparent bg-[length:200%_auto] animate-shimmer"
                         style={{ backgroundImage: "linear-gradient(90deg, hsl(var(--primary)), hsl(var(--accent)), hsl(var(--secondary)), hsl(var(--primary)))" }}
                       >
-                        {t("AI Coach", "AI कोच")}
+                        {t("Smart Coach", "स्मार्ट कोच")}
                       </span>
                       <motion.span
                         initial={{ scaleX: 0 }}
@@ -293,8 +293,8 @@ const Index = () => {
                 className="text-[15px] md:text-lg text-muted-foreground mb-7 max-w-xl mx-auto lg:mx-0 leading-relaxed"
               >
                 {t(
-                  "Day-wise AI study plans, daily quizzes, real mock tests and 24/7 doubt solving — built for JEE, NEET, UPSC, SSC and 80+ competitive exams.",
-                  "दिन-वार AI स्टडी प्लान, डेली क्विज़, असली जैसे मॉक टेस्ट और 24/7 डाउट सॉल्विंग — JEE, NEET, UPSC, SSC और 80+ परीक्षाओं के लिए।"
+                  "Day-wise smart study plans, daily quizzes, real mock tests and 24/7 doubt solving — built for JEE, NEET, UPSC, SSC and 80+ competitive exams.",
+                  "दिन-वार स्मार्ट स्टडी प्लान, डेली क्विज़, असली जैसे मॉक टेस्ट और 24/7 डाउट सॉल्विंग — JEE, NEET, UPSC, SSC और 80+ परीक्षाओं के लिए।"
                 )}{" "}
                 <strong className="text-foreground">{t("Start free.", "फ्री शुरू करें।")}</strong>
               </motion.p>
@@ -364,8 +364,8 @@ const Index = () => {
           </motion.h2>
           <motion.p variants={fadeUp} className="text-muted-foreground text-sm md:text-base max-w-xl mx-auto leading-relaxed">
             {t(
-              "No coaching needed. Sign up, pick your exam, and let AI build a complete study plan just for you.",
-              "किसी कोचिंग की ज़रूरत नहीं। साइन अप करें, अपनी परीक्षा चुनें और AI से अपनी पूरी स्टडी प्लान बनवाएँ।"
+              "No coaching needed. Sign up, pick your exam, and get a complete study plan built just for you.",
+              "किसी कोचिंग की ज़रूरत नहीं। साइन अप करें, अपनी परीक्षा चुनें और अपनी पूरी स्टडी प्लान तुरंत पाएँ।"
             )}
           </motion.p>
         </div>
@@ -384,8 +384,8 @@ const Index = () => {
             },
             {
               icon: Brain,
-              en: { title: "3. Get AI Plan", desc: "AI builds a complete syllabus and a day-wise schedule made just for you." },
-              hi: { title: "3. AI प्लान पाएँ", desc: "AI आपके लिए पूरा सिलेबस और रोज़ाना का स्टडी शेड्यूल बनाता है।" },
+              en: { title: "3. Get Your Plan", desc: "The app builds a complete syllabus and a day-wise schedule made just for you." },
+              hi: { title: "3. स्मार्ट प्लान पाएँ", desc: "ऐप आपके लिए पूरा सिलेबस और रोज़ाना का स्टडी शेड्यूल बनाता है।" },
             },
             {
               icon: Rocket,
@@ -422,7 +422,7 @@ const Index = () => {
               { en: "Personalized for your exam, your pace, your timing", hi: "आपकी परीक्षा, आपकी रफ़्तार और टाइमिंग के हिसाब से" },
               { en: "Daily quizzes lock the topic — you remember more", hi: "डेली क्विज़ टॉपिक पक्का करते हैं — ज़्यादा याद रहता है" },
               { en: "Mock tests just like the real exam — practice fearlessly", hi: "असली परीक्षा जैसे मॉक टेस्ट — डरकर नहीं, आत्मविश्वास से तैयारी" },
-              { en: "AI doubt solver 24/7 — no question goes unanswered", hi: "24/7 AI डाउट सॉल्वर — हर सवाल का जवाब मिलेगा" },
+              { en: "Instant doubt solver 24/7 — no question goes unanswered", hi: "24/7 इंस्टेंट डाउट सॉल्वर — हर सवाल का जवाब मिलेगा" },
               { en: "Works on any phone, even offline as a free app", hi: "किसी भी फ़ोन पर चले — ऑफ़लाइन भी, फ्री ऐप की तरह" },
             ].map((b, i) => (
               <div key={i} className="flex items-start gap-2.5 text-sm">
@@ -451,9 +451,9 @@ const Index = () => {
         <div className="relative max-w-4xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-6">
           {[
             { icon: GraduationCap, to: 80, suffix: "+", label: t("Exams Supported", "समर्थित परीक्षाएँ") },
-            { icon: Brain, to: 100, suffix: "%", label: t("AI Study Plans", "AI स्टडी प्लान") },
+            { icon: Brain, to: 100, suffix: "%", label: t("Smart Study Plans", "स्मार्ट स्टडी प्लान") },
             { icon: FileText, to: 5000, suffix: "+", label: t("Topics Covered", "कवर किए टॉपिक") },
-            { icon: MessageCircle, to: 24, suffix: "/7", label: t("AI Doubt Solver", "AI डाउट सॉल्वर") },
+            { icon: MessageCircle, to: 24, suffix: "/7", label: t("Instant Doubt Solver", "AI डाउट सॉल्वर") },
           ].map((s, i) => (
             <motion.div key={s.label} variants={fadeUp} custom={i}
               className="text-center rounded-2xl border border-border/50 bg-background/50 py-4 px-2 hover:border-primary/30 transition-colors"
@@ -503,7 +503,7 @@ const Index = () => {
           <SectionHeading
             badge="How It Works"
             title="From Zero to Exam-Ready in 5 Steps"
-            subtitle="Our AI handles the planning so you can focus entirely on learning"
+            subtitle="The app handles the planning so you can focus entirely on learning"
           />
           <div className="relative">
             {/* Vertical line */}
@@ -556,7 +556,7 @@ const Index = () => {
             },
             {
               img: "/howto/setup.png",
-              en: { title: "2. Add Your Exam", desc: "Pick your exam, exam date, daily study hours, and language — that's all AI needs." },
+              en: { title: "2. Add Your Exam", desc: "Pick your exam, exam date, daily study hours, and language — that's all we need." },
               hi: { title: "2. अपनी परीक्षा जोड़ें", desc: "परीक्षा, तारीख, रोज़ के घंटे और भाषा चुनें — बस इतना ही चाहिए।" },
             },
             {
@@ -566,8 +566,8 @@ const Index = () => {
             },
             {
               img: "/howto/today.png",
-              en: { title: "4. Study Today's Topics", desc: "Open each topic, read AI-generated notes, and mark done, retry or reschedule." },
-              hi: { title: "4. आज के टॉपिक पढ़ें", desc: "हर टॉपिक खोलें, AI नोट्स पढ़ें और डन, रीट्राय या रीशेड्यूल करें।" },
+              en: { title: "4. Study Today's Topics", desc: "Open each topic, read ready-made notes, and mark done, retry or reschedule." },
+              hi: { title: "4. आज के टॉपिक पढ़ें", desc: "हर टॉपिक खोलें, स्मार्ट नोट्स पढ़ें और डन, रीट्राय या रीशेड्यूल करें।" },
             },
             {
               img: "/howto/mock-test.png",
@@ -620,7 +620,7 @@ const Index = () => {
         <SectionHeading
           badge="Powerful Features"
           title="Everything You Need to Succeed"
-          subtitle="Built specifically for Indian competitive exam aspirants with AI at its core"
+          subtitle="Built specifically for Indian competitive exam aspirants with smart planning at its core"
         />
         <motion.div variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
           {features.map((f, i) => (
@@ -692,14 +692,14 @@ const Index = () => {
         </div>
       </AnimatedSection>
 
-      {/* AI Study Material Highlight */}
+      {/* Smart Study Material Highlight */}
       <AnimatedSection className="py-12 md:py-20 max-w-4xl mx-auto px-4">
         <div className="grid md:grid-cols-2 gap-8 items-center">
           <motion.div variants={fadeUp} custom={1} className="order-2 md:order-1">
             <div className="bg-card rounded-2xl border border-border/50 p-5 shadow-lg">
               <div className="flex items-center gap-2 mb-3">
                 <div className="w-2 h-2 rounded-full bg-primary" />
-                <span className="text-xs font-bold text-foreground">AI Generated Material</span>
+                <span className="text-xs font-bold text-foreground">Smart Study Material</span>
               </div>
               <div className="space-y-2 text-xs text-muted-foreground">
                 <div className="bg-primary/5 rounded-lg p-3">
@@ -730,7 +730,7 @@ const Index = () => {
               <BookOpen className="w-3 h-3" /> Study Material
             </span>
             <h2 className="text-2xl md:text-3xl font-display font-black text-foreground mb-4 leading-tight">
-              AI Study Notes Like Never Before
+              Smart Study Notes Like Never Before
             </h2>
             <ul className="space-y-3">
               {[
