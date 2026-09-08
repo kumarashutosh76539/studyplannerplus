@@ -7,6 +7,10 @@ import { motion, useInView } from "framer-motion";
 import EduMotifs from "@/components/landing/EduMotifs";
 import AuroraBackgroundLayer from "@/components/landing/AuroraBackground";
 import Hero3D from "@/components/landing/Hero3D";
+import BrandLogo, { LogoMark } from "@/components/BrandLogo";
+import HeroShowcase from "@/components/landing/HeroShowcase";
+import ExamMarquee from "@/components/landing/ExamMarquee";
+import CountUp from "@/components/landing/CountUp";
 import {
   GraduationCap, BookOpen, Brain, Target, Sparkles, Download,
   CheckCircle2, Clock, BarChart3, Zap, BookMarked, MessageCircle,
@@ -189,8 +193,7 @@ const Index = () => {
       <div className="sticky top-0 z-50">
         <header className="flex items-center justify-between px-4 md:px-8 py-3 bg-card/75 backdrop-blur-2xl border-b border-border/50">
           <div className="flex items-center gap-2.5">
-            <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-8 w-8 rounded-xl" />
-            <span className="font-display font-extrabold text-[17px] gradient-text tracking-tight">StudyPlanner+</span>
+            <BrandLogo size={34} animated />
             {festive && <AshokaChakra className="h-4 w-4 ml-1 animate-[spin_12s_linear_infinite] hidden sm:block" />}
           </div>
           <div className="flex items-center gap-2">
@@ -841,10 +844,7 @@ const Index = () => {
       <footer className="border-t border-border/50 bg-card/50 py-8 px-4">
         <div className="max-w-4xl mx-auto">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-6 w-6 rounded-lg" />
-              <span className="font-display font-bold text-sm text-foreground">StudyPlanner+</span>
-            </div>
+            <BrandLogo size={28} tagline />
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
               <button onClick={() => navigate("/privacy-policy")} className="hover:text-foreground transition-colors">Privacy Policy</button>
               <button onClick={() => navigate("/terms")} className="hover:text-foreground transition-colors">Terms</button>
