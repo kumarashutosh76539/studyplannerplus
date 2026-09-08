@@ -155,25 +155,8 @@ const Auth = () => {
     }
   };
 
-  const handleGoogleLogin = async () => {
-    setLoading(true);
-    try {
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: `${window.location.origin}/auth`,
-        extraParams: { prompt: "select_account" },
-      });
-      if (result.error) throw result.error;
-      if (!result.redirected) {
-        const { data: { user: signedInUser }, error: userError } = await supabase.auth.getUser();
-        if (userError || !signedInUser) throw userError || new Error("Google sign-in could not be verified.");
-        await routeAfterLogin(signedInUser.id);
-        setLoading(false);
-      }
-    } catch (error: any) {
-      toast({ title: "Google sign-in failed", description: error.message || "Please try again.", variant: "destructive" });
-      setLoading(false);
-    }
-  };
+
+
 
   // --- Forgot password OTP flow ---
   const handleSendResetOTP = async (e: React.FormEvent) => {
