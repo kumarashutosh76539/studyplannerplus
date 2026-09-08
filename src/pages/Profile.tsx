@@ -90,13 +90,17 @@ const Profile = () => {
         return;
       }
     }
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("profiles")
       .update({ full_name: fullName, phone_number: phoneNumber, date_of_birth: dateOfBirth || null } as any)
-      .eq("user_id", user.id);
+      .eq("user_id", user.id)
+      .select();
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else if (!data || data.length === 0) {
+      toast({ title: "Could not save", description: "Your changes were not saved. Please sign in again and retry.", variant: "destructive" });
     } else {
+      await fetchProfile();
       toast({ title: "Profile updated! ✅" });
     }
     setLoading(false);

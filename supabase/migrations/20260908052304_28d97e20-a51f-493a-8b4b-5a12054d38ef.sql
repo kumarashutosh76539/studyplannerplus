@@ -1,0 +1,1 @@
+UPDATE public.profiles SET full_name = 'Trade Prime' WHERE user_id = '36e00ae1-1086-47c4-81f8-8a0271ec19a3';
