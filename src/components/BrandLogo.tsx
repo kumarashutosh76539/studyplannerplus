@@ -11,8 +11,8 @@ interface BrandLogoProps {
 
 /**
  * StudyPlanner+ brand mark.
- * Geometry: a rounded "knowledge tile" holding an open book whose pages rise
- * into a progress graph, capped by a plus spark — planning + growth.
+ * Geometry: a rounded "knowledge tile" holding an interlocking S·P monogram
+ * standing on an open book, capped by a plus spark — study + planning + growth.
  */
 export const LogoMark = ({ size = 36, className = "", animated = false }: { size?: number; className?: string; animated?: boolean }) => {
   const uid = `spl-${size}`;
@@ -36,10 +36,6 @@ export const LogoMark = ({ size = 36, className = "", animated = false }: { size
           <stop stopColor="#fff" stopOpacity="0.45" />
           <stop offset="0.6" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
-        <linearGradient id={`${uid}-bar`} x1="32" y1="18" x2="32" y2="46" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#fff" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0.72" />
-        </linearGradient>
       </defs>
 
       {/* tile */}
@@ -47,38 +43,47 @@ export const LogoMark = ({ size = 36, className = "", animated = false }: { size
       <rect x="2" y="2" width="60" height="60" rx="18" fill={`url(#${uid}-sheen)`} />
       <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="17.25" stroke="#fff" strokeOpacity="0.22" strokeWidth="1.5" />
 
-      {/* open book base */}
+      {/* S · P monogram */}
       <path
-        d="M13 42.5V22.8c0-1.2 1-2.1 2.2-2 4.6.4 8.6 1.7 11.9 3.9.6.4 1 1.1 1 1.8v18.2c0 1.3-1.4 2.1-2.5 1.5-3.1-1.7-6.7-2.7-10.8-3-1-.1-1.8-.8-1.8-1.7Z"
-        fill="#fff"
-        fillOpacity="0.95"
+        d="M28.5 19.4c-1.7-2.4-4.5-3.7-7.6-3.7-4.4 0-7.3 2.2-7.3 5.5 0 3.5 3.2 4.7 7.6 5.6 4.7.9 7.8 2.2 7.8 5.9 0 3.6-3.3 5.9-8 5.9-3.5 0-6.4-1.3-8.1-3.7"
+        stroke="#fff"
+        strokeOpacity="0.97"
+        strokeWidth="4.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
       />
       <path
-        d="M51 42.5V22.8c0-1.2-1-2.1-2.2-2-4.6.4-8.6 1.7-11.9 3.9-.6.4-1 1.1-1 1.8v18.2c0 1.3 1.4 2.1 2.5 1.5 3.1-1.7 6.7-2.7 10.8-3 1-.1 1.8-.8 1.8-1.7Z"
-        fill="#fff"
-        fillOpacity="0.72"
+        d="M36.4 38.5V15.7h7.8a6.9 6.9 0 0 1 0 13.8h-7.8"
+        stroke="#fff"
+        strokeOpacity="0.8"
+        strokeWidth="4.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
       />
 
-      {/* rising progress bars on the left page */}
-      <rect x="17.5" y="35" width="3.2" height="6" rx="1.6" fill="hsl(var(--primary))" fillOpacity="0.55" />
-      <rect x="22.5" y="31" width="3.2" height="10" rx="1.6" fill="hsl(var(--primary))" fillOpacity="0.8" />
+      {/* open book base */}
+      <path d="M9.5 44c5.8-3.2 12.6-3 17.3.8v10.4c-4.7-3.8-11.5-4-17.3-.8V44Z" fill="#fff" fillOpacity="0.95" />
+      <path d="M54.5 44c-5.8-3.2-12.6-3-17.3.8v10.4c4.7-3.8 11.5-4 17.3-.8V44Z" fill="#fff" fillOpacity="0.72" />
+      <rect x="30.9" y="44.6" width="2.2" height="10.6" rx="1.1" fill="#fff" fillOpacity="0.55" />
 
       {/* plus spark */}
       <g>
         {animated ? (
           <motion.g
             initial={{ scale: 0.85, opacity: 0.8 }}
-            animate={{ scale: [0.9, 1.05, 0.9], opacity: [0.85, 1, 0.85] }}
+            animate={{ scale: [0.9, 1.06, 0.9], opacity: [0.85, 1, 0.85] }}
             transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
-            style={{ originX: "46px", originY: "18px" }}
+            style={{ originX: "52px", originY: "13px" }}
           >
-            <circle cx="46" cy="18" r="8.5" fill="hsl(var(--accent))" stroke="#fff" strokeWidth="2.5" />
-            <path d="M46 14.2v7.6M42.2 18h7.6" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+            <circle cx="52" cy="13" r="7" fill="hsl(var(--accent))" stroke="#fff" strokeWidth="2.4" />
+            <path d="M52 9.8v6.4M48.8 13h6.4" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
           </motion.g>
         ) : (
           <>
-            <circle cx="46" cy="18" r="8.5" fill="hsl(var(--accent))" stroke="#fff" strokeWidth="2.5" />
-            <path d="M46 14.2v7.6M42.2 18h7.6" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+            <circle cx="52" cy="13" r="7" fill="hsl(var(--accent))" stroke="#fff" strokeWidth="2.4" />
+            <path d="M52 9.8v6.4M48.8 13h6.4" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
           </>
         )}
       </g>
@@ -102,7 +107,7 @@ const BrandLogo = ({ className = "", size = 36, withWordmark = true, animated = 
         </span>
         {tagline && (
           <span className="block text-[10px] font-semibold tracking-[0.14em] uppercase text-muted-foreground mt-1">
-            AI Exam Prep
+            Smart Exam Prep
           </span>
         )}
       </span>

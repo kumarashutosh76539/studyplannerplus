@@ -29,6 +29,7 @@ import Stats from "./pages/Stats";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Terms from "./pages/Terms";
 import RefundPolicy from "./pages/RefundPolicy";
+import CopyrightPage from "./pages/Copyright";
 import FAQ from "./pages/FAQ";
 import ContactUs from "./pages/ContactUs";
 import ResetPassword from "./pages/ResetPassword";
@@ -119,6 +120,7 @@ const App = () => (
                 <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/refund-policy" element={<RefundPolicy />} />
+                <Route path="/copyright" element={<CopyrightPage />} />
                 <Route path="/faq" element={<FAQ />} />
                 <Route path="/contact" element={<ContactUs />} />
                 <Route path="/reset-password" element={<ResetPassword />} />

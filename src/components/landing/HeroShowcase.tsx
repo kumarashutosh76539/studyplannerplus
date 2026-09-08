@@ -136,7 +136,7 @@ const HeroShowcase = ({ lang = "en" as "en" | "hi" }) => {
           className="absolute -left-5 top-16 hidden sm:flex items-center gap-2 rounded-2xl border border-border/60 bg-card/95 px-3 py-2 shadow-xl backdrop-blur"
         >
           <span className="grid h-7 w-7 place-items-center rounded-lg bg-secondary/15"><Brain className="h-4 w-4 text-secondary" /></span>
-          <span className="text-[11px] font-bold text-foreground">{t("AI plan ready", "AI प्लान तैयार")}</span>
+          <span className="text-[11px] font-bold text-foreground">{t("Smart plan ready", "स्मार्ट प्लान तैयार")}</span>
         </motion.div>
 
         <motion.div
