@@ -449,12 +449,26 @@ const Index = () => {
       </AnimatedSection>
 
       {/* Stats Bar */}
-      <AnimatedSection className="py-8 md:py-10 border-y border-border/50 bg-card/50">
-        <div className="max-w-4xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-6">
-          {stats.map((s, i) => (
-            <motion.div key={s.label} variants={fadeUp} custom={i} className="text-center">
-              <div className="text-2xl md:text-3xl font-display font-black gradient-text">{s.value}</div>
-              <div className="text-xs md:text-sm text-muted-foreground font-medium mt-1">{s.label}</div>
+      <AnimatedSection className="py-9 md:py-12 border-y border-border/50 bg-card/60 backdrop-blur-xl relative overflow-hidden">
+        <div className="absolute inset-0 opacity-[0.05] pointer-events-none" style={{
+          backgroundImage: "radial-gradient(hsl(var(--primary)) 1px, transparent 1px)",
+          backgroundSize: "22px 22px",
+        }} />
+        <div className="relative max-w-4xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-6">
+          {[
+            { icon: GraduationCap, to: 80, suffix: "+", label: t("Exams Supported", "समर्थित परीक्षाएँ") },
+            { icon: Brain, to: 100, suffix: "%", label: t("AI Study Plans", "AI स्टडी प्लान") },
+            { icon: FileText, to: 5000, suffix: "+", label: t("Topics Covered", "कवर किए टॉपिक") },
+            { icon: MessageCircle, to: 24, suffix: "/7", label: t("AI Doubt Solver", "AI डाउट सॉल्वर") },
+          ].map((s, i) => (
+            <motion.div key={s.label} variants={fadeUp} custom={i}
+              className="text-center rounded-2xl border border-border/50 bg-background/50 py-4 px-2 hover:border-primary/30 transition-colors"
+            >
+              <s.icon className="h-5 w-5 mx-auto mb-2 text-primary" />
+              <div className="text-2xl md:text-3xl font-display font-black gradient-text">
+                <CountUp to={s.to} suffix={s.suffix} />
+              </div>
+              <div className="text-[11px] md:text-sm text-muted-foreground font-semibold mt-1">{s.label}</div>
             </motion.div>
           ))}
         </div>
