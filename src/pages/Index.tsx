@@ -160,12 +160,6 @@ const Index = () => {
     { step: "05", title: "Ace Your Exam", desc: "With consistent tracking, mock tests & AI support — you're fully prepared on exam day.", icon: Trophy },
   ];
 
-  const stats = [
-    { value: "80+", label: "Exams Supported" },
-    { value: "AI", label: "Powered Study Plans" },
-    { value: "∞", label: "Study Materials" },
-    { value: "24/7", label: "AI Doubt Solver" },
-  ];
 
   const testimonials = [
     { name: "Priya S.", exam: "NEET UG", text: "StudyPlanner+ organized my entire NEET syllabus. The daily tasks and quizzes kept me on track!", rating: 5 },
