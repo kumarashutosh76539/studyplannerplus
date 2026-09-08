@@ -28,6 +28,9 @@ import {
   IndependenceBanner,
 } from "@/components/landing/IndependenceTheme";
 import Seo from "@/components/Seo";
+import libraryImg from "@/assets/library.jpg";
+import studentsImg from "@/assets/students.jpg";
+import booksImg from "@/assets/books.jpg";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -466,6 +469,45 @@ const Index = () => {
             </motion.div>
           ))}
         </div>
+      </AnimatedSection>
+
+      {/* Study Life Gallery */}
+      <AnimatedSection className="py-12 md:py-20 max-w-6xl mx-auto px-4">
+        <SectionHeading
+          badge={t("Made for Real Students", "असली स्टूडेंट्स के लिए")}
+          title={t("A Library in Your Pocket", "आपकी जेब में पूरी लाइब्रेरी")}
+          subtitle={t(
+            "Structured notes, disciplined routines and a focused study environment — wherever you sit down to prepare.",
+            "व्यवस्थित नोट्स, अनुशासित रूटीन और पढ़ाई का फोकस्ड माहौल — जहाँ भी आप तैयारी करें।"
+          )}
+        />
+        <motion.div variants={stagger} className="grid md:grid-cols-3 gap-4 md:gap-5">
+          {[
+            { img: libraryImg, en: { t: "Library-grade structure", d: "Every subject, unit and topic organised like a well-kept library shelf." }, hi: { t: "लाइब्रेरी जैसी व्यवस्था", d: "हर विषय, यूनिट और टॉपिक लाइब्रेरी की शेल्फ़ जैसा व्यवस्थित।" } },
+            { img: studentsImg, en: { t: "Built for aspirants", d: "Made for Indian competitive exam students preparing at home or in a group." }, hi: { t: "एस्पिरेंट्स के लिए", d: "घर पर या ग्रुप में तैयारी करने वाले भारतीय स्टूडेंट्स के लिए।" } },
+            { img: booksImg, en: { t: "Notes that stay with you", d: "Save topics and notes for offline revision — books without the weight." }, hi: { t: "नोट्स हमेशा साथ", d: "टॉपिक और नोट्स ऑफ़लाइन रिवीज़न के लिए सेव करें — किताबों का बोझ नहीं।" } },
+          ].map((c, i) => {
+            const copy = lang === "hi" ? c.hi : c.en;
+            return (
+              <motion.figure key={i} variants={fadeUp} custom={i}
+                className="group relative overflow-hidden rounded-3xl border border-border/50 shadow-sm hover:shadow-xl transition-all"
+              >
+                <img
+                  src={c.img}
+                  alt={copy.t}
+                  loading="lazy"
+                  width={1280}
+                  height={860}
+                  className="h-56 md:h-72 w-full object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background via-background/85 to-transparent p-4 pt-10">
+                  <h3 className="font-display font-bold text-foreground text-sm md:text-base">{copy.t}</h3>
+                  <p className="text-muted-foreground text-xs mt-1 leading-relaxed">{copy.d}</p>
+                </figcaption>
+              </motion.figure>
+            );
+          })}
+        </motion.div>
       </AnimatedSection>
 
       {/* Supported Exams */}
