@@ -69,7 +69,7 @@ const Profile = () => {
       .eq("user_id", user!.id)
       .single();
     setFullName(data?.full_name || "");
-    setPhoneNumber((data as any)?.phone_number || "");
+    setPhoneNumber(String((data as any)?.phone_number || "").replace(/\D/g, "").slice(-10));
     setDateOfBirth((data as any)?.date_of_birth || "");
   };
 
