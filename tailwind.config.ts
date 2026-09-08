@@ -100,6 +100,22 @@ export default {
           "0%, 100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-12px)" },
         },
+        "marquee": {
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-50%)" },
+        },
+        "marquee-reverse": {
+          "0%": { transform: "translateX(-50%)" },
+          "100%": { transform: "translateX(0)" },
+        },
+        "spin-slow": {
+          "0%": { transform: "rotate(0deg)" },
+          "100%": { transform: "rotate(360deg)" },
+        },
+        "beam": {
+          "0%, 100%": { opacity: "0.25", transform: "translateY(0) scaleY(1)" },
+          "50%": { opacity: "0.6", transform: "translateY(-14px) scaleY(1.12)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -109,6 +125,10 @@ export default {
         "aurora-3": "aurora-3 16s ease-in-out infinite",
         "shimmer": "shimmer 3s linear infinite",
         "float-slow": "float-slow 4s ease-in-out infinite",
+        "marquee": "marquee 32s linear infinite",
+        "marquee-reverse": "marquee-reverse 32s linear infinite",
+        "spin-slow": "spin-slow 26s linear infinite",
+        "beam": "beam 7s ease-in-out infinite",
       },
     },
   },
