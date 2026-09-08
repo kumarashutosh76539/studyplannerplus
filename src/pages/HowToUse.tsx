@@ -8,6 +8,7 @@ import {
   Bell, CheckCircle2, ChevronRight, Rocket, PlayCircle,
 } from "lucide-react";
 import Seo from "@/components/Seo";
+import { LogoMark } from "@/components/BrandLogo";
 
 type Lang = "en" | "hi";
 
@@ -193,7 +194,7 @@ const HowToUse = () => {
             <span className="hidden sm:inline">{t("Back", "वापस")}</span>
           </button>
           <div className="flex items-center gap-2">
-            <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-7 w-7 rounded-lg shadow-sm" />
+            <LogoMark size={28} />
             <span className="font-display font-extrabold text-sm tracking-tight">StudyPlanner+</span>
           </div>
           {/* Segmented language pill */}

@@ -19,6 +19,7 @@ import { NavLink } from "@/components/NavLink";
 import { Separator } from "@/components/ui/separator";
 import { useTheme } from "@/components/ThemeProvider";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { LogoMark } from "@/components/BrandLogo";
 
 
 const AppSidebar = () => {
@@ -74,7 +75,7 @@ const AppSidebar = () => {
     <Sidebar collapsible="offcanvas">
       <SidebarHeader className="p-4">
         <div className="flex items-center gap-2.5">
-          <img src="/pwa-192x192.png" alt="StudyPlanner+" className="h-9 w-9 rounded-xl flex-shrink-0 shadow-sm" />
+          <LogoMark size={36} className="flex-shrink-0" />
           {!collapsed && (
             <span className="text-base font-display font-extrabold gradient-text tracking-tight">StudyPlanner+</span>
           )}
