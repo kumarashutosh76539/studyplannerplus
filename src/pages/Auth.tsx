@@ -46,7 +46,7 @@ const Auth = () => {
     navigate("/dashboard", { replace: true });
   }, [navigate]);
 
-  // Handles restored sessions and the full-page return from Google OAuth.
+  // Handles restored sessions.
   useEffect(() => {
     if (isReady && user) void routeAfterLogin(user.id);
   }, [isReady, user, routeAfterLogin]);
