@@ -75,6 +75,10 @@ const Profile = () => {
 
   const handleSave = async () => {
     if (!user) return;
+    if (phoneNumber && !/^[6-9]\d{9}$/.test(phoneNumber)) {
+      toast({ title: t("Invalid phone number", "अमान्य फ़ोन नंबर"), description: t("Enter a valid 10-digit Indian mobile number starting with 6-9.", "6-9 से शुरू होने वाला 10 अंकों का वैध मोबाइल नंबर डालें।"), variant: "destructive" });
+      return;
+    }
     setLoading(true);
     // Enforce phone uniqueness — block if number is linked to another account
     if (phoneNumber) {
