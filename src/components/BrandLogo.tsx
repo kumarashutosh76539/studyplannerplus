@@ -10,9 +10,9 @@ interface BrandLogoProps {
 }
 
 /**
- * StudyPlanner+ brand mark.
- * Geometry: a rounded "knowledge tile" holding an interlocking S·P monogram
- * standing on an open book, capped by a plus spark — study + planning + growth.
+ * StudyPlanner+ brand mark — a pure S·P monogram.
+ * The S sweeps across the tile and threads behind the stem of the P,
+ * so the two letters read as one continuous, interlocked ligature.
  */
 export const LogoMark = ({ size = 36, className = "", animated = false }: { size?: number; className?: string; animated?: boolean }) => {
   const uid = `spl-${size}`;
@@ -33,60 +33,59 @@ export const LogoMark = ({ size = 36, className = "", animated = false }: { size
           <stop offset="1" stopColor="hsl(var(--primary))" />
         </linearGradient>
         <linearGradient id={`${uid}-sheen`} x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#fff" stopOpacity="0.45" />
-          <stop offset="0.6" stopColor="#fff" stopOpacity="0" />
+          <stop stopColor="#fff" stopOpacity="0.42" />
+          <stop offset="0.62" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
+        {/* notch where the S passes behind the P stem */}
+        <mask id={`${uid}-weave`}>
+          <rect x="0" y="0" width="64" height="64" fill="#fff" />
+          <rect x="26.5" y="26" width="9" height="13" rx="2" fill="#000" />
+        </mask>
       </defs>
 
       {/* tile */}
       <rect x="2" y="2" width="60" height="60" rx="18" fill={`url(#${uid}-tile)`} />
       <rect x="2" y="2" width="60" height="60" rx="18" fill={`url(#${uid}-sheen)`} />
-      <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="17.25" stroke="#fff" strokeOpacity="0.22" strokeWidth="1.5" />
+      <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="17.25" stroke="#fff" strokeOpacity="0.24" strokeWidth="1.5" />
 
-      {/* S · P monogram */}
-      <path
-        d="M28.5 19.4c-1.7-2.4-4.5-3.7-7.6-3.7-4.4 0-7.3 2.2-7.3 5.5 0 3.5 3.2 4.7 7.6 5.6 4.7.9 7.8 2.2 7.8 5.9 0 3.6-3.3 5.9-8 5.9-3.5 0-6.4-1.3-8.1-3.7"
-        stroke="#fff"
-        strokeOpacity="0.97"
-        strokeWidth="4.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      />
-      <path
-        d="M36.4 38.5V15.7h7.8a6.9 6.9 0 0 1 0 13.8h-7.8"
-        stroke="#fff"
-        strokeOpacity="0.8"
-        strokeWidth="4.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      />
-
-      {/* open book base */}
-      <path d="M9.5 44c5.8-3.2 12.6-3 17.3.8v10.4c-4.7-3.8-11.5-4-17.3-.8V44Z" fill="#fff" fillOpacity="0.95" />
-      <path d="M54.5 44c-5.8-3.2-12.6-3-17.3.8v10.4c4.7-3.8 11.5-4 17.3-.8V44Z" fill="#fff" fillOpacity="0.72" />
-      <rect x="30.9" y="44.6" width="2.2" height="10.6" rx="1.1" fill="#fff" fillOpacity="0.55" />
-
-      {/* plus spark */}
-      <g>
-        {animated ? (
-          <motion.g
-            initial={{ scale: 0.85, opacity: 0.8 }}
-            animate={{ scale: [0.9, 1.06, 0.9], opacity: [0.85, 1, 0.85] }}
-            transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
-            style={{ originX: "52px", originY: "13px" }}
-          >
-            <circle cx="52" cy="13" r="7" fill="hsl(var(--accent))" stroke="#fff" strokeWidth="2.4" />
-            <path d="M52 9.8v6.4M48.8 13h6.4" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
-          </motion.g>
-        ) : (
-          <>
-            <circle cx="52" cy="13" r="7" fill="hsl(var(--accent))" stroke="#fff" strokeWidth="2.4" />
-            <path d="M52 9.8v6.4M48.8 13h6.4" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
-          </>
-        )}
+      {/* S — sweeping spine, woven behind the P stem */}
+      <g mask={`url(#${uid}-weave)`}>
+        <path
+          d="M38 18.5c-2.4-2.9-6-4.4-10-4.4-6.2 0-10.4 3.1-10.4 7.7 0 4.7 4.2 6.5 10.6 7.7 6.6 1.2 11 3.2 11 8.2 0 5-4.7 8.2-11.2 8.2-4.8 0-8.8-1.7-11.2-4.8"
+          stroke="#fff"
+          strokeOpacity="0.98"
+          strokeWidth="6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
       </g>
+
+      {/* P — stem plus bowl, sitting over the S */}
+      <path
+        d="M31 52V21.5h9.6a7.6 7.6 0 0 1 0 15.2H31"
+        stroke="#fff"
+        strokeOpacity="0.92"
+        strokeWidth="6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+
+      {/* accent counter inside the P bowl */}
+      {animated ? (
+        <motion.circle
+          cx="40.4"
+          cy="29.1"
+          r="2.6"
+          fill="hsl(var(--accent))"
+          initial={{ opacity: 0.7 }}
+          animate={{ opacity: [0.65, 1, 0.65], r: [2.3, 2.9, 2.3] }}
+          transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+        />
+      ) : (
+        <circle cx="40.4" cy="29.1" r="2.6" fill="hsl(var(--accent))" />
+      )}
     </svg>
   );
 };
