@@ -453,7 +453,7 @@ const Index = () => {
             { icon: GraduationCap, to: 80, suffix: "+", label: t("Exams Supported", "समर्थित परीक्षाएँ") },
             { icon: Brain, to: 100, suffix: "%", label: t("Smart Study Plans", "स्मार्ट स्टडी प्लान") },
             { icon: FileText, to: 5000, suffix: "+", label: t("Topics Covered", "कवर किए टॉपिक") },
-            { icon: MessageCircle, to: 24, suffix: "/7", label: t("Instant Doubt Solver", "AI डाउट सॉल्वर") },
+            { icon: MessageCircle, to: 24, suffix: "/7", label: t("Doubt Solver", "डाउट सॉल्वर") },
           ].map((s, i) => (
             <motion.div key={s.label} variants={fadeUp} custom={i}
               className="text-center rounded-2xl border border-border/50 bg-background/50 py-4 px-2 hover:border-primary/30 transition-colors"
