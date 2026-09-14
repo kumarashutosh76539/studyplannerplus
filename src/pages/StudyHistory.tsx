@@ -27,6 +27,7 @@ import rehypeKatex from "rehype-katex";
 import { normalizeMath } from "@/lib/normalizeMath";
 import { cn } from "@/lib/utils";
 import { fetchCachedMaterial } from "@/lib/materialCache";
+import { AiRequestError, readOpenAIStream } from "@/lib/readAiStream";
 
 interface CompletedTask {
   id: string;
@@ -55,6 +56,7 @@ const StudyHistory = () => {
   const [activeTask, setActiveTask] = useState<CompletedTask | null>(null);
   const [materialContent, setMaterialContent] = useState("");
   const [materialLoading, setMaterialLoading] = useState(false);
+  const [materialError, setMaterialError] = useState("");
   const [materialSaving, setMaterialSaving] = useState(false);
   const [materialSaved, setMaterialSaved] = useState(false);
 
@@ -125,6 +127,7 @@ const StudyHistory = () => {
     setActiveTask(task);
     setMaterialSaved(false);
     setMaterialContent("");
+    setMaterialError("");
 
     // 1. Local cache (shared with Today's Progress)
     try {
@@ -198,53 +201,15 @@ const StudyHistory = () => {
         }),
       });
 
-      if (!resp.ok || !resp.body) {
-        const err = await resp.json().catch(() => ({ error: "" }));
-        toast({
-          title: err.error || t("Failed to generate material", "सामग्री बनाने में विफल"),
-          variant: "destructive",
-        });
-        setMaterialLoading(false);
-        return;
-      }
-
-      const reader = resp.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      let content = "";
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        let idx: number;
-        while ((idx = buffer.indexOf("\n")) !== -1) {
-          let line = buffer.slice(0, idx);
-          buffer = buffer.slice(idx + 1);
-          if (line.endsWith("\r")) line = line.slice(0, -1);
-          if (line.startsWith(":") || line.trim() === "") continue;
-          if (!line.startsWith("data: ")) continue;
-          const jsonStr = line.slice(6).trim();
-          if (jsonStr === "[DONE]") break;
-          try {
-            const parsed = JSON.parse(jsonStr);
-            const delta = parsed.choices?.[0]?.delta?.content;
-            if (delta) {
-              content += delta;
-              setMaterialContent(content);
-            }
-          } catch {
-            buffer = line + "\n" + buffer;
-            break;
-          }
-        }
-      }
+      const content = await readOpenAIStream(resp, setMaterialContent);
       if (content.length > 50) {
         try { localStorage.setItem(cacheKey(task), content); } catch {}
       }
     } catch (e) {
       console.error("history material error", e);
-      toast({ title: t("Failed to generate material", "सामग्री बनाने में विफल"), variant: "destructive" });
+      const message = e instanceof AiRequestError ? e.message : t("Failed to generate material", "सामग्री बनाने में विफल");
+      setMaterialError(message);
+      toast({ title: message, variant: "destructive" });
     } finally {
       setMaterialLoading(false);
     }
@@ -318,6 +283,15 @@ const StudyHistory = () => {
               <p className="text-sm text-muted-foreground">
                 {t("Preparing your revision material…", "आपकी रिवीज़न सामग्री तैयार हो रही है…")}
               </p>
+            </div>
+          ) : materialError && !materialContent ? (
+            <div className="flex flex-col items-center justify-center py-20 text-center">
+              <BookOpen className="mb-3 h-9 w-9 text-muted-foreground" />
+              <p className="text-sm font-semibold">{t("Material unavailable", "सामग्री उपलब्ध नहीं है")}</p>
+              <p className="mt-2 max-w-sm text-xs leading-relaxed text-muted-foreground">{materialError}</p>
+              <Button className="mt-5" size="sm" onClick={() => openMaterial(activeTask)}>
+                {t("Try Again", "फिर प्रयास करें")}
+              </Button>
             </div>
           ) : (
             <div className="prose prose-sm dark:prose-invert max-w-none
