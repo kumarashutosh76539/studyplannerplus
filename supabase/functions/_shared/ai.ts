@@ -16,13 +16,23 @@ export class AIProviderError extends Error {
 }
 
 function providerMessage(text: string, status: number, provider: string): string {
+  if (status === 402) {
+    try {
+      const parsed = JSON.parse(text);
+      const message = parsed?.message || parsed?.error?.message || parsed?.error;
+      const detail = typeof message === "string" && message.trim() ? `${message.trim()}. ` : "";
+      return `${detail}The app owner needs to add AI credits in Lovable.`;
+    } catch {
+      return "Study material generation is paused because AI credits are exhausted. The app owner needs to add AI credits in Lovable.";
+    }
+  }
+
   try {
     const parsed = JSON.parse(text);
     const message = parsed?.message || parsed?.error?.message || parsed?.error;
     if (typeof message === "string" && message.trim()) return message.trim();
   } catch { /* use safe status message */ }
 
-  if (status === 402) return "Study material generation is paused because AI credits are exhausted. The app owner needs to add credits in Lovable.";
   if (status === 401) return "The AI service is not configured correctly. Please contact support.";
   if (status === 403) return `${provider} is currently unavailable for this app. Please contact support.`;
   if (status === 429) return "The AI service is busy. Please wait a moment and try again.";
