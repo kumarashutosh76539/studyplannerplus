@@ -39,6 +39,7 @@ import { normalizeMath } from "@/lib/normalizeMath";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { fetchCachedMaterial } from "@/lib/materialCache";
+import { AiRequestError, readOpenAIStream } from "@/lib/readAiStream";
 import { studyDataService } from "@/services/studyDataService";
 
 const REST_DAY_PATTERNS = /^(rest\s*day|rest|off\s*day|holiday|no\s*study|break|day\s*off|休息)/i;
@@ -132,6 +133,7 @@ const TodayProgress = () => {
   const [showMaterial, setShowMaterial] = useState(false);
   const [materialContent, setMaterialContent] = useState("");
   const [materialLoading, setMaterialLoading] = useState(false);
+  const [materialError, setMaterialError] = useState("");
   const [materialSaving, setMaterialSaving] = useState(false);
   const [materialSaved, setMaterialSaved] = useState(false);
   const [materialActiveTasks, setMaterialActiveTasks] = useState<DailyTask[]>([]);
@@ -532,6 +534,7 @@ const TodayProgress = () => {
     setMaterialExamId(examIdForMaterial);
     setMaterialActiveTasks([task]);
     setMaterialSaved(false);
+    setMaterialError("");
     setShowMaterial(true);
 
     // Check local cache first (exact medium match)
@@ -579,6 +582,7 @@ const TodayProgress = () => {
     // No cache — require network
     if (typeof navigator !== "undefined" && !navigator.onLine) {
       setMaterialContent("");
+      setMaterialError("This topic's study material isn't cached yet. Connect to the internet to generate it.");
       setMaterialLoading(false);
       toast({
         title: "You're offline",
@@ -610,42 +614,7 @@ const TodayProgress = () => {
           examName,
         }),
       });
-      if (!resp.ok || !resp.body) {
-        const err = await resp.json().catch(() => ({ error: "Failed to generate study material" }));
-        toast({ title: err.error || "Failed to generate material", variant: "destructive" });
-        setMaterialLoading(false);
-        return;
-      }
-      const reader = resp.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      let content = "";
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        let newlineIdx: number;
-        while ((newlineIdx = buffer.indexOf("\n")) !== -1) {
-          let line = buffer.slice(0, newlineIdx);
-          buffer = buffer.slice(newlineIdx + 1);
-          if (line.endsWith("\r")) line = line.slice(0, -1);
-          if (line.startsWith(":") || line.trim() === "") continue;
-          if (!line.startsWith("data: ")) continue;
-          const jsonStr = line.slice(6).trim();
-          if (jsonStr === "[DONE]") break;
-          try {
-            const parsed = JSON.parse(jsonStr);
-            const delta = parsed.choices?.[0]?.delta?.content;
-            if (delta) {
-              content += delta;
-              setMaterialContent(content);
-            }
-          } catch {
-            buffer = line + "\n" + buffer;
-            break;
-          }
-        }
-      }
+      const content = await readOpenAIStream(resp, setMaterialContent);
       // Persist to local cache for instant reopen
       if (content && content.length > 50) {
         try {
@@ -661,7 +630,9 @@ const TodayProgress = () => {
       }
     } catch (e) {
       console.error("Study material error:", e);
-      toast({ title: "Failed to generate study material", variant: "destructive" });
+      const message = e instanceof AiRequestError ? e.message : "Failed to generate study material";
+      setMaterialError(message);
+      toast({ title: message, variant: "destructive" });
     } finally {
       setMaterialLoading(false);
     }
@@ -676,6 +647,7 @@ const TodayProgress = () => {
     setMaterialActiveTasks(activeTasks);
 
     setMaterialContent("");
+    setMaterialError("");
     setMaterialLoading(true);
     setShowMaterial(true);
     setMaterialSaved(false);
@@ -716,48 +688,12 @@ const TodayProgress = () => {
         }),
       });
 
-      if (!resp.ok || !resp.body) {
-        const err = await resp.json().catch(() => ({ error: "Failed to generate study material" }));
-        toast({ title: err.error || "Failed to generate material", variant: "destructive" });
-        setMaterialLoading(false);
-        return;
-      }
-
-      const reader = resp.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      let content = "";
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-
-        let newlineIdx: number;
-        while ((newlineIdx = buffer.indexOf("\n")) !== -1) {
-          let line = buffer.slice(0, newlineIdx);
-          buffer = buffer.slice(newlineIdx + 1);
-          if (line.endsWith("\r")) line = line.slice(0, -1);
-          if (line.startsWith(":") || line.trim() === "") continue;
-          if (!line.startsWith("data: ")) continue;
-          const jsonStr = line.slice(6).trim();
-          if (jsonStr === "[DONE]") break;
-          try {
-            const parsed = JSON.parse(jsonStr);
-            const delta = parsed.choices?.[0]?.delta?.content;
-            if (delta) {
-              content += delta;
-              setMaterialContent(content);
-            }
-          } catch {
-            buffer = line + "\n" + buffer;
-            break;
-          }
-        }
-      }
+      await readOpenAIStream(resp, setMaterialContent);
     } catch (e) {
       console.error("Study material error:", e);
-      toast({ title: "Failed to generate study material", variant: "destructive" });
+      const message = e instanceof AiRequestError ? e.message : "Failed to generate study material";
+      setMaterialError(message);
+      toast({ title: message, variant: "destructive" });
     } finally {
       setMaterialLoading(false);
     }
@@ -851,6 +787,22 @@ const TodayProgress = () => {
                   <p className="text-sm font-semibold">{t("Loading detailed study material…", "विस्तृत अध्ययन सामग्री लोड हो रही है…")}</p>
                   <p className="text-xs text-muted-foreground mt-1">{t("This may take a moment", "इसमें थोड़ा समय लग सकता है")}</p>
                 </div>
+              </div>
+            )}
+            {!materialLoading && materialError && !materialContent && (
+              <div className="mx-auto max-w-md py-20 text-center">
+                <BookOpen className="mx-auto mb-3 h-9 w-9 text-muted-foreground" />
+                <p className="text-sm font-semibold text-foreground">{t("Material unavailable", "सामग्री उपलब्ध नहीं है")}</p>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{materialError}</p>
+                <Button
+                  className="mt-5"
+                  size="sm"
+                  onClick={() => materialActiveTasks.length === 1
+                    ? generateStudyMaterialForTask(materialActiveTasks[0])
+                    : materialExamId && generateStudyMaterial(materialExamId)}
+                >
+                  {t("Try Again", "फिर प्रयास करें")}
+                </Button>
               </div>
             )}
             {materialContent && (

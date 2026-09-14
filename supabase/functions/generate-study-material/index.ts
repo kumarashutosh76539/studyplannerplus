@@ -6,7 +6,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-import { callAI as _callAI } from "../_shared/ai.ts";
+import { AIProviderError, callAI as _callAI } from "../_shared/ai.ts";
 
 const FUNCTION_NAME = "generate-study-material";
 let CURRENT_USER_ID: string | null = null;
@@ -159,8 +159,11 @@ Be thorough, precise, and exam-oriented. Cover the topic as deeply as a standard
     });
   } catch (e) {
     console.error("generate-study-material error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
-      status: 500,
+    const message = e instanceof AIProviderError
+      ? e.message
+      : "Study material could not be generated. Please try again later.";
+    return new Response(JSON.stringify({ error: message }), {
+      status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
