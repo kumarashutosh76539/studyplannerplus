@@ -9,7 +9,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { useToast } from "@/hooks/use-toast";
 import PasswordStrength from "@/components/PasswordStrength";
 import { motion, AnimatePresence } from "framer-motion";
-import { LogIn, UserPlus, ArrowLeft, Mail, Lock, User, ShieldCheck, Loader2, KeyRound, CheckCircle2 } from "lucide-react";
+import { LogIn, UserPlus, ArrowLeft, Mail, Lock, User, ShieldCheck, Loader2, KeyRound, CheckCircle2, Home } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { getPendingReferralCode, clearPendingReferralCode } from "@/lib/referral";
@@ -251,6 +251,12 @@ const Auth = () => {
       </div>
 
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="w-full max-w-sm relative z-10">
+        <Button asChild variant="ghost" size="sm" className="mb-3 -ml-2 gap-2 text-foreground/75 hover:text-foreground">
+          <Link to="/" aria-label="Return to home page">
+            <Home className="h-4 w-4 stroke-[2.5]" />
+            Home
+          </Link>
+        </Button>
         {/* Logo */}
         <div className="text-center mb-6">
           <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", bounce: 0.4, delay: 0.1 }} className="inline-flex items-center justify-center mb-3 relative">
@@ -307,7 +313,7 @@ const Auth = () => {
                       <p className="text-xs text-muted-foreground mt-1">We'll send a 6-digit code to verify your identity</p>
                     </div>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground stroke-[2.5]" />
+                      <Mail className="pointer-events-none absolute left-3 top-1/2 z-10 h-[18px] w-[18px] -translate-y-1/2 text-foreground/75 stroke-[2.5]" />
                       <Input type="email" placeholder="your@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required className="h-11 pl-10" />
                     </div>
                     <Button type="submit" className="w-full h-11 gradient-primary font-bold text-sm" disabled={loading}>
@@ -393,13 +399,13 @@ const Auth = () => {
                     {view === "signup" && (
                       <>
                         <div className="relative">
-                          <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground stroke-[2.5]" />
+                          <User className="pointer-events-none absolute left-3 top-1/2 z-10 h-[18px] w-[18px] -translate-y-1/2 text-foreground/75 stroke-[2.5]" />
                           <Input placeholder="Full name" value={fullName} onChange={(e) => setFullName(e.target.value)} required className="h-11 pl-10" />
                         </div>
                       </>
                     )}
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground stroke-[2.5]" />
+                      <Mail className="pointer-events-none absolute left-3 top-1/2 z-10 h-[18px] w-[18px] -translate-y-1/2 text-foreground/75 stroke-[2.5]" />
                       <Input type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} required className="h-11 pl-10" />
                     </div>
                     <PasswordInput placeholder="Password (min 8 characters)" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} className="h-11" />

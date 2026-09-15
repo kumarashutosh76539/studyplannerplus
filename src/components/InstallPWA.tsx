@@ -98,7 +98,7 @@ const InstallPWA = () => {
           >
             <div className={`gradient-primary rounded-2xl shadow-2xl flex items-center gap-3 ${isLandingPage ? 'p-5' : 'p-3.5'}`}>
               <div className={`flex-shrink-0 bg-white/20 rounded-xl flex items-center justify-center ${isLandingPage ? 'w-12 h-12' : 'w-9 h-9'}`}>
-                <Download className={`text-primary-foreground ${isLandingPage ? 'h-6 w-6' : 'h-4 w-4'}`} />
+                <Download className={`text-primary-foreground stroke-[2.5] ${isLandingPage ? 'h-6 w-6' : 'h-4 w-4'}`} />
               </div>
               <div className="flex-1 min-w-0">
                 <p className={`font-bold text-primary-foreground ${isLandingPage ? 'text-base' : 'text-sm'}`}>Install App</p>
@@ -111,6 +111,7 @@ const InstallPWA = () => {
                 onClick={handleInstall}
                 className={`bg-white text-primary hover:bg-white/90 font-bold flex-shrink-0 rounded-xl active:scale-95 ${isLandingPage ? 'h-11 px-5 text-sm' : 'h-8 text-xs'}`}
               >
+                <Download className="h-4 w-4 stroke-[2.5]" />
                 Install
               </Button>
               <button

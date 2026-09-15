@@ -205,7 +205,7 @@ const Index = () => {
             </Button>
             {deferredPrompt && !isStandalone && (
               <Button variant="outline" size="sm" onClick={handleInstall} className="h-9 px-3 text-xs font-bold rounded-xl gap-1.5 hidden sm:inline-flex">
-                <Download className="h-3.5 w-3.5" /> {t("Install App", "ऐप इंस्टॉल करें")}
+                <Download className="h-3.5 w-3.5 stroke-[2.5]" /> {t("Install App", "ऐप इंस्टॉल करें")}
               </Button>
             )}
             <Button onClick={() => navigate("/auth")} size="sm" className="h-9 px-4 text-sm font-bold rounded-xl">
@@ -316,7 +316,7 @@ const Index = () => {
                     className="w-full sm:w-auto h-13 px-7 text-base font-bold rounded-2xl gap-2 backdrop-blur bg-background/60"
                   >
                     {deferredPrompt && !isStandalone
-                      ? <><Download className="h-5 w-5" /> {t("Install App", "ऐप इंस्टॉल करें")}</>
+                      ? <><Download className="h-5 w-5 stroke-[2.5]" /> {t("Install App", "ऐप इंस्टॉल करें")}</>
                       : <><PlayCircle className="h-5 w-5" /> {t("See How It Works", "देखें कैसे काम करता है")}</>}
                   </Button>
                 </motion.div>
@@ -834,7 +834,7 @@ const Index = () => {
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.1),transparent)] pointer-events-none" />
             <div className="relative z-10">
               <div className="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center mx-auto mb-4">
-                <Smartphone className="h-7 w-7 text-primary-foreground" />
+                <Download className="h-7 w-7 text-primary-foreground stroke-[2.5]" />
               </div>
               <h2 className="text-xl md:text-3xl font-display font-black text-primary-foreground mb-2">
                 Install StudyPlanner+ App
@@ -846,7 +846,7 @@ const Index = () => {
                 <Button size="lg" onClick={handleInstall}
                   className="bg-white text-primary hover:bg-white/90 font-display font-bold rounded-xl shadow-lg gap-2 h-12 px-8"
                 >
-                  <Download className="h-5 w-5" /> Install Now — It's Free
+                  <Download className="h-5 w-5 stroke-[2.5]" /> Install Now — It's Free
                 </Button>
               ) : (
                 <p className="text-xs text-primary-foreground/60">
