@@ -9,14 +9,16 @@ self.addEventListener("push", (event) => {
     data = { title: "StudyPlanner+", body: event.data ? event.data.text() : "" };
   }
 
-  const title = data.title || "StudyPlanner+";
+  const notification = data.notification || {};
+  const link = data.fcmOptions?.link || data.data?.url || data.url || "/today";
+  const title = notification.title || data.title || "StudyPlanner+";
   const options = {
-    body: data.body || "Open the app to mark today's study routine.",
+    body: notification.body || data.body || "Open the app to mark today's study routine.",
     icon: "/pwa-192x192.png",
     badge: "/pwa-192x192.png",
-    tag: data.tag || "daily-routine-reminder",
+    tag: data.data?.tag || data.tag || "daily-routine-reminder",
     renotify: true,
-    data: { url: data.url || "/today" },
+    data: { url: link },
     actions: [{ action: "open", title: "Open" }],
   };
 

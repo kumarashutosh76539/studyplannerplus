@@ -315,6 +315,48 @@ export type Database = {
         }
         Relationships: []
       }
+      firebase_push_tokens: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          last_streak_sent_date: string | null
+          reminder_hour: number
+          streak_alert: boolean
+          timezone: string
+          token: string
+          updated_at: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          last_streak_sent_date?: string | null
+          reminder_hour?: number
+          streak_alert?: boolean
+          timezone?: string
+          token: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          last_streak_sent_date?: string | null
+          reminder_hour?: number
+          streak_alert?: boolean
+          timezone?: string
+          token?: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       guard_audit_log: {
         Row: {
           created_at: string

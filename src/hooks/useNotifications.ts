@@ -123,26 +123,7 @@ export const useNotificationChecker = () => {
         }
       }
 
-      // 2. Streak alert - check if yesterday was missed
-      if (settings.streakAlert) {
-        const yesterday = format(new Date(now.getTime() - 86400000), "yyyy-MM-dd");
-        const { data: yesterdayTasks } = await supabase
-          .from("daily_tasks")
-          .select("id, status")
-          .eq("user_id", user.id)
-          .eq("task_date", yesterday);
-
-        if (yesterdayTasks && yesterdayTasks.length > 0) {
-          const allPending = yesterdayTasks.every(t => t.status === "pending");
-          if (allPending) {
-            sendNotification(
-              "🔥 Streak at Risk!",
-              "You missed yesterday's study. Complete today's topics to keep your streak alive!",
-              "streak-alert"
-            );
-          }
-        }
-      }
+      // 2. Streak alerts are delivered by Firebase even when the app is closed.
 
       // 3. Mock test expiry
       if (settings.mockTestExpiry) {
