@@ -13,7 +13,19 @@ const SNOOZE_KEY = "pwa-install-modal-snoozed-until";
 const SNOOZE_HOURS = 24;
 
 // Routes where we should NOT show the install enforcement modal
-const EXCLUDED_PATHS = ["/", "/auth", "/reset-password", "/privacy", "/terms", "/refund", "/contact"];
+const EXCLUDED_PATHS = [
+  "/",
+  "/auth",
+  "/reset-password",
+  "/privacy-policy",
+  "/terms",
+  "/refund-policy",
+  "/copyright",
+  "/faq",
+  "/contact",
+  "/press",
+  "/how-to-use",
+];
 
 const InstallRequiredModal = () => {
   const location = useLocation();

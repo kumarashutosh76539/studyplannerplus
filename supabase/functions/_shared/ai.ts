@@ -100,10 +100,12 @@ export async function callAI(body: any, functionName: string, userId?: string | 
       }
       const txt = await resp.text().catch(() => "");
       logUsage({ function_name: functionName, provider: "lovable", model, success: false, status_code: resp.status, error: txt.slice(0, 500), user_id: userId });
-      if ([400, 401, 402, 403].includes(resp.status)) {
+      // A malformed payload will also fail at the backup provider. Provider-specific
+      // authentication, access, and credit failures should still use the backup.
+      if (resp.status === 400) {
         throw new AIProviderError(providerMessage(txt, resp.status, "Lovable AI"), resp.status, "lovable");
       }
-      console.log("Lovable AI temporarily unavailable:", resp.status, "- using Gemini fallback");
+      console.log("Lovable AI unavailable:", resp.status, "- using Gemini fallback");
     } catch (e) {
       if (e instanceof AIProviderError) throw e;
       logUsage({ function_name: functionName, provider: "lovable", model, success: false, error: String(e).slice(0, 500), user_id: userId });

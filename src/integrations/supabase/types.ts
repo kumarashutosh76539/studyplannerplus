@@ -924,6 +924,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      review_payment_request: {
+        Args: { _action: string; _payment_id: string; _reviewer_id: string }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

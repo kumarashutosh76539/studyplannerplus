@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { Check, X, Loader2, IndianRupee, Search, User, Phone, Mail, Calendar, BookOpen, Activity, CreditCard, Clock } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
 
 interface PaymentRequest {
   id: string;
@@ -33,10 +32,7 @@ interface PaymentRequest {
   tasks_completed?: number;
 }
 
-const PLAN_DAYS: Record<string, number> = { monthly: 30, quarterly: 90, yearly: 365 };
-
 const AdminPayments = () => {
-  const { user } = useAuth();
   const [payments, setPayments] = useState<PaymentRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionId, setActionId] = useState<string | null>(null);
@@ -148,52 +144,22 @@ const AdminPayments = () => {
   const handleAction = async (payment: PaymentRequest, action: "approved" | "rejected") => {
     setActionId(payment.id);
     try {
-      // Update payment request status
-      await supabase.from("payment_requests").update({
-        status: action,
-        reviewed_by: user?.id,
-        reviewed_at: new Date().toISOString(),
-      }).eq("id", payment.id);
-
-      if (action === "approved") {
-        const days = PLAN_DAYS[payment.plan] || 30;
-        const now = new Date();
-        const endsAt = new Date();
-        endsAt.setDate(endsAt.getDate() + days);
-
-        // Upsert subscription to active
-        const { data: existingSub } = await supabase
-          .from("subscriptions")
-          .select("id")
-          .eq("user_id", payment.user_id)
-          .maybeSingle();
-
-        if (existingSub) {
-          await supabase.from("subscriptions").update({
-            plan: payment.plan,
-            status: "active",
-            starts_at: now.toISOString(),
-            ends_at: endsAt.toISOString(),
-            payment_id: payment.id,
-          }).eq("user_id", payment.user_id);
-        } else {
-          await supabase.from("subscriptions").insert({
-            user_id: payment.user_id,
-            plan: payment.plan,
-            status: "active",
-            starts_at: now.toISOString(),
-            ends_at: endsAt.toISOString(),
-            payment_id: payment.id,
-          });
-        }
+      const { data, error } = await supabase.functions.invoke("admin-review-payment", {
+        body: { paymentId: payment.id, action },
+      });
+      if (error || data?.error || !data?.success) {
+        throw new Error(data?.error || error?.message || "Payment review failed");
       }
-      // On rejection, DON'T change subscription — user keeps whatever they had before
 
       toast({ title: `Payment ${action}` });
-      fetchPayments();
+      await fetchPayments();
     } catch (e) {
       console.error(e);
-      toast({ title: "Error", variant: "destructive" });
+      toast({
+        title: action === "approved" ? "Payment approval failed" : "Payment rejection failed",
+        description: e instanceof Error ? e.message : "Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setActionId(null);
     }
