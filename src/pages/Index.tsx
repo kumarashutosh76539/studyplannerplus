@@ -88,6 +88,7 @@ const Index = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const { language, setLanguage, t } = useLanguage();
+  const lang: "en" | "hi" = language === "hindi" ? "hi" : "en";
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isStandalone, setIsStandalone] = useState(false);
   const toggleLang = () => {
