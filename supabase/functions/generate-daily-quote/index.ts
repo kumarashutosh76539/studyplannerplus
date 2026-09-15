@@ -114,14 +114,15 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
-    console.error("Error:", e);
     if (e instanceof AIProviderError) {
+      console.warn("Daily quote AI unavailable; serving built-in fallback:", e.status);
       const today = new Date().toISOString().split("T")[0];
       return new Response(JSON.stringify(getFallbackQuote(today)), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    console.error("Error:", e);
     return new Response(JSON.stringify({ error: e.message }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
