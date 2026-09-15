@@ -17,7 +17,7 @@ async function callAI(body: any): Promise<Response> {
 function makeCacheKey(exam: string, topics: string[], subjects: string[], medium: string): string {
   const topicStr = (topics || []).map(s => (s || "").trim().toLowerCase()).sort().join(",");
   const subStr = (subjects || []).map(s => (s || "").trim().toLowerCase()).sort().join(",");
-  return `mock_test:${(exam || "").trim().toLowerCase()}|${subStr}|${topicStr}|${(medium || "").trim().toLowerCase()}`;
+  return `mock_test:v2:${(exam || "").trim().toLowerCase()}|${subStr}|${topicStr}|${(medium || "").trim().toLowerCase()}`;
 }
 
 function tokenize(s: string): Set<string> {
@@ -57,6 +57,7 @@ function validateAndDeduplicateQuestions(questions: any[], expectedOptions = 5):
   for (const q of questions) {
     if (!q.question || !Array.isArray(q.options) || q.options.length !== expectedOptions) continue;
     if (typeof q.correct !== "number" || q.correct < 0 || q.correct >= q.options.length) continue;
+    if (typeof q.explanation !== "string" || !q.explanation.trim()) continue;
     if (q.options.some((o: string) => !o || !o.trim())) continue;
     const optSet = new Set(q.options.map((o: string) => o.trim().toLowerCase()));
     if (optSet.size < q.options.length) continue;
@@ -88,22 +89,25 @@ function findOptionIndexByText(options: string[], text: string): number {
   for (let i = 0; i < options.length; i++) {
     if (normalizeText(options[i]) === target) return i;
   }
-  for (let i = 0; i < options.length; i++) {
-    const opt = normalizeText(options[i]);
-    if (opt && (opt.includes(target) || target.includes(opt))) return i;
-  }
   return -1;
 }
 
 async function verifyAnswers(questions: any[], langInstruction: string): Promise<any[]> {
   if (!questions.length) return questions;
-  const payload = questions.map((q, i) => ({ id: i, question: q.question, options: q.options }));
+  const isHindi = langInstruction.includes("Hindi");
+  const payload = questions.map((q, i) => ({
+    id: i,
+    question: q.question,
+    options: q.options,
+    proposed_correct_text: q.options[q.correct],
+    proposed_explanation: q.explanation,
+  }));
   try {
     const resp = await callAI({
       model: "google/gemini-2.5-flash",
       messages: [
-        { role: "system", content: `You are a strict fact-checker for MCQ exam questions. ${langInstruction} For EACH question, identify the SINGLE factually correct option and return its EXACT TEXT (copy verbatim from the options array, including "None of the above" if that is the correct one). If NO option is correct, return correct_text="NONE". NEVER return position letters like A/B/C/D.` },
-        { role: "user", content: `Verify the correct answer for each MCQ:\n${JSON.stringify(payload)}` },
+        { role: "system", content: `You are a strict fact-checker for Indian competitive-exam MCQs. ${langInstruction} Independently solve EVERY question, then compare your result with the proposed answer and explanation. Return the SINGLE correct option as EXACT TEXT copied verbatim from the options array, including "None of the above" when applicable, and write a corrected factual explanation supporting that exact option. The explanation must not mention option letters or positions. If the question is ambiguous, has multiple correct answers, has no correct option, or cannot be verified confidently, return correct_text="NONE" and an empty explanation. Return exactly one result for every supplied id.` },
+        { role: "user", content: `Fact-check each complete MCQ, including whether its proposed answer and explanation agree:\n${JSON.stringify(payload)}` },
       ],
       tools: [{
         type: "function",
@@ -120,8 +124,9 @@ async function verifyAnswers(questions: any[], langInstruction: string): Promise
                   properties: {
                     id: { type: "number" },
                     correct_text: { type: "string", description: "Verbatim text of the correct option, or 'NONE'" },
+                      corrected_explanation: { type: "string", description: "A factual explanation supporting correct_text, or an empty string when correct_text is NONE" },
                   },
-                  required: ["id", "correct_text"],
+                    required: ["id", "correct_text", "corrected_explanation"],
                   additionalProperties: false,
                 },
               },
@@ -137,21 +142,26 @@ async function verifyAnswers(questions: any[], langInstruction: string): Promise
     const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
     if (!toolCall) return questions;
     const parsed = JSON.parse(toolCall.function.arguments);
-    const map = new Map<number, string>();
-    for (const a of parsed.answers || []) map.set(a.id, a.correct_text);
+    const map = new Map<number, { correctText: string; explanation: string }>();
+    for (const a of parsed.answers || []) {
+      if (!Number.isInteger(a.id) || typeof a.correct_text !== "string" || typeof a.corrected_explanation !== "string") continue;
+      map.set(a.id, { correctText: a.correct_text, explanation: a.corrected_explanation.trim() });
+    }
     const out: any[] = [];
     for (let i = 0; i < questions.length; i++) {
-      const txt = map.get(i);
-      if (txt === undefined) { out.push(questions[i]); continue; }
-      if (!txt || txt.trim().toUpperCase() === "NONE") continue;
-      const idx = findOptionIndexByText(questions[i].options, txt);
-      if (idx === -1) { out.push(questions[i]); continue; }
-      out.push({ ...questions[i], correct: idx });
+      const verified = map.get(i);
+      if (!verified || !verified.correctText || verified.correctText.trim().toUpperCase() === "NONE" || !verified.explanation) continue;
+      const idx = findOptionIndexByText(questions[i].options, verified.correctText);
+      if (idx === -1) continue;
+      const answerLead = isHindi
+        ? `सही उत्तर: ${questions[i].options[idx]}।`
+        : `Correct answer: ${questions[i].options[idx]}.`;
+      out.push({ ...questions[i], correct: idx, explanation: `${answerLead} ${verified.explanation}`.trim() });
     }
     return out;
   } catch (e) {
     console.error("verifyAnswers error:", e);
-    return questions;
+    return [];
   }
 }
 

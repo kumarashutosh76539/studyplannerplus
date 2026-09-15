@@ -26,3 +26,10 @@
 - [x] Store per-device streak alert preferences securely
 - [x] Send scheduled streak-risk notifications through Firebase
 - [x] Validate registration, delivery function, and app build
+
+# Quiz answer accuracy
+
+- [x] Verify answer text and explanation together for daily quizzes
+- [x] Verify answer text and explanation together for mock tests
+- [x] Reject ambiguous or incompletely verified questions
+- [x] Bypass previously cached inconsistent question sets
