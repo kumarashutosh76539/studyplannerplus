@@ -28,6 +28,7 @@ import {
   IndependenceBanner,
 } from "@/components/landing/IndependenceTheme";
 import Seo from "@/components/Seo";
+import { useLanguage } from "@/contexts/LanguageContext";
 import libraryImg from "@/assets/library.jpg";
 import studentsImg from "@/assets/students.jpg";
 import booksImg from "@/assets/books.jpg";
@@ -86,14 +87,11 @@ const AnimatedSection = ({ children, className = "" }: { children: React.ReactNo
 const Index = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const { language, setLanguage, t } = useLanguage();
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isStandalone, setIsStandalone] = useState(false);
-  const [lang, setLang] = useState<"en" | "hi">(() => (localStorage.getItem("landing_lang") as "en" | "hi") || "en");
-  const t = (en: string, hi: string) => (lang === "hi" ? hi : en);
   const toggleLang = () => {
-    const next = lang === "en" ? "hi" : "en";
-    setLang(next);
-    localStorage.setItem("landing_lang", next);
+    setLanguage(language === "english" ? "hindi" : "english");
   };
 
   // Festive Independence Day skin — auto-enables 14–16 Aug (IST) only
