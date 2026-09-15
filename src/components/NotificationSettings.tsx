@@ -19,6 +19,13 @@ import {
   updateReminderHour,
   pushSupported,
 } from "@/lib/push";
+import {
+  disableFirebaseStreakPush,
+  enableFirebaseStreakPush,
+  isFirebaseStreakPushActive,
+  updateFirebaseReminderHour,
+  type FirebasePushResult,
+} from "@/lib/firebasePush";
 
 const NotificationSettings = () => {
   const { toast } = useToast();
@@ -54,16 +61,52 @@ const NotificationSettings = () => {
   // ---- Daily routine push reminder (works even when app is closed) ----
   const [dailyPush, setDailyPush] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
+  const [streakPush, setStreakPush] = useState(false);
+  const [streakBusy, setStreakBusy] = useState(false);
 
   useEffect(() => {
     isDailyPushActive().then(setDailyPush).catch(() => {});
+    isFirebaseStreakPushActive().then(setStreakPush).catch(() => {});
   }, []);
 
   const reminderHour = Number(settings.reminderTime.split(":")[0] || 20);
 
   useEffect(() => {
     if (dailyPush) updateReminderHour(reminderHour).catch(() => {});
-  }, [reminderHour, dailyPush]);
+    if (streakPush) updateFirebaseReminderHour(reminderHour).catch(() => {});
+  }, [reminderHour, dailyPush, streakPush]);
+
+  const streakFailureCopy: Record<Exclude<FirebasePushResult["status"], "registered">, string> = {
+    "open-in-new-tab": "Open StudyPlanner+ in its own browser tab or the installed app, then try again.",
+    denied: "Allow notifications in your browser's site settings.",
+    unsupported: "Firebase notifications are not supported on this device.",
+    "not-configured": "Web push is not enabled in the Firebase connection.",
+    "signed-out": "Sign in again, then enable streak alerts.",
+    failed: "Please try again in a moment.",
+  };
+
+  const toggleStreakPush = async (next: boolean) => {
+    setStreakBusy(true);
+    try {
+      if (next) {
+        const result = await enableFirebaseStreakPush(reminderHour);
+        if (result.status === "registered") {
+          setStreakPush(true);
+          setSettings((current) => ({ ...current, streakAlert: true }));
+          toast({ title: "Streak alerts on 🔥", description: "We'll warn you when your streak is at risk." });
+        } else {
+          toast({ title: "Couldn't enable streak alerts", description: streakFailureCopy[result.status], variant: "destructive" });
+        }
+      } else {
+        await disableFirebaseStreakPush();
+        setStreakPush(false);
+        setSettings((current) => ({ ...current, streakAlert: false }));
+        toast({ title: "Streak alerts turned off" });
+      }
+    } finally {
+      setStreakBusy(false);
+    }
+  };
 
   const toggleDailyPush = async (next: boolean) => {
     setPushBusy(true);
@@ -185,8 +228,10 @@ const NotificationSettings = () => {
                   </div>
                 </div>
                 <Switch
-                  checked={settings.streakAlert}
-                  onCheckedChange={() => toggle("streakAlert")}
+                  checked={streakPush}
+                  disabled={streakBusy}
+                  onCheckedChange={toggleStreakPush}
+                  aria-label="Enable streak push alerts"
                 />
               </div>
 
