@@ -928,16 +928,16 @@ const Index = () => {
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <BrandLogo size={28} tagline />
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
-              <button onClick={() => navigate("/privacy-policy")} className="hover:text-foreground transition-colors">Privacy Policy</button>
-              <button onClick={() => navigate("/terms")} className="hover:text-foreground transition-colors">Terms</button>
-              <button onClick={() => navigate("/refund-policy")} className="hover:text-foreground transition-colors">Refund Policy</button>
+              <button onClick={() => navigate("/privacy-policy")} className="hover:text-foreground transition-colors">{t("Privacy Policy", "गोपनीयता नीति")}</button>
+              <button onClick={() => navigate("/terms")} className="hover:text-foreground transition-colors">{t("Terms", "नियम")}</button>
+              <button onClick={() => navigate("/refund-policy")} className="hover:text-foreground transition-colors">{t("Refund Policy", "रिफ़ंड नीति")}</button>
               <button onClick={() => navigate("/copyright")} className="hover:text-foreground transition-colors">{t("Copyright & Legal", "कॉपीराइट और कानूनी")}</button>
               <button onClick={() => navigate("/how-to-use")} className="hover:text-foreground transition-colors">{t("How to Use", "कैसे उपयोग करें")}</button>
-              <button onClick={() => navigate("/faq")} className="hover:text-foreground transition-colors">FAQ</button>
-              <button onClick={() => navigate("/contact")} className="hover:text-foreground transition-colors">Contact</button>
+              <button onClick={() => navigate("/faq")} className="hover:text-foreground transition-colors">{t("FAQ", "सामान्य प्रश्न")}</button>
+              <button onClick={() => navigate("/contact")} className="hover:text-foreground transition-colors">{t("Contact", "संपर्क")}</button>
             </div>
             <button onClick={() => navigate("/copyright")} className="text-[10px] text-muted-foreground hover:text-foreground transition-colors">
-              © {new Date().getFullYear()} StudyPlanner+. All rights reserved. Concept, design & workflow protected.
+              © {new Date().getFullYear()} StudyPlanner+. {t("All rights reserved. Concept, design & workflow protected.", "सर्वाधिकार सुरक्षित। संकल्पना, डिज़ाइन और कार्यप्रवाह संरक्षित हैं।")}
             </button>
           </div>
         </div>
