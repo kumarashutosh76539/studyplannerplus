@@ -42,9 +42,16 @@ Deno.serve(async (req) => {
   try {
     const backendUrl = Deno.env.get("SUPABASE_URL");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const lovableKey = Deno.env.get("LOVABLE_API_KEY");
     const firebaseKey = Deno.env.get("FIREBASE_MESSAGING_API_KEY");
-    if (!backendUrl || !serviceKey || !lovableKey || !firebaseKey) throw new Error("Push service is not configured");
+    if (!backendUrl || !serviceKey || !anonKey || !lovableKey || !firebaseKey) throw new Error("Push service is not configured");
+    if (req.headers.get("Authorization") !== `Bearer ${anonKey}`) {
+      return new Response(JSON.stringify({ ok: false, error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const admin = createClient(backendUrl, serviceKey, { auth: { persistSession: false } });
     const { data, error } = await admin.from("firebase_push_tokens")

@@ -25,4 +25,4 @@
 - [x] Register signed-in users' devices for Firebase web push
 - [x] Store per-device streak alert preferences securely
 - [x] Send scheduled streak-risk notifications through Firebase
-- [ ] Validate registration, delivery function, and app build
+- [x] Validate registration, delivery function, and app build
