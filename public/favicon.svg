@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4338CA"/><stop offset="0.55" stop-color="#2563EB"/><stop offset="1" stop-color="#4F46E5"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" stop-opacity="0.42"/><stop offset="0.62" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="weave">
+      <rect x="0" y="0" width="64" height="64" fill="#fff"/>
+      <rect x="26.5" y="26" width="9" height="13" rx="2" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#tile)"/>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#sheen)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="17.25" stroke="#fff" stroke-opacity="0.24" stroke-width="1.5"/>
+  <g mask="url(#weave)">
+    <path d="M38 18.5c-2.4-2.9-6-4.4-10-4.4-6.2 0-10.4 3.1-10.4 7.7 0 4.7 4.2 6.5 10.6 7.7 6.6 1.2 11 3.2 11 8.2 0 5-4.7 8.2-11.2 8.2-4.8 0-8.8-1.7-11.2-4.8" stroke="#fff" stroke-opacity="0.98" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <path d="M31 52V21.5h9.6a7.6 7.6 0 0 1 0 15.2H31" stroke="#fff" stroke-opacity="0.92" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="40.4" cy="29.1" r="2.6" fill="#F59E0B"/>
+</svg>
