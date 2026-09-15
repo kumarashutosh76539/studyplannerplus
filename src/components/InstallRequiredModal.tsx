@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Download, Smartphone, Share2, Zap, Bell, WifiOff } from "lucide-react";
+import { Download, Share2, Zap, Bell, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -132,7 +132,7 @@ const InstallRequiredModal = () => {
                 transition={{ repeat: Infinity, duration: 2 }}
                 className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm mb-2"
               >
-                <Smartphone className="h-7 w-7" />
+                <Download className="h-7 w-7 stroke-[2.5]" />
               </motion.div>
               <h2 className="text-xl font-display font-black">Install StudyPlanner+</h2>
               <p className="text-xs opacity-90 mt-1">
@@ -167,7 +167,7 @@ const InstallRequiredModal = () => {
                     onClick={handleInstall}
                     className="w-full h-11 gradient-primary text-base font-bold rounded-xl gap-2"
                   >
-                    <Download className="h-4 w-4" />
+                    <Download className="h-4 w-4 stroke-[2.5]" />
                     {deferredPrompt ? "Install App Now" : "Show Install Steps"}
                   </Button>
                   <Button

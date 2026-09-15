@@ -196,6 +196,15 @@ const AppSidebar = () => {
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
+        {!collapsed && (
+          <button
+            type="button"
+            onClick={() => handleNav("/copyright")}
+            className="mt-2 w-full text-center text-[10px] font-medium text-muted-foreground transition-colors hover:text-primary"
+          >
+            © {new Date().getFullYear()} StudyPlanner+
+          </button>
+        )}
       </SidebarFooter>
     </Sidebar>
   );
