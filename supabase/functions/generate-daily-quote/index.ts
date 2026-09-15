@@ -6,12 +6,44 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-import { callAI as _callAI } from "../_shared/ai.ts";
+import { AIProviderError, callAI as _callAI } from "../_shared/ai.ts";
 
 const FUNCTION_NAME = "generate-daily-quote";
 let CURRENT_USER_ID: string | null = null;
 async function callAI(body: any): Promise<Response> {
   return _callAI(body, FUNCTION_NAME, CURRENT_USER_ID);
+}
+
+const FALLBACK_QUOTES = [
+  {
+    text: "Success is the sum of small efforts, repeated day in and day out.",
+    author: "Robert Collier",
+    text_hi: "सफलता रोज़ दोहराए गए छोटे प्रयासों का योग है।",
+    author_hi: "रॉबर्ट कॉलियर",
+  },
+  {
+    text: "The secret of getting ahead is getting started.",
+    author: "Mark Twain",
+    text_hi: "आगे बढ़ने का रहस्य है — शुरुआत करना।",
+    author_hi: "मार्क ट्वेन",
+  },
+  {
+    text: "Hard work beats talent when talent doesn't work hard.",
+    author: "Tim Notke",
+    text_hi: "जब प्रतिभा मेहनत नहीं करती, तब मेहनत प्रतिभा को हरा देती है।",
+    author_hi: "टिम नोटके",
+  },
+  {
+    text: "Discipline is the bridge between goals and accomplishment.",
+    author: "Jim Rohn",
+    text_hi: "अनुशासन लक्ष्यों और उपलब्धि के बीच का पुल है।",
+    author_hi: "जिम रोहन",
+  },
+];
+
+function getFallbackQuote(date: string) {
+  const dayNumber = Math.floor(new Date(`${date}T00:00:00Z`).getTime() / 86_400_000);
+  return { ...FALLBACK_QUOTES[dayNumber % FALLBACK_QUOTES.length], quote_date: date };
 }
 
 serve(async (req) => {
@@ -83,6 +115,13 @@ serve(async (req) => {
     });
   } catch (e) {
     console.error("Error:", e);
+    if (e instanceof AIProviderError) {
+      const today = new Date().toISOString().split("T")[0];
+      return new Response(JSON.stringify(getFallbackQuote(today)), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     return new Response(JSON.stringify({ error: e.message }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
