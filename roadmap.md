@@ -19,3 +19,10 @@
 - [x] Use the supplied S·P artwork for browser and in-app branding
 - [x] Generate matching Android and Apple installed-app icons
 - [x] Keep receipts and notification icons aligned with the installed icon
+
+# Firebase streak push notifications
+
+- [ ] Register signed-in users' devices for Firebase web push
+- [ ] Store per-device streak alert preferences securely
+- [ ] Send scheduled streak-risk notifications through Firebase
+- [ ] Validate registration, delivery function, and app build
