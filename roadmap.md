@@ -13,3 +13,9 @@
 - [x] Add a return-to-home option on the login page
 - [x] Standardize the install icon throughout the app
 - [x] Add linked copyright text below the app menu
+
+# App icon consistency
+
+- [x] Use the supplied S·P artwork for browser and in-app branding
+- [x] Generate matching Android and Apple installed-app icons
+- [x] Keep receipts and notification icons aligned with the installed icon
