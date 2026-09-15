@@ -20,6 +20,7 @@ import { Separator } from "@/components/ui/separator";
 import { useTheme } from "@/components/ThemeProvider";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LogoMark } from "@/components/BrandLogo";
+import { Button } from "@/components/ui/button";
 
 
 const AppSidebar = () => {
@@ -197,13 +198,14 @@ const AppSidebar = () => {
           </SidebarMenuItem>
         </SidebarMenu>
         {!collapsed && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
             onClick={() => handleNav("/copyright")}
-            className="mt-2 w-full text-center text-[10px] font-medium text-muted-foreground transition-colors hover:text-primary"
+            className="mt-2 h-7 w-full text-center text-[10px] font-medium text-muted-foreground hover:text-primary"
           >
             © {new Date().getFullYear()} StudyPlanner+
-          </button>
+          </Button>
         )}
       </SidebarFooter>
     </Sidebar>
