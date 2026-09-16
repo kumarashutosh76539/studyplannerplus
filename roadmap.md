@@ -33,3 +33,9 @@
 - [x] Verify answer text and explanation together for mock tests
 - [x] Reject ambiguous or incompletely verified questions
 - [x] Bypass previously cached inconsistent question sets
+
+# Monitoring follow-up
+
+- [x] Top up daily quizzes until all 15 questions are verified
+- [x] Top up mock tests until all 30 questions are verified
+- [ ] Verify current streak-alert function startup and resolve the historical import finding
