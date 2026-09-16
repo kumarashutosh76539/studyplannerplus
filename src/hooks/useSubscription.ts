@@ -24,7 +24,7 @@ export const PLANS = {
   yearly: { label: "Yearly", price: 499, duration: "365 Days", days: 365, save: "₹89 saved" },
 } as const;
 
-const TRIAL_DAYS = 3;
+const TRIAL_DAYS = 5;
 const SUB_STORAGE_PREFIX = "studyplanner_sub_";
 
 function getStoredSubscription(userId: string): Subscription | null {
