@@ -42,6 +42,6 @@
 
 # Five-day trial and expiry offer
 
-- [ ] Set new free trials to five days and align access rules
-- [ ] Make the expiry offer countdown persistent across reloads
+- [x] Set new free trials to five days and align access rules
+- [x] Make the expiry offer countdown persistent across reloads
 - [ ] Redesign and verify the expired-trial screen on mobile
