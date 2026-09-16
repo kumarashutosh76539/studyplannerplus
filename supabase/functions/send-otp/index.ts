@@ -30,8 +30,11 @@ serve(async (req) => {
       return jsonResponse({ error: "Email service not configured. Please contact support." });
     }
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!supabaseUrl || !supabaseServiceKey) {
+      return jsonResponse({ error: "Registration is temporarily unavailable. Please try again later." });
+    }
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // Check if email already registered
@@ -66,6 +69,12 @@ serve(async (req) => {
     }
 
     // Send OTP email via Resend
+    const safeFullName = fullName
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
     const emailHtml = `
 <!DOCTYPE html>
 <html>
@@ -82,7 +91,7 @@ serve(async (req) => {
         <tr><td style="padding:32px 28px;">
           <h2 style="margin:0 0 8px;font-size:18px;font-weight:700;color:#1a1a2e;">Verify your email</h2>
           <p style="margin:0 0 24px;font-size:14px;color:#64748b;line-height:1.5;">
-            Hi${fullName ? ` ${fullName}` : ""}! Use the code below to complete your registration. This code expires in <strong>10 minutes</strong>.
+            Hi ${safeFullName}! Use the code below to complete your registration. This code expires in <strong>10 minutes</strong>.
           </p>
           <div style="background:#f1f5f9;border:2px dashed #4f46e5;border-radius:12px;padding:20px;text-align:center;margin-bottom:24px;">
             <p style="margin:0 0 6px;font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:1.5px;font-weight:600;">Verification Code</p>

@@ -26,8 +26,11 @@ serve(async (req) => {
     const { email, otp, referralCode } = parsed.data;
     const normalizedEmail = email.toLowerCase();
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!supabaseUrl || !supabaseServiceKey) {
+      return jsonResponse({ error: "Registration is temporarily unavailable. Please try again later.", code: "CONFIGURATION_ERROR" });
+    }
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 

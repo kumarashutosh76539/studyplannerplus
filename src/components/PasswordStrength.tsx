@@ -8,7 +8,7 @@ interface PasswordStrengthProps {
 
 const PasswordStrength = ({ password }: PasswordStrengthProps) => {
   const { score, label, color, guidance } = useMemo(() => {
-    if (!password) return { score: 0, label: "", color: "bg-muted" };
+    if (!password) return { score: 0, label: "", color: "bg-muted", guidance: "" };
     let s = 0;
     if (password.length >= 8) s++;
     if (/[a-z]/.test(password)) s++;
