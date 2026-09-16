@@ -38,4 +38,4 @@
 
 - [x] Top up daily quizzes until all 15 questions are verified
 - [x] Top up mock tests until all 30 questions are verified
-- [ ] Verify current streak-alert function startup and resolve the historical import finding
+- [x] Verify current streak-alert function startup and resolve the historical import finding
