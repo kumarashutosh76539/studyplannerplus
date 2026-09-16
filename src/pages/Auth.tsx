@@ -13,6 +13,7 @@ import { LogIn, UserPlus, ArrowLeft, Mail, Lock, User, ShieldCheck, Loader2, Key
 
 import { cn } from "@/lib/utils";
 import { getPendingReferralCode, clearPendingReferralCode } from "@/lib/referral";
+import { getPasswordError, isRegistrationPasswordValid } from "@/lib/passwordPolicy";
 import Seo from "@/components/Seo";
 
 import { useAuth } from "@/contexts/AuthContext";
@@ -85,6 +86,11 @@ const Auth = () => {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
+    const passwordError = getPasswordError(password);
+    if (passwordError) {
+      toast({ title: "Choose a stronger password", description: passwordError, variant: "destructive" });
+      return;
+    }
     setLoading(true);
     try {
       const res = await supabase.functions.invoke("send-otp", {
@@ -127,12 +133,24 @@ const Auth = () => {
       navigate("/setup", { replace: true });
     } catch (error: any) {
       const msg = error.message || "";
-      if (msg.toLowerCase().includes("invalid") || msg.toLowerCase().includes("expired")) {
+      const normalizedMessage = msg.toLowerCase();
+      if (normalizedMessage.includes("weak") || normalizedMessage.includes("easy to guess") || normalizedMessage.includes("compromised")) {
+        toast({
+          title: "Choose a stronger password",
+          description: "That password appears in known password leaks. Choose a unique password, then request a new code.",
+          variant: "destructive",
+        });
+        setPassword("");
+        setOtpValue("");
+        setResendTimer(0);
+        setView("signup");
+      } else if (normalizedMessage.includes("invalid") || normalizedMessage.includes("expired")) {
         toast({ title: "Incorrect Code", description: "The code you entered doesn't match. Please check your email and try again." });
+        setOtpValue("");
       } else {
         toast({ title: "Something went wrong", description: msg, variant: "destructive" });
+        setOtpValue("");
       }
-      setOtpValue("");
     } finally {
       setLoading(false);
     }
@@ -415,7 +433,7 @@ const Auth = () => {
                         <button type="button" onClick={() => setView("forgot")} className="text-xs text-primary hover:text-primary/80 transition-colors font-medium">Forgot password?</button>
                       </div>
                     )}
-                    <Button type="submit" className="w-full text-sm font-bold h-12 gradient-primary mt-1" disabled={loading}>
+                    <Button type="submit" className="w-full text-sm font-bold h-12 gradient-primary mt-1" disabled={loading || (view === "signup" && !isRegistrationPasswordValid(password))}>
                       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : view === "login" ? <><LogIn className="mr-2 h-4 w-4 stroke-[2.5]" /> Sign In</> : <><UserPlus className="mr-2 h-4 w-4 stroke-[2.5]" /> Create Account</>}
                     </Button>
                   </form>

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { firstValidationError, RegistrationSchema } from "../_shared/registrationValidation.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -18,24 +19,28 @@ serve(async (req) => {
   }
 
   try {
-    const { email, fullName, password } = await req.json();
-
-    if (!email || !password) {
-      return jsonResponse({ error: "Email and password required" });
+    const parsed = RegistrationSchema.safeParse(await req.json());
+    if (!parsed.success) {
+      return jsonResponse({ error: firstValidationError(parsed.error), code: "INVALID_REGISTRATION" });
     }
+    const { email, fullName, password } = parsed.data;
 
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
     if (!RESEND_API_KEY) {
       return jsonResponse({ error: "Email service not configured. Please contact support." });
     }
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!supabaseUrl || !supabaseServiceKey) {
+      return jsonResponse({ error: "Registration is temporarily unavailable. Please try again later." });
+    }
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // Check if email already registered
     const { data: existingUsers } = await supabase.auth.admin.listUsers();
-    const exists = existingUsers?.users?.some((u: any) => u.email === email);
+    const normalizedEmail = email.toLowerCase();
+    const exists = existingUsers?.users?.some((u: any) => u.email?.toLowerCase() === normalizedEmail);
     if (exists) {
       return jsonResponse({ error: "An account with this email already exists" });
     }
@@ -47,11 +52,11 @@ serve(async (req) => {
     const passwordHash = password;
 
     // Delete old OTPs for this email
-    await supabase.from("email_otps").delete().eq("email", email);
+    await supabase.from("email_otps").delete().eq("email", normalizedEmail);
 
     // Store OTP
     const { error: insertError } = await supabase.from("email_otps").insert({
-      email,
+      email: normalizedEmail,
       otp_code: otp,
       full_name: fullName || null,
       password_hash: passwordHash,
@@ -64,6 +69,12 @@ serve(async (req) => {
     }
 
     // Send OTP email via Resend
+    const safeFullName = fullName
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
     const emailHtml = `
 <!DOCTYPE html>
 <html>
@@ -80,7 +91,7 @@ serve(async (req) => {
         <tr><td style="padding:32px 28px;">
           <h2 style="margin:0 0 8px;font-size:18px;font-weight:700;color:#1a1a2e;">Verify your email</h2>
           <p style="margin:0 0 24px;font-size:14px;color:#64748b;line-height:1.5;">
-            Hi${fullName ? ` ${fullName}` : ""}! Use the code below to complete your registration. This code expires in <strong>10 minutes</strong>.
+            Hi ${safeFullName}! Use the code below to complete your registration. This code expires in <strong>10 minutes</strong>.
           </p>
           <div style="background:#f1f5f9;border:2px dashed #4f46e5;border-radius:12px;padding:20px;text-align:center;margin-bottom:24px;">
             <p style="margin:0 0 6px;font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:1.5px;font-weight:600;">Verification Code</p>
@@ -105,7 +116,7 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         from: "StudyPlanner+ <noreply@studyplannerplus.online>",
-        to: [email],
+        to: [normalizedEmail],
         subject: `${otp} — Your StudyPlanner+ Verification Code`,
         html: emailHtml,
       }),
