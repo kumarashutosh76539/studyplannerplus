@@ -163,7 +163,12 @@ const SubscriptionGuard = ({ children }: { children: React.ReactNode }) => {
   }
 
   if (decision === "blocked_expired") {
-    return <ExpiredTrialLockScreen pendingPayment={hasPendingPayment} />;
+    return (
+      <ExpiredTrialLockScreen
+        pendingPayment={hasPendingPayment}
+        trialEndsAt={subscription.trial_ends_at}
+      />
+    );
   }
 
   if (decision === "blocked_pending_payment") {

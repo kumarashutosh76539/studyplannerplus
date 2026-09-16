@@ -39,3 +39,9 @@
 - [x] Top up daily quizzes until all 15 questions are verified
 - [x] Top up mock tests until all 30 questions are verified
 - [x] Verify current streak-alert function startup and resolve the historical import finding
+
+# Five-day trial and expiry offer
+
+- [x] Set new free trials to five days and align access rules
+- [x] Make the expiry offer countdown persistent across reloads
+- [x] Redesign and verify the expired-trial screen on mobile
