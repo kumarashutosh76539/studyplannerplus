@@ -45,3 +45,10 @@
 - [x] Set new free trials to five days and align access rules
 - [x] Make the expiry offer countdown persistent across reloads
 - [x] Redesign and verify the expired-trial screen on mobile
+
+# Registration password reliability
+
+- [x] Validate strong passwords before sending signup codes
+- [x] Validate signup requests again in both registration functions
+- [x] Recover cleanly when account security rejects a compromised password
+- [ ] Deploy and verify the registration functions

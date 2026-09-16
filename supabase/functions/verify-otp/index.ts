@@ -1,10 +1,17 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { firstValidationError, OtpVerificationSchema, RegistrationSchema } from "../_shared/registrationValidation.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
+
+const jsonResponse = (body: Record<string, unknown>) =>
+  new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -12,14 +19,12 @@ serve(async (req) => {
   }
 
   try {
-    const { email, otp, referralCode } = await req.json();
-
-    if (!email || !otp) {
-      return new Response(JSON.stringify({ error: "Email and OTP required" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    const parsed = OtpVerificationSchema.safeParse(await req.json());
+    if (!parsed.success) {
+      return jsonResponse({ error: firstValidationError(parsed.error), code: "INVALID_OTP_REQUEST" });
     }
+    const { email, otp, referralCode } = parsed.data;
+    const normalizedEmail = email.toLowerCase();
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -30,31 +35,39 @@ serve(async (req) => {
     const { data: otpRecord, error: fetchError } = await supabase
       .from("email_otps")
       .select("*")
-      .eq("email", email)
+      .eq("email", normalizedEmail)
       .eq("otp_code", otp)
       .eq("verified", false)
       .single();
 
     if (fetchError || !otpRecord) {
-      return new Response(JSON.stringify({ error: "Invalid or expired OTP code" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "Invalid or expired OTP code", code: "INVALID_OTP" });
     }
 
     // Check expiry
     if (new Date(otpRecord.expires_at) < new Date()) {
       await supabase.from("email_otps").delete().eq("id", otpRecord.id);
-      return new Response(JSON.stringify({ error: "OTP has expired. Please request a new one." }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      return jsonResponse({ error: "OTP has expired. Please request a new one.", code: "EXPIRED_OTP" });
+    }
+
+    const registration = RegistrationSchema.safeParse({
+      email: normalizedEmail,
+      fullName: otpRecord.full_name,
+      password: otpRecord.password_hash,
+    });
+    if (!registration.success) {
+      await supabase.from("email_otps").delete().eq("id", otpRecord.id);
+      return jsonResponse({
+        error: firstValidationError(registration.error),
+        code: "INVALID_PASSWORD",
+        restartSignup: true,
       });
     }
 
     // Create the actual Supabase user using admin API
     const { data: authData, error: signUpError } = await supabase.auth.admin.createUser({
-      email,
-      password: otpRecord.password_hash, // We need original password
+      email: normalizedEmail,
+      password: registration.data.password,
       email_confirm: true,
       user_metadata: {
         full_name: otpRecord.full_name || "",
@@ -63,9 +76,16 @@ serve(async (req) => {
 
     if (signUpError) {
       console.error("User creation error:", signUpError);
-      return new Response(JSON.stringify({ error: signUpError.message }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      const isWeakPassword = signUpError.code === "weak_password" || signUpError.message.toLowerCase().includes("weak");
+      if (isWeakPassword) {
+        await supabase.from("email_otps").delete().eq("id", otpRecord.id);
+      }
+      return jsonResponse({
+        error: isWeakPassword
+          ? "This password is known to be compromised or easy to guess. Choose a unique password and request a new code."
+          : signUpError.message,
+        code: isWeakPassword ? "WEAK_PASSWORD" : "ACCOUNT_CREATION_FAILED",
+        restartSignup: isWeakPassword,
       });
     }
 
@@ -113,7 +133,7 @@ serve(async (req) => {
             <p style="margin:0 0 4px;font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;font-weight:600;">Account Details</p>
             <table width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px;">
               ${otpRecord.full_name ? `<tr><td style="padding:6px 0;font-size:13px;color:#94a3b8;width:80px;">Name</td><td style="padding:6px 0;font-size:13px;color:#1a1a2e;font-weight:600;">${otpRecord.full_name}</td></tr>` : ""}
-              <tr><td style="padding:6px 0;font-size:13px;color:#94a3b8;width:80px;">Email</td><td style="padding:6px 0;font-size:13px;color:#1a1a2e;font-weight:600;">${email}</td></tr>
+              <tr><td style="padding:6px 0;font-size:13px;color:#94a3b8;width:80px;">Email</td><td style="padding:6px 0;font-size:13px;color:#1a1a2e;font-weight:600;">${normalizedEmail}</td></tr>
             </table>
           </div>
           <!-- CTA -->
@@ -141,21 +161,16 @@ serve(async (req) => {
         },
         body: JSON.stringify({
           from: "StudyPlanner+ <onboarding@resend.dev>",
-          to: [email],
+          to: [normalizedEmail],
           subject: "Welcome to StudyPlanner+! 🎉 Your account is ready",
           html: welcomeHtml,
         }),
       });
     }
 
-    return new Response(JSON.stringify({ success: true, message: "Account created successfully", referral: referralResult }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse({ success: true, message: "Account created successfully", referral: referralResult });
   } catch (err) {
     console.error("Verify OTP error:", err);
-    return new Response(JSON.stringify({ error: "Internal server error" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse({ error: "Account creation failed. Please try again.", code: "INTERNAL_ERROR" });
   }
 });

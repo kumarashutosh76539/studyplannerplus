@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { firstValidationError, RegistrationSchema } from "../_shared/registrationValidation.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -18,11 +19,11 @@ serve(async (req) => {
   }
 
   try {
-    const { email, fullName, password } = await req.json();
-
-    if (!email || !password) {
-      return jsonResponse({ error: "Email and password required" });
+    const parsed = RegistrationSchema.safeParse(await req.json());
+    if (!parsed.success) {
+      return jsonResponse({ error: firstValidationError(parsed.error), code: "INVALID_REGISTRATION" });
     }
+    const { email, fullName, password } = parsed.data;
 
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
     if (!RESEND_API_KEY) {
@@ -35,7 +36,8 @@ serve(async (req) => {
 
     // Check if email already registered
     const { data: existingUsers } = await supabase.auth.admin.listUsers();
-    const exists = existingUsers?.users?.some((u: any) => u.email === email);
+    const normalizedEmail = email.toLowerCase();
+    const exists = existingUsers?.users?.some((u: any) => u.email?.toLowerCase() === normalizedEmail);
     if (exists) {
       return jsonResponse({ error: "An account with this email already exists" });
     }
@@ -47,11 +49,11 @@ serve(async (req) => {
     const passwordHash = password;
 
     // Delete old OTPs for this email
-    await supabase.from("email_otps").delete().eq("email", email);
+    await supabase.from("email_otps").delete().eq("email", normalizedEmail);
 
     // Store OTP
     const { error: insertError } = await supabase.from("email_otps").insert({
-      email,
+      email: normalizedEmail,
       otp_code: otp,
       full_name: fullName || null,
       password_hash: passwordHash,
@@ -105,7 +107,7 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         from: "StudyPlanner+ <noreply@studyplannerplus.online>",
-        to: [email],
+        to: [normalizedEmail],
         subject: `${otp} — Your StudyPlanner+ Verification Code`,
         html: emailHtml,
       }),

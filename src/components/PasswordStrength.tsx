@@ -1,16 +1,17 @@
 import { useMemo } from "react";
 import { cn } from "@/lib/utils";
+import { getPasswordError } from "@/lib/passwordPolicy";
 
 interface PasswordStrengthProps {
   password: string;
 }
 
 const PasswordStrength = ({ password }: PasswordStrengthProps) => {
-  const { score, label, color } = useMemo(() => {
+  const { score, label, color, guidance } = useMemo(() => {
     if (!password) return { score: 0, label: "", color: "bg-muted" };
     let s = 0;
-    if (password.length >= 6) s++;
     if (password.length >= 8) s++;
+    if (/[a-z]/.test(password)) s++;
     if (/[A-Z]/.test(password)) s++;
     if (/[0-9]/.test(password)) s++;
     if (/[^A-Za-z0-9]/.test(password)) s++;
@@ -23,7 +24,13 @@ const PasswordStrength = ({ password }: PasswordStrengthProps) => {
       { label: "Strong", color: "bg-green-500" },
     ];
     const idx = Math.min(s, 4);
-    return { score: (s / 5) * 100, label: levels[idx].label, color: levels[idx].color };
+    const error = getPasswordError(password);
+    return {
+      score: (s / 5) * 100,
+      label: error ? levels[idx].label : "Strong",
+      color: error ? levels[idx].color : "bg-green-500",
+      guidance: error ?? "Password meets all requirements.",
+    };
   }, [password]);
 
   if (!password) return null;
@@ -38,7 +45,7 @@ const PasswordStrength = ({ password }: PasswordStrengthProps) => {
       </div>
       <div className="flex justify-between items-center">
         <span className="text-[10px] text-muted-foreground font-medium">{label}</span>
-        <span className="text-[10px] text-muted-foreground">Min: 8 chars, uppercase, number, symbol</span>
+        <span className="max-w-[72%] text-right text-[10px] text-muted-foreground">{guidance}</span>
       </div>
     </div>
   );
