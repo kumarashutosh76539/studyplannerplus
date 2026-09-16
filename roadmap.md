@@ -44,4 +44,4 @@
 
 - [x] Set new free trials to five days and align access rules
 - [x] Make the expiry offer countdown persistent across reloads
-- [ ] Redesign and verify the expired-trial screen on mobile
+- [x] Redesign and verify the expired-trial screen on mobile
