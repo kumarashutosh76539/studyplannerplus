@@ -140,7 +140,7 @@ async function verifyAnswers(questions: any[], langInstruction: string): Promise
     });
     const data = await resp.json();
     const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
-    if (!toolCall) return questions;
+    if (!toolCall) return [];
     const parsed = JSON.parse(toolCall.function.arguments);
     const map = new Map<number, { correctText: string; explanation: string }>();
     for (const a of parsed.answers || []) {
@@ -203,7 +203,7 @@ serve(async (req) => {
     const topicList = topics.map((t: string, i: number) => `${i + 1}. ${t} (${subjects[i] || "General"})`).join("\n");
 
     const TARGET = 30;
-    const MAX_ROUNDS = 3;
+    const MAX_VERIFIED_ROUNDS = 3;
 
     async function generateBatch(needed: number, exclude: string[]): Promise<any[]> {
       const exclusionBlock = exclude.length
@@ -295,15 +295,26 @@ ${langInstruction}`
     }
 
     let collected: any[] = [];
-    for (let round = 0; round < MAX_ROUNDS && collected.length < TARGET; round++) {
+    for (let round = 0; round < MAX_VERIFIED_ROUNDS && collected.length < TARGET; round++) {
       const need = TARGET - collected.length;
       const raw = await generateBatch(need + 5, collected.map((q: any) => q.question));
-      const merged = validateAndDeduplicateQuestions([...collected, ...raw], 5);
-      collected = merged.slice(0, TARGET);
+      const candidates = validateAndDeduplicateQuestions(raw, 5);
+      const verified = await verifyAnswers(candidates, langInstruction);
+      collected = validateAndDeduplicateQuestions([...collected, ...verified], 5).slice(0, TARGET);
     }
 
-    collected = await verifyAnswers(collected, langInstruction);
-    collected = collected.slice(0, TARGET);
+    if (collected.length < TARGET) {
+      console.error(`Verified mock test incomplete: ${collected.length}/${TARGET}`);
+      return new Response(JSON.stringify({
+        error: "A complete verified mock test could not be prepared. Please try again.",
+        retryable: true,
+        questions: [],
+      }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // Shuffle options to remove bias toward option A (keeps "None of the above" last)
     collected = collected.map(shuffleOptions);
 
