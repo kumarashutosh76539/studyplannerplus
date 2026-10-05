@@ -7,13 +7,11 @@ import PasswordInput from "@/components/PasswordInput";
 import { Card, CardContent } from "@/components/ui/card";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { useToast } from "@/hooks/use-toast";
-import PasswordStrength from "@/components/PasswordStrength";
 import { motion, AnimatePresence } from "framer-motion";
 import { LogIn, UserPlus, ArrowLeft, Mail, Lock, User, ShieldCheck, Loader2, KeyRound, CheckCircle2, Home } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { getPendingReferralCode, clearPendingReferralCode } from "@/lib/referral";
-import { getPasswordError, isRegistrationPasswordValid } from "@/lib/passwordPolicy";
 import Seo from "@/components/Seo";
 
 import { useAuth } from "@/contexts/AuthContext";
@@ -86,9 +84,8 @@ const Auth = () => {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    const passwordError = getPasswordError(password);
-    if (passwordError) {
-      toast({ title: "Choose a stronger password", description: passwordError, variant: "destructive" });
+    if (password.length < 6) {
+      toast({ title: "Password too short", description: "Use at least 6 characters.", variant: "destructive" });
       return;
     }
     setLoading(true);
@@ -426,14 +423,13 @@ const Auth = () => {
                       <Mail className="pointer-events-none absolute left-3 top-1/2 z-10 h-[18px] w-[18px] -translate-y-1/2 text-foreground/75 stroke-[2.5]" />
                       <Input type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} required className="h-11 pl-10" />
                     </div>
-                    <PasswordInput placeholder="Password (min 8 characters)" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} className="h-11" />
-                    {view === "signup" && <PasswordStrength password={password} />}
+                    <PasswordInput placeholder={view === "signup" ? "Password (min 6 characters)" : "Password"} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={view === "signup" ? 6 : undefined} className="h-11" />
                     {view === "login" && (
                       <div className="text-right -mt-1">
                         <button type="button" onClick={() => setView("forgot")} className="text-xs text-primary hover:text-primary/80 transition-colors font-medium">Forgot password?</button>
                       </div>
                     )}
-                    <Button type="submit" className="w-full text-sm font-bold h-12 gradient-primary mt-1" disabled={loading || (view === "signup" && !isRegistrationPasswordValid(password))}>
+                    <Button type="submit" className="w-full text-sm font-bold h-12 gradient-primary mt-1" disabled={loading}>
                       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : view === "login" ? <><LogIn className="mr-2 h-4 w-4 stroke-[2.5]" /> Sign In</> : <><UserPlus className="mr-2 h-4 w-4 stroke-[2.5]" /> Create Account</>}
                     </Button>
                   </form>
