@@ -58,4 +58,4 @@
 - [x] Remove password complexity and common-password checks
 - [x] Keep only the authentication service's six-character minimum
 - [x] Align signup and password reset messaging
-- [ ] Deploy and verify the updated registration functions
+- [x] Deploy and verify the updated registration functions

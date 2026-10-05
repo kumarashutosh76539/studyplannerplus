@@ -12,6 +12,7 @@ import { LogIn, UserPlus, ArrowLeft, Mail, Lock, User, ShieldCheck, Loader2, Key
 
 import { cn } from "@/lib/utils";
 import { getPendingReferralCode, clearPendingReferralCode } from "@/lib/referral";
+import { getPasswordError } from "@/lib/passwordPolicy";
 import Seo from "@/components/Seo";
 
 import { useAuth } from "@/contexts/AuthContext";
@@ -84,8 +85,9 @@ const Auth = () => {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password.length < 6) {
-      toast({ title: "Password too short", description: "Use at least 6 characters.", variant: "destructive" });
+    const passwordError = getPasswordError(password);
+    if (passwordError) {
+      toast({ title: "Password too short", description: passwordError, variant: "destructive" });
       return;
     }
     setLoading(true);
