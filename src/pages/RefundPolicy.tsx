@@ -29,8 +29,8 @@ const RefundPolicy = () => {
 
         <h2 className="text-base font-bold mt-6">{t("2. Free Trial", "2. निःशुल्क ट्रायल")}</h2>
         <p>{t(
-          "All new users receive a 3-day free trial of premium features. No payment is required during the trial period. If you do not subscribe after the trial, access to premium features will be restricted.",
-          "सभी नए उपयोगकर्ताओं को प्रीमियम सुविधाओं का 3-दिन का निःशुल्क ट्रायल मिलता है। ट्रायल अवधि में कोई भुगतान आवश्यक नहीं है। ट्रायल के बाद सदस्यता न लेने पर प्रीमियम सुविधाएँ सीमित हो जाएँगी।"
+          "All new users receive a 5-day free trial of premium features. No payment is required during the trial period. If you do not subscribe after the trial, access to premium features will be restricted.",
+          "सभी नए उपयोगकर्ताओं को प्रीमियम सुविधाओं का 5-दिन का निःशुल्क ट्रायल मिलता है। ट्रायल अवधि में कोई भुगतान आवश्यक नहीं है। ट्रायल के बाद सदस्यता न लेने पर प्रीमियम सुविधाएँ सीमित हो जाएँगी।"
         )}</p>
 
         <h2 className="text-base font-bold mt-6">{t("3. Refund Policy", "3. रिफ़ंड नीति")}</h2>

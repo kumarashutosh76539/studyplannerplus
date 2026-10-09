@@ -7,6 +7,8 @@ import { Progress } from "@/components/ui/progress";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, CheckCircle2, XCircle, Loader2, Info, Clock, Zap, Brain, TrendingUp, Timer } from "lucide-react";
 import { QuestionContent } from "@/components/QuestionContent";
+import { readQuestionResponse } from "@/lib/questionResponse";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface MCQ {
   question: string;
@@ -44,6 +46,8 @@ const getSpeedLabel = (timeTaken: number): { label: string; color: string } => {
 
 const DailyQuiz = ({ task, onComplete, onBack }: DailyQuizProps) => {
   const { user } = useAuth();
+  const { t } = useLanguage();
+  const [generationError, setGenerationError] = useState<string | null>(null);
   const [questions, setQuestions] = useState<MCQ[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentQ, setCurrentQ] = useState(0);
@@ -121,6 +125,8 @@ const DailyQuiz = ({ task, onComplete, onBack }: DailyQuizProps) => {
   };
 
   const generateQuiz = async () => {
+    setLoading(true);
+    setGenerationError(null);
     try {
       const { data: exam } = await supabase.from("exams").select("exam_name, syllabus").eq("id", task.exam_id).single();
       let subtopics: string[] = [];
@@ -138,9 +144,10 @@ const DailyQuiz = ({ task, onComplete, onBack }: DailyQuizProps) => {
         body: { topic: task.topic, subject: task.subject, examName: exam?.exam_name || "", subtopics },
       });
       if (res.error) throw res.error;
-      setQuestions(res.data.questions || []);
+      setQuestions(readQuestionResponse<MCQ>(res.data, t("Could not prepare verified quiz questions. Please try again.", "सत्यापित प्रश्न तैयार नहीं हो सके। कृपया फिर से प्रयास करें।")));
     } catch (e) {
       console.error("Quiz generation failed:", e);
+      setGenerationError(e instanceof Error ? e.message : t("Could not prepare the quiz. Please try again.", "प्रश्नोत्तरी तैयार नहीं हो सकी। कृपया फिर से प्रयास करें।"));
       setQuestions([]);
     } finally {
       setLoading(false);
@@ -252,8 +259,11 @@ const DailyQuiz = ({ task, onComplete, onBack }: DailyQuizProps) => {
       <div className="flex items-center justify-center min-h-[60vh] p-4">
         <Card className="max-w-md w-full border-0 shadow-lg">
           <CardContent className="p-6 text-center">
-            <p className="text-base md:text-lg mb-4">Could not generate quiz. Please try again.</p>
-            <Button onClick={onBack}>Go Back</Button>
+            <p role="alert" className="text-base md:text-lg mb-4">{generationError || t("Could not prepare the quiz. Please try again.", "प्रश्नोत्तरी तैयार नहीं हो सकी। कृपया फिर से प्रयास करें।")}</p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button variant="outline" onClick={onBack}>{t("Go Back", "वापस जाएँ")}</Button>
+              <Button onClick={generateQuiz}>{t("Try Again", "फिर से प्रयास करें")}</Button>
+            </div>
           </CardContent>
         </Card>
       </div>

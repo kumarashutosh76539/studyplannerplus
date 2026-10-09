@@ -30,8 +30,8 @@ const STEPS: Step[] = [
     image: "/howto/signup.png",
     title: { en: "Create your free account", hi: "अपना मुफ्त अकाउंट बनाएँ" },
     body: {
-      en: "Sign up with your email, full name, date of birth and a 10-digit phone number. You'll start with a 3-day free trial — no credit card needed.",
-      hi: "अपना ईमेल, पूरा नाम, जन्म तिथि और 10 अंकों का फोन नंबर डालकर साइन-अप करें। आपको 3 दिन का मुफ्त ट्रायल मिलेगा — कोई कार्ड की ज़रूरत नहीं।",
+      en: "Sign up with your email, full name, date of birth and a 10-digit phone number. You'll start with a 5-day free trial — no credit card needed.",
+      hi: "अपना ईमेल, पूरा नाम, जन्म तिथि और 10 अंकों का फोन नंबर डालकर साइन-अप करें। आपको 5 दिन का मुफ्त ट्रायल मिलेगा — कोई कार्ड की ज़रूरत नहीं।",
     },
     tips: {
       en: ["Use a real email — we send important updates there.", "Tap the eye icon to show or hide your password."],
@@ -397,8 +397,8 @@ const HowToUse = () => {
             </h3>
             <p className="text-[13.5px] sm:text-base opacity-90 mb-6 max-w-md mx-auto">
               {t(
-                "Your 3-day free trial begins the moment you sign up. No card. No commitment.",
-                "आपका 3 दिन का मुफ्त ट्रायल साइन-अप करते ही शुरू हो जाता है। कोई कार्ड नहीं, कोई बंधन नहीं।",
+                "Your 5-day free trial begins the moment you sign up. No card. No commitment.",
+                "आपका 5 दिन का मुफ्त ट्रायल साइन-अप करते ही शुरू हो जाता है। कोई कार्ड नहीं, कोई बंधन नहीं।",
               )}
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">

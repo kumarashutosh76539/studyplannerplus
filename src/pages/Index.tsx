@@ -184,7 +184,7 @@ const Index = () => {
 
   return (
     <div className="landing-type min-h-[100dvh] bg-background">
-      <Seo title={"StudyPlanner+ | Smart Study Planner for JEE, NEET, UPSC, SSC & 80+ Indian Exams"} description={"Free smart, bilingual (English/Hindi) study plans, daily quizzes and mock tests for JEE, NEET, UPSC, SSC, Banking, Railways and 80+ Indian competitive exams. Start a free 3-day trial."} path={"/"} />
+      <Seo title={"StudyPlanner+ | Smart Study Planner for JEE, NEET, UPSC, SSC & 80+ Indian Exams"} description={"Free smart, bilingual (English/Hindi) study plans, daily quizzes and mock tests for JEE, NEET, UPSC, SSC, Banking, Railways and 80+ Indian competitive exams. Start a free 5-day trial."} path={"/"} />
       {/* Header */}
       <div className="sticky top-0 z-50">
         <header className="flex items-center justify-between px-4 md:px-8 py-3 bg-card/75 backdrop-blur-2xl border-b border-border/50">
@@ -438,7 +438,7 @@ const Index = () => {
               <Sparkles className="h-5 w-5" /> {t("Try It Free Now", "अभी फ्री में आज़माएँ")} <ArrowRight className="h-4 w-4" />
             </Button>
             <p className="text-[11px] text-muted-foreground mt-2">
-              {t("3-day free trial · No credit card", "3 दिन का फ्री ट्रायल · कोई कार्ड नहीं चाहिए")}
+              {t("5-day free trial · No credit card", "5 दिन का फ्री ट्रायल · कोई कार्ड नहीं चाहिए")}
             </p>
           </div>
         </motion.div>

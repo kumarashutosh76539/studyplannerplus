@@ -30,7 +30,7 @@ WHY STUDYPLANNER+
 Crack your exam with a smart routine, not just hard work. StudyPlanner+ breaks your syllabus into bite-sized daily tasks, reschedules missed topics automatically, and gives you AI-curated material so you never waste a study session.
 
 PREMIUM PLANS
-Start with a 3-day free trial. Affordable monthly, quarterly and yearly plans starting at ₹49.
+Start with a 5-day free trial. Affordable monthly, quarterly and yearly plans starting at ₹49.
 
 Built with love for Indian aspirants.`;
 
@@ -51,7 +51,7 @@ KYUN CHUNEIN
 Sirf mehnat nahi, smart routine se exam crack karein. StudyPlanner+ aapke syllabus ko chote daily tasks me todh deta hai, missed topics ko apne aap reschedule karta hai, aur AI material deta hai taaki har study session productive ho.
 
 PREMIUM
-3 din ka free trial. Monthly, quarterly aur yearly plans ₹49 se shuru.
+5 din ka free trial. Monthly, quarterly aur yearly plans ₹49 se shuru.
 
 Indian aspirants ke liye dil se banaya gaya.`;
 
