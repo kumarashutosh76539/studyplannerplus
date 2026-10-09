@@ -175,7 +175,7 @@ const Premium = () => {
             <CardContent className="p-4 flex items-center gap-3">
               <Clock className="h-8 w-8 text-yellow-500" />
               <div>
-                <p className="font-bold text-foreground">{t("7-Day Free Trial Active", "7-दिवसीय निःशुल्क ट्रायल सक्रिय")}</p>
+                <p className="font-bold text-foreground">{t("5-Day Free Trial Active", "5-दिवसीय निःशुल्क ट्रायल सक्रिय")}</p>
                 <p className="text-sm text-muted-foreground">
                   {trialDaysLeft} {t(`day${trialDaysLeft !== 1 ? "s" : ""} remaining • Lock today's price before your syllabus pauses`, `दिन शेष • आपका सिलेबस रुकने से पहले आज की कीमत लॉक करें`)}
                 </p>
