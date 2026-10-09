@@ -473,12 +473,9 @@ export class StudyDataService {
         .eq("exam_id", examId)
         .order("task_date", { ascending: true });
 
-      if (!error && data && data.length > 0) {
-        // Merge Supabase tasks
-        const taskMap = new Map<string, DailyTask>();
-        localTasks.forEach(t => taskMap.set(t.id, t));
-        (data as DailyTask[]).forEach(t => taskMap.set(t.id, t));
-        const merged = Array.from(taskMap.values()).sort((a, b) => a.task_date.localeCompare(b.task_date));
+      if (!error && data) {
+        // A successful cloud read replaces deleted legacy tasks, including other devices' caches.
+        const merged = (data as DailyTask[]).sort((a, b) => a.task_date.localeCompare(b.task_date));
 
         // Update all tasks in local storage
         try {
@@ -517,11 +514,8 @@ export class StudyDataService {
         .eq("user_id", userId)
         .order("task_date", { ascending: true });
 
-      if (!error && data && data.length > 0) {
-        const taskMap = new Map<string, DailyTask>();
-        localTasks.forEach(t => taskMap.set(t.id, t));
-        (data as DailyTask[]).forEach(t => taskMap.set(t.id, t));
-        const merged = Array.from(taskMap.values()).sort((a, b) => a.task_date.localeCompare(b.task_date));
+      if (!error && data) {
+        const merged = (data as DailyTask[]).sort((a, b) => a.task_date.localeCompare(b.task_date));
         try {
           localStorage.setItem(TASKS_KEY(userId), JSON.stringify(merged));
         } catch {}
