@@ -41,4 +41,18 @@ describe("efficient syllabus scheduling", () => {
     expect(tasks.filter(task => !isGeneratedSession(task.topic))).toHaveLength(77);
     expect(tasks.some(task => task.topic === "Algebra: Unit 1.")).toBe(false);
   });
+
+  it("uses scheduled practice days for final-window mocks without adding extra sessions", () => {
+    const tasks = buildStudySchedule({ ...base, examDate: "2026-12-31" });
+    const mocks = tasks.filter(task => task.topic.startsWith("Full Mock Test:"));
+    expect(mocks.map(task => task.date)).toEqual(["2026-12-24"]);
+    expect(tasks.filter(task => /^(Practice|Revision|Full Mock Test):/.test(task.topic))).toHaveLength(11);
+    expect(isGeneratedSession("Final Revision & Full Mock Test")).toBe(true);
+  });
+
+  it("does not consume the only weekly study day with consolidation", () => {
+    const tasks = buildStudySchedule({ ...base, daysPerWeek: 1, restDays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] });
+    expect(tasks.filter(task => /^(Practice|Revision):/.test(task.topic))).toHaveLength(0);
+    expect(tasks.filter(task => !isGeneratedSession(task.topic))).toHaveLength(80);
+  });
 });

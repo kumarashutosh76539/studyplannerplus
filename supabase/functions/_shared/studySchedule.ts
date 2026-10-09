@@ -16,7 +16,7 @@ export interface ScheduleOptions {
 }
 
 export function isGeneratedSession(topic: string): boolean {
-  return /^(practice(?:\s*&\s*mock questions)?|(?:weekly|comprehensive|final)\s+revision|revision|full mock test|mock test|rest day|exam day|अभ्यास|पुनरीक्षण|पूर्ण मॉक परीक्षा|विश्राम दिवस|परीक्षा दिवस)(?:\s*[:\-]|$)/i.test(topic);
+  return /^(practice(?:\s*&\s*mock questions)?|(?:weekly|comprehensive|final)\s+revision|revision|full mock test|mock test|rest day|exam day|अभ्यास|पुनरीक्षण|पूर्ण मॉक परीक्षा|विश्राम दिवस|परीक्षा दिवस)(?:\s*[:\-&]|$)/i.test(topic);
 }
 
 export function resolveRestDays(daysPerWeek: number, restDays: string[]): string[] {
