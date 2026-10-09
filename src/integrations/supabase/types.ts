@@ -966,6 +966,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      replace_study_schedule: {
+        Args: { _exam_id: string; _rest_days: Json; _tasks: Json }
+        Returns: Json
+      }
       review_payment_request: {
         Args: { _action: string; _payment_id: string; _reviewer_id: string }
         Returns: Json

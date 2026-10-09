@@ -1,5 +1,11 @@
 # Project monitoring fixes
 
+## Efficient syllabus scheduling
+- [x] Replace excessive practice/revision padding with alternating weekly consolidation days
+- [x] Balance syllabus coverage across available study days and preserve rest days
+- [x] Repair existing breakdowns safely without losing completed progress
+- [x] Test scheduling rules and verify an existing exam without paid generation
+
 ## October monitoring follow-up
 - [x] Surface quiz and mock-test failures with manual retry, retaining answer verification
 - [x] Correct five-day trial information in both languages and press copy

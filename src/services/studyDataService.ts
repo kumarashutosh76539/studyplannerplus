@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { buildStudySchedule, isGeneratedSession, resolveRestDays, SCHEDULE_VERSION } from "../../supabase/functions/_shared/studySchedule";
 
 export interface Exam {
   id: string;
@@ -41,62 +42,9 @@ export interface TopicConfidenceRating {
   durationMinutes?: number;
 }
 
-interface TopicItem {
-  subject: string;
-  topic: string;
-}
-
 // Local storage keys
 const EXAMS_KEY = (userId: string) => `studyplanner_exams_${userId}`;
 const TASKS_KEY = (userId: string) => `studyplanner_tasks_${userId}`;
-
-function getStudyDates(startDate: string, endDate: string, restDays: string[]): { studyDates: string[]; restDateList: string[] } {
-  const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-  const studyDates: string[] = [];
-  const restDateList: string[] = [];
-  
-  const start = new Date(startDate);
-  const end = new Date(endDate);
-
-  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-    const dayName = dayNames[d.getDay()];
-    const dateStr = d.toISOString().split("T")[0];
-    if (!restDays.includes(dayName)) {
-      studyDates.push(dateStr);
-    } else {
-      restDateList.push(dateStr);
-    }
-  }
-
-  return { studyDates, restDateList };
-}
-
-function extractTopics(syllabus: any): TopicItem[] {
-  const topics: TopicItem[] = [];
-  if (!syllabus?.subjects || !Array.isArray(syllabus.subjects)) return topics;
-
-  for (const subject of syllabus.subjects) {
-    const subName = subject.name || "General";
-    for (const topic of subject.topics || []) {
-      if (topic.subtopics && topic.subtopics.length > 3) {
-        for (let i = 0; i < topic.subtopics.length; i += 3) {
-          const chunk = topic.subtopics.slice(i, i + 3);
-          topics.push({
-            subject: subName,
-            topic: `${topic.name}: ${chunk.join(", ")}`,
-          });
-        }
-      } else {
-        const subtopicStr = topic.subtopics?.length ? `: ${topic.subtopics.join(", ")}` : "";
-        topics.push({
-          subject: subName,
-          topic: `${topic.name}${subtopicStr}`,
-        });
-      }
-    }
-  }
-  return topics;
-}
 
 // Fallback high-quality syllabi for popular exams
 export function getStandardSyllabus(examName: string, medium: string = "english") {
@@ -366,6 +314,7 @@ export class StudyDataService {
       }
 
       if (data && data.length > 0) {
+        for (const exam of data as Exam[]) await this.repairLegacySchedule(exam);
         // Merge Supabase exams with local cache
         const examMap = new Map<string, Exam>();
         // Add local first
@@ -389,6 +338,46 @@ export class StudyDataService {
     }
 
     return localExams;
+  }
+
+  private repairs = new Map<string, Promise<void>>();
+
+  private async repairLegacySchedule(exam: Exam): Promise<void> {
+    const today = new Date().toISOString().slice(0, 10);
+    if (!exam.syllabus?.subjects?.length || exam.exam_date <= today ||
+        exam.status !== "active" || exam.study_plan?.schedule_version >= SCHEDULE_VERSION) return;
+    const running = this.repairs.get(exam.id);
+    if (running) { await running; return; }
+    const repair = async () => {
+      const { data, error } = await supabase.from("daily_tasks").select("*").eq("exam_id", exam.id).eq("user_id", exam.user_id);
+      if (error || !data) return;
+      const existing = data as DailyTask[];
+      const { data: results, error: resultsError } = await supabase.from("quiz_results").select("task_id").in("task_id", existing.map(task => task.id));
+      if (resultsError) return;
+      const attempted = new Set(results?.map(result => result.task_id));
+      const retained = existing.filter(task =>
+        task.status !== "pending" || task.quiz_score !== null || task.completed_at || task.failed_at || task.is_pending_redo || attempted.has(task.id) ||
+        (task.task_date < today && !isGeneratedSession(task.topic)));
+      const names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const savedRest = exam.study_plan?.rest_days || [...new Set(existing.filter(task => /^rest day/i.test(task.topic)).map(task => names[new Date(task.task_date + "T00:00:00Z").getUTCDay()]))];
+      const restDays = resolveRestDays(exam.days_per_week, savedRest);
+      const tasks = buildStudySchedule({ syllabus: exam.syllabus, startDate: today, examDate: exam.exam_date,
+        daysPerWeek: exam.days_per_week, restDays, hoursPerDay: exam.hours_per_day, medium: exam.medium,
+        preservedTasks: retained });
+      const result = await supabase.rpc("replace_study_schedule", { _exam_id: exam.id, _tasks: tasks, _rest_days: restDays });
+      if (result.error) { console.warn("Schedule repair postponed:", result.error.message); return; }
+      const { data: refreshed, error: refreshError } = await supabase.from("daily_tasks").select("*").eq("exam_id", exam.id).eq("user_id", exam.user_id);
+      if (refreshError || !refreshed) return;
+      exam.study_plan = { schedule_version: SCHEDULE_VERSION, rest_days: restDays,
+        tasks: refreshed.map(task => ({ date: task.task_date, topic: task.topic, subject: task.subject })) };
+      try {
+        const cached: DailyTask[] = JSON.parse(localStorage.getItem(TASKS_KEY(exam.user_id)) || "[]");
+        localStorage.setItem(TASKS_KEY(exam.user_id), JSON.stringify([...cached.filter(task => task.exam_id !== exam.id), ...refreshed]));
+      } catch { /* Cloud remains authoritative after repair. */ }
+    };
+    const promise = repair();
+    this.repairs.set(exam.id, promise);
+    try { await promise; } finally { this.repairs.delete(exam.id); }
   }
 
   /**
@@ -465,6 +454,7 @@ export class StudyDataService {
    * Get daily tasks for an exam
    */
   async getTasks(userId: string, examId: string): Promise<DailyTask[]> {
+    await this.getExams(userId);
     let localTasks: DailyTask[] = [];
     try {
       const stored = localStorage.getItem(TASKS_KEY(userId));
@@ -483,12 +473,9 @@ export class StudyDataService {
         .eq("exam_id", examId)
         .order("task_date", { ascending: true });
 
-      if (!error && data && data.length > 0) {
-        // Merge Supabase tasks
-        const taskMap = new Map<string, DailyTask>();
-        localTasks.forEach(t => taskMap.set(t.id, t));
-        (data as DailyTask[]).forEach(t => taskMap.set(t.id, t));
-        const merged = Array.from(taskMap.values()).sort((a, b) => a.task_date.localeCompare(b.task_date));
+      if (!error && data) {
+        // A successful cloud read replaces deleted legacy tasks, including other devices' caches.
+        const merged = (data as DailyTask[]).sort((a, b) => a.task_date.localeCompare(b.task_date));
 
         // Update all tasks in local storage
         try {
@@ -511,6 +498,7 @@ export class StudyDataService {
    * Get all tasks across all exams for a user (used by Today's Progress, calendar, etc.)
    */
   async getAllUserTasks(userId: string): Promise<DailyTask[]> {
+    await this.getExams(userId);
     let localTasks: DailyTask[] = [];
     try {
       const stored = localStorage.getItem(TASKS_KEY(userId));
@@ -526,11 +514,8 @@ export class StudyDataService {
         .eq("user_id", userId)
         .order("task_date", { ascending: true });
 
-      if (!error && data && data.length > 0) {
-        const taskMap = new Map<string, DailyTask>();
-        localTasks.forEach(t => taskMap.set(t.id, t));
-        (data as DailyTask[]).forEach(t => taskMap.set(t.id, t));
-        const merged = Array.from(taskMap.values()).sort((a, b) => a.task_date.localeCompare(b.task_date));
+      if (!error && data) {
+        const merged = (data as DailyTask[]).sort((a, b) => a.task_date.localeCompare(b.task_date));
         try {
           localStorage.setItem(TASKS_KEY(userId), JSON.stringify(merged));
         } catch {}
@@ -639,141 +624,16 @@ export class StudyDataService {
     daysPerWeek: number;
     restDays: string[];
     medium: string;
+    hoursPerDay?: number;
   }): DailyTask[] {
-    const { examId, userId, syllabus, examDate, daysPerWeek, restDays } = params;
-    const today = new Date().toISOString().split("T")[0];
-    const { studyDates, restDateList } = getStudyDates(today, examDate, restDays);
-
-    if (studyDates.length === 0) {
-      // If exam date is today or tomorrow, provide at least one day
-      studyDates.push(today);
-    }
-
-    const allTopics = extractTopics(syllabus);
-    if (allTopics.length === 0) {
-      allTopics.push({ subject: "General", topic: "Comprehensive Topic Review" });
-    }
-
-    // Reserve last 10% of study days (min 2, max 7) for revision
-    const revisionDaysCount = Math.min(7, Math.max(1, Math.floor(studyDates.length * 0.1)));
-    const studyDaysCount = Math.max(1, studyDates.length - revisionDaysCount);
-    const topicDates = studyDates.slice(0, studyDaysCount);
-    const revisionDates = studyDates.slice(studyDaysCount);
-
-    // Identify weekly revision days
-    const totalWeeks = Math.ceil(topicDates.length / Math.max(1, daysPerWeek));
-    const weeklyRevisionDates = new Set<string>();
-    if (topicDates.length > 7) {
-      for (let week = 0; week < totalWeeks; week++) {
-        const weekStart = week * daysPerWeek;
-        const weekEnd = Math.min(weekStart + daysPerWeek, topicDates.length);
-        if (weekEnd - weekStart >= 3) {
-          weeklyRevisionDates.add(topicDates[weekEnd - 1]);
-        }
-      }
-    }
-
-    const availableTopicDates = topicDates.filter(d => !weeklyRevisionDates.has(d));
-    const finalTopicDates = availableTopicDates.length > 0 ? availableTopicDates : topicDates;
-
-    const tasks: { date: string; topic: string; subject: string }[] = [];
-
-    // Distribute topics across available days
-    if (allTopics.length <= finalTopicDates.length) {
-      const gap = finalTopicDates.length / allTopics.length;
-      for (let i = 0; i < allTopics.length; i++) {
-        const dateIndex = Math.floor(i * gap);
-        tasks.push({
-          date: finalTopicDates[dateIndex],
-          topic: allTopics[i].topic,
-          subject: allTopics[i].subject,
-        });
-      }
-      // Fill remaining dates with practice
-      const usedDates = new Set(tasks.map(t => t.date));
-      const subjects = [...new Set(allTopics.map(t => t.subject))];
-      let subIdx = 0;
-      for (const date of finalTopicDates) {
-        if (!usedDates.has(date)) {
-          tasks.push({
-            date,
-            topic: `Practice & Mock Questions: ${subjects[subIdx % subjects.length]}`,
-            subject: subjects[subIdx % subjects.length],
-          });
-          subIdx++;
-        }
-      }
-    } else {
-      const topicsPerDay = Math.ceil(allTopics.length / finalTopicDates.length);
-      for (let i = 0; i < allTopics.length; i++) {
-        const dateIndex = Math.min(Math.floor(i / topicsPerDay), finalTopicDates.length - 1);
-        tasks.push({
-          date: finalTopicDates[dateIndex],
-          topic: allTopics[i].topic,
-          subject: allTopics[i].subject,
-        });
-      }
-    }
-
-    // Weekly revision days
-    const subjects = [...new Set(allTopics.map(t => t.subject))];
-    let revSubIdx = 0;
-    for (const date of weeklyRevisionDates) {
-      tasks.push({
-        date,
-        topic: `Weekly Revision: ${subjects[revSubIdx % subjects.length]}`,
-        subject: subjects[revSubIdx % subjects.length],
-      });
-      revSubIdx++;
-    }
-
-    // Final revision days
-    for (let i = 0; i < revisionDates.length; i++) {
-      if (i === revisionDates.length - 1) {
-        tasks.push({
-          date: revisionDates[i],
-          topic: "Final Revision & Full Mock Test",
-          subject: "All Subjects",
-        });
-      } else {
-        tasks.push({
-          date: revisionDates[i],
-          topic: `Comprehensive Revision: ${subjects[i % subjects.length]}`,
-          subject: subjects[i % subjects.length],
-        });
-      }
-    }
-
-    // Exam day entry
-    tasks.push({
-      date: examDate,
-      topic: "Exam Day",
-      subject: "All the best! 🎓",
+    const tasks = buildStudySchedule({
+      ...params,
+      startDate: new Date().toISOString().slice(0, 10),
     });
-
-    // Rest days entries (so the user sees on their schedule: Rest Day)
-    for (const date of restDateList) {
-      tasks.push({
-        date,
-        topic: "Rest Day - Relax & Recharge",
-        subject: "Rest Day",
-      });
-    }
-
-    // Sort chronologically
-    tasks.sort((a, b) => a.date.localeCompare(b.date));
-
-    // Convert to DailyTask objects
-    return tasks.map((t, idx) => ({
-      id: crypto.randomUUID ? crypto.randomUUID() : `task_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 7)}`,
-      exam_id: examId,
-      user_id: userId,
-      task_date: t.date,
-      topic: t.topic,
-      subject: t.subject,
-      status: "pending",
-      quiz_score: null,
-      created_at: new Date().toISOString(),
+    return tasks.map(t => ({
+      id: crypto.randomUUID(), exam_id: params.examId, user_id: params.userId,
+      task_date: t.date, topic: t.topic, subject: t.subject, status: "pending",
+      quiz_score: null, created_at: new Date().toISOString(),
     }));
   }
 
@@ -805,6 +665,7 @@ export class StudyDataService {
       daysPerWeek: params.daysPerWeek,
       restDays: params.restDays,
       medium: params.medium,
+      hoursPerDay: params.hoursPerDay,
     });
 
     // 3. Create Exam object
@@ -818,7 +679,7 @@ export class StudyDataService {
       medium: params.medium,
       status: "active",
       syllabus,
-      study_plan: { tasks: tasks.map(t => ({ date: t.task_date, topic: t.topic, subject: t.subject })) },
+      study_plan: { schedule_version: SCHEDULE_VERSION, rest_days: params.restDays, tasks: tasks.map(t => ({ date: t.task_date, topic: t.topic, subject: t.subject })) },
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
