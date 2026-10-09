@@ -1,9 +1,9 @@
 # Project monitoring fixes
 
 ## October monitoring follow-up
-- [ ] Surface quiz and mock-test failures with manual retry, retaining answer verification
-- [ ] Correct five-day trial information in both languages and press copy
-- [ ] Verify error recovery and public pages without paid generation, then resolve findings
+- [x] Surface quiz and mock-test failures with manual retry, retaining answer verification
+- [x] Correct five-day trial information in both languages and press copy
+- [x] Verify error recovery and public pages without paid generation, then resolve findings
 
 - [x] Verify and fix admin payment approval activation
 - [x] Verify AI study-material outage and provider fallback
