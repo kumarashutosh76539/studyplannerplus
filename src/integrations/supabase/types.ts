@@ -958,6 +958,10 @@ export type Database = {
         Args: { _code: string; _new_user_id: string }
         Returns: Json
       }
+      configure_streak_schedule: {
+        Args: { _secret: string; _url: string }
+        Returns: undefined
+      }
       generate_referral_code: { Args: never; Returns: string }
       has_role: {
         Args: {

@@ -36,6 +36,13 @@
       "when": 1791549101471,
       "tag": "0004_atomic_study_schedule_repair",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1791552791633,
+      "tag": "0005_secure_streak_schedule",
+      "breakpoints": true
     }
   ]
 }
