@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { buildPushMessage, deliverPush, isReminderDue, localParts } from "../../supabase/functions/send-streak-alerts/delivery";
 

@@ -44,9 +44,11 @@ export async function deliverPush(
   wait: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 ) {
   for (let attempt = 0; attempt < 3; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
     try {
       const response = await request("https://connector-gateway.lovable.dev/firebase_messaging/v1/projects/_/messages:send", {
-        method: "POST", headers, body: JSON.stringify(payload), signal: AbortSignal.timeout(10000),
+        method: "POST", headers, body: JSON.stringify(payload), signal: controller.signal,
       });
       const text = await response.text();
       let body: { name?: string; error?: { details?: { errorCode?: string }[] } } = {};
@@ -64,6 +66,8 @@ export async function deliverPush(
     } catch {
       if (attempt < 2) { await wait(500 * 2 ** attempt); continue; }
       return { status: "failed" as const, httpStatus: 0, retryable: true };
+    } finally {
+      clearTimeout(timeout);
     }
   }
   return { status: "failed" as const, httpStatus: 0, retryable: true };
