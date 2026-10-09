@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
           }
           const result = await deliverPush(buildPushMessage(device.token, pending, validateOnly), headers);
           if (result.status === "unregistered") {
-            if (validateOnly) { failed++; continue; }
+            if (validateOnly) { failed++; console.error("Streak validation: registered device token has expired; re-enable Streak Alerts on that device"); continue; }
             // Disable instead of deleting so pagination remains stable during this run.
             const update = await admin.from("firebase_push_tokens").update({ enabled: false }).eq("id", device.id);
             if (update.error) throw new Error("Could not disable expired device");
