@@ -184,7 +184,7 @@ const Index = () => {
 
   return (
     <div className="landing-type min-h-[100dvh] bg-background">
-      <Seo title={"StudyPlanner+ | Smart Study Planner for JEE, NEET, UPSC, SSC & 80+ Indian Exams"} description={"Free smart, bilingual (English/Hindi) study plans, daily quizzes and mock tests for JEE, NEET, UPSC, SSC, Banking, Railways and 80+ Indian competitive exams. Start a free 5-day trial."} path={"/"} />
+      <Seo title={"StudyPlanner+ | Study Smarter. Go Exam-Ready."} description={"Turn exam goals into daily wins with smart study plans, quizzes and mock tests for JEE, NEET, UPSC & more. English or Hindi. Start your free 5-day trial."} path={"/"} />
       {/* Header */}
       <div className="sticky top-0 z-50">
         <header className="flex items-center justify-between px-4 md:px-8 py-3 bg-card/75 backdrop-blur-2xl border-b border-border/50">
