@@ -7,6 +7,8 @@ import { Progress } from "@/components/ui/progress";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, CheckCircle2, XCircle, Info, Clock, Brain, TrendingUp, Timer, FileText, ChevronLeft, ChevronRight, Send } from "lucide-react";
 import { QuestionContent } from "@/components/QuestionContent";
+import { readQuestionResponse } from "@/lib/questionResponse";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface MockMCQ {
   question: string;
@@ -36,6 +38,8 @@ const formatTime = (s: number) => {
 
 const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: MockTestProps) => {
   const { user } = useAuth();
+  const { t } = useLanguage();
+  const [generationError, setGenerationError] = useState<string | null>(null);
   const [questions, setQuestions] = useState<MockMCQ[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentQ, setCurrentQ] = useState(0);
@@ -80,14 +84,17 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
   }, [totalTime]);
 
   const generateMockTest = async () => {
+    setLoading(true);
+    setGenerationError(null);
     try {
       const res = await supabase.functions.invoke("generate-mock-test", {
         body: { topics, subjects, examName },
       });
       if (res.error) throw res.error;
-      setQuestions(res.data.questions || []);
+      setQuestions(readQuestionResponse<MockMCQ>(res.data, t("Could not prepare verified test questions. Please try again.", "सत्यापित परीक्षा प्रश्न तैयार नहीं हो सके। कृपया फिर से प्रयास करें।")));
     } catch (e) {
       console.error("Mock test generation failed:", e);
+      setGenerationError(e instanceof Error ? e.message : t("Could not prepare the test. Please try again.", "परीक्षा तैयार नहीं हो सकी। कृपया फिर से प्रयास करें।"));
       setQuestions([]);
     } finally {
       setLoading(false);
@@ -241,8 +248,11 @@ const MockTest = ({ examId, examName, topics, subjects, onBack, onComplete }: Mo
       <div className="flex items-center justify-center min-h-[60vh] p-4">
         <Card className="max-w-md w-full border-0 shadow-lg">
           <CardContent className="p-6 text-center">
-            <p className="text-base md:text-lg mb-4">Could not generate test. Please try again tomorrow.</p>
-            <Button onClick={onBack}>Go Back</Button>
+            <p role="alert" className="text-base md:text-lg mb-4">{generationError || t("Could not prepare the test. Please try again.", "परीक्षा तैयार नहीं हो सकी। कृपया फिर से प्रयास करें।")}</p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button variant="outline" onClick={onBack}>{t("Go Back", "वापस जाएँ")}</Button>
+              <Button onClick={generateMockTest}>{t("Try Again", "फिर से प्रयास करें")}</Button>
+            </div>
           </CardContent>
         </Card>
       </div>
