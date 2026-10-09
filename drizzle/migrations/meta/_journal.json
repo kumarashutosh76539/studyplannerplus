@@ -29,6 +29,13 @@
       "when": 1789527522557,
       "tag": "0003_allow_five_day_trial_insert",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1791549101471,
+      "tag": "0004_atomic_study_schedule_repair",
+      "breakpoints": true
     }
   ]
 }
