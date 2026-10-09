@@ -10,7 +10,7 @@ self.addEventListener("push", (event) => {
   }
 
   const notification = data.notification || {};
-  const link = data.fcmOptions?.link || data.data?.url || data.url || "/today";
+  const link = data.fcm_options?.link || data.fcmOptions?.link || data.data?.url || data.url || "/today";
   const title = notification.title || data.title || "StudyPlanner+";
   const options = {
     body: notification.body || data.body || "Open the app to mark today's study routine.",
