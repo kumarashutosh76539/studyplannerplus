@@ -47,6 +47,7 @@ Deno.serve(async (req) => {
     if (!lovableKey || !firebaseKey) return json({ ok: false, error: "Firebase connection is not configured" }, 503);
     const headers = { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": firebaseKey, "Content-Type": "application/json" };
     let sent = 0, skipped = 0, removed = 0, failed = 0, validated = 0, persistenceFailed = 0;
+    const deliveryErrors: Record<string, number> = {};
     const notifiedUsers = new Set<string>();
     // Page through all registered devices rather than silently stopping at the API row limit.
     for (let offset = 0; ; offset += 100) {
@@ -76,7 +77,12 @@ Deno.serve(async (req) => {
           }
           const result = await deliverPush(buildPushMessage(device.token, pending, validateOnly), headers);
           if (result.status === "unregistered") {
-            if (validateOnly) { failed++; console.error("Streak validation: registered device token has expired; re-enable Streak Alerts on that device"); continue; }
+            if (validateOnly) {
+              failed++;
+              deliveryErrors.UNREGISTERED = (deliveryErrors.UNREGISTERED ?? 0) + 1;
+              console.error("Streak validation: registered device token has expired; re-enable Streak Alerts on that device");
+              continue;
+            }
             // Disable instead of deleting so pagination remains stable during this run.
             const update = await admin.from("firebase_push_tokens").update({ enabled: false }).eq("id", device.id);
             if (update.error) throw new Error("Could not disable expired device");
@@ -84,6 +90,8 @@ Deno.serve(async (req) => {
           }
           if (result.status === "failed") {
             failed++;
+            const code = `HTTP_${result.httpStatus}`;
+            deliveryErrors[code] = (deliveryErrors[code] ?? 0) + 1;
             console.error("Streak delivery failed", { httpStatus: result.httpStatus, retryable: result.retryable });
             continue;
           }
@@ -105,7 +113,7 @@ Deno.serve(async (req) => {
       }
       if (!devices || devices.length < 100) break;
     }
-    const result = { ok: failed === 0 && persistenceFailed === 0, sent, skipped, removed, failed, validated, persistenceFailed };
+    const result = { ok: failed === 0 && persistenceFailed === 0, sent, skipped, removed, failed, validated, persistenceFailed, deliveryErrors };
     console.log("Streak reminder summary", result);
     return json(result, result.ok ? 200 : 503);
   } catch {
