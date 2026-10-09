@@ -34,9 +34,10 @@
 # Firebase streak push notifications
 
 ## Reliable streak delivery follow-up
-- [ ] Fix sender startup and Firebase payload failures
-- [ ] Verify retry scheduling and delivery error handling
-- [ ] Test sender with simulated delivery and validate live configuration safely
+- [x] Fix sender startup and Firebase payload failures
+- [x] Verify retry scheduling and delivery error handling
+- [x] Test sender with simulated delivery and validate live configuration safely
+- [ ] Confirm real-device receipt — Firebase reports the only registered device as UNREGISTERED; user must turn Streak Alerts off and on in the published app
 
 - [x] Register signed-in users' devices for Firebase web push
 - [x] Store per-device streak alert preferences securely
