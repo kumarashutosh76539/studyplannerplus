@@ -34,7 +34,7 @@ describe("reliable streak delivery", () => {
     expect(await deliverPush(buildPushMessage("test-device", 1), {}, request)).toEqual({ status: "unregistered" });
   });
   it("fails visibly after three transient failures", async () => {
-    const request = vi.fn().mockResolvedValue(new Response("{}", { status: 429 }));
+    const request = vi.fn().mockImplementation(async () => new Response("{}", { status: 429 }));
     expect(await deliverPush(buildPushMessage("test-device", 1), {}, request, async () => {})).toEqual({ status: "failed", httpStatus: 429, retryable: true });
     expect(request).toHaveBeenCalledTimes(3);
   });
