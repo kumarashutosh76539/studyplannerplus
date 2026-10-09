@@ -33,6 +33,11 @@
 
 # Firebase streak push notifications
 
+## Reliable streak delivery follow-up
+- [ ] Fix sender startup and Firebase payload failures
+- [ ] Verify retry scheduling and delivery error handling
+- [ ] Test sender with simulated delivery and validate live configuration safely
+
 - [x] Register signed-in users' devices for Firebase web push
 - [x] Store per-device streak alert preferences securely
 - [x] Send scheduled streak-risk notifications through Firebase
