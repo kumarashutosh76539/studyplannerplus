@@ -14,5 +14,5 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://studyplannerplus.lovable.app/sitemap.xml
+Sitemap: https://studyplannerplus.app/sitemap.xml
 

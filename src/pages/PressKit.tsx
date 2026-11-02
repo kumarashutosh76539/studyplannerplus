@@ -130,8 +130,8 @@ const PressKit = () => {
 Developer: StudyPlanner+
 Category: Education
 Content Rating: Everyone
-Website: https://studyplannerplus.lovable.app
-Privacy Policy: https://studyplannerplus.lovable.app/privacy-policy
+Website: https://studyplannerplus.app
+Privacy Policy: https://studyplannerplus.app/privacy-policy
 Support Email: (apna support email yahan daalein)`}
         />
 
@@ -162,7 +162,7 @@ Support Email: (apna support email yahan daalein)`}
                   className="text-primary underline"
                 >
                   pwabuilder.com
-                </a> kholein → URL daalein: <code>https://studyplannerplus.lovable.app</code>
+                </a> kholein → URL daalein: <code>https://studyplannerplus.app</code>
               </li>
               <li>"Package for Stores" → <strong>Android</strong> → Package ID: <code>app.lovable.studyplannerplus</code></li>
               <li><strong>.aab</strong> file download karein (signed-by-Google option recommended)</li>
