@@ -1,6 +1,6 @@
 import { Helmet } from "react-helmet-async";
 
-const SITE_URL = "https://studyplannerplus.lovable.app";
+const SITE_URL = "https://studyplannerplus.app";
 const DEFAULT_IMAGE =
   "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/927fdea6-3c21-4102-9bf7-db8fa7d663d2/id-preview-77a32f58--f6e87835-a0f1-4666-afd3-821a8f9bdcac.lovable.app-1771694664525.png";
 

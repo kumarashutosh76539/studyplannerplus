@@ -1,42 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://studyplannerplus.lovable.app/</loc>
+    <loc>https://studyplannerplus.app/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://studyplannerplus.lovable.app/how-to-use</loc>
+    <loc>https://studyplannerplus.app/how-to-use</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://studyplannerplus.lovable.app/faq</loc>
+    <loc>https://studyplannerplus.app/faq</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://studyplannerplus.lovable.app/press</loc>
+    <loc>https://studyplannerplus.app/press</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://studyplannerplus.lovable.app/contact</loc>
+    <loc>https://studyplannerplus.app/contact</loc>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://studyplannerplus.lovable.app/privacy-policy</loc>
+    <loc>https://studyplannerplus.app/privacy-policy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://studyplannerplus.lovable.app/terms</loc>
+    <loc>https://studyplannerplus.app/terms</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://studyplannerplus.lovable.app/refund-policy</loc>
+    <loc>https://studyplannerplus.app/refund-policy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://studyplannerplus.app/copyright</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

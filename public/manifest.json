@@ -20,7 +20,7 @@
   "scope_extensions": [
     { "origin": "https://studyplannerplus.online" },
     { "origin": "https://www.studyplannerplus.online" },
-    { "origin": "https://studyplannerplus.lovable.app" }
+    { "origin": "https://studyplannerplus.app" }
   ],
   "launch_handler": {
     "client_mode": ["navigate-existing", "auto"]

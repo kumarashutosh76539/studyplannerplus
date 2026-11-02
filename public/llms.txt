@@ -1,0 +1,19 @@
+# StudyPlanner+
+
+> Smart, bilingual (English and Hindi) study planner for Indian competitive exams such as UPSC, SSC, JEE, NEET, Banking, Railways and state exams.
+
+StudyPlanner+ builds a day-by-day study plan from your exam syllabus and date, with daily quizzes, mock tests, revision weeks and streak reminders. Plans start with a 5-day free trial.
+
+## Pages
+
+- [Home](https://studyplannerplus.app/): What StudyPlanner+ does and supported exams.
+- [How to Use](https://studyplannerplus.app/how-to-use): Step-by-step guide to creating and following a study plan.
+- [FAQ](https://studyplannerplus.app/faq): Common questions about plans, pricing and features.
+- [Contact](https://studyplannerplus.app/contact): How to reach the team.
+- [Press Kit](https://studyplannerplus.app/press): Brand information and assets.
+
+## Optional
+
+- [Privacy Policy](https://studyplannerplus.app/privacy-policy)
+- [Terms](https://studyplannerplus.app/terms)
+- [Refund Policy](https://studyplannerplus.app/refund-policy)
