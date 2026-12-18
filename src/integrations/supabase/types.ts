@@ -17,7 +17,7 @@ export type Database = {
       ai_content_cache: {
         Row: {
           cache_key: string
-          content: Json
+          content: NonNullable<Json>
           content_type: string
           created_at: string
           exam_name: string
@@ -27,9 +27,10 @@ export type Database = {
           medium: string
           topic: string
         }
+        ComputedFields: never
         Insert: {
           cache_key: string
-          content: Json
+          content: NonNullable<Json>
           content_type: string
           created_at?: string
           exam_name: string
@@ -41,7 +42,7 @@ export type Database = {
         }
         Update: {
           cache_key?: string
-          content?: Json
+          content?: NonNullable<Json>
           content_type?: string
           created_at?: string
           exam_name?: string
@@ -65,6 +66,7 @@ export type Database = {
           success: boolean
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error?: string | null
@@ -96,6 +98,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           key_name: string
           key_value: string
@@ -120,6 +123,7 @@ export type Database = {
           topic: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           exam_id: string
@@ -158,6 +162,7 @@ export type Database = {
           text: string
           text_hi: string | null
         }
+        ComputedFields: never
         Insert: {
           author?: string
           author_hi?: string | null
@@ -193,6 +198,7 @@ export type Database = {
           topic: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -244,6 +250,7 @@ export type Database = {
           phone_number: string | null
           verified: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date_of_birth?: string | null
@@ -285,6 +292,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           days_per_week?: number
@@ -329,6 +337,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           enabled?: boolean
@@ -369,6 +378,7 @@ export type Database = {
           trial_ends_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           decision: string
@@ -410,6 +420,7 @@ export type Database = {
           total_time_taken: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accuracy?: number
           avg_time_per_question?: number
@@ -451,6 +462,7 @@ export type Database = {
           read_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           notification_id: string
@@ -484,6 +496,7 @@ export type Database = {
           type: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -512,16 +525,17 @@ export type Database = {
           exam_name: string
           id: string
           medium: string
-          syllabus: Json
+          syllabus: NonNullable<Json>
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           exam_name: string
           id?: string
           medium?: string
-          syllabus: Json
+          syllabus: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
         }
@@ -530,7 +544,7 @@ export type Database = {
           exam_name?: string
           id?: string
           medium?: string
-          syllabus?: Json
+          syllabus?: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
         }
@@ -546,6 +560,7 @@ export type Database = {
           user_id: string | null
           visitor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -580,6 +595,7 @@ export type Database = {
           user_id: string
           utr_number: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           amount: number
@@ -621,6 +637,7 @@ export type Database = {
           topics: string[]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -667,6 +684,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -706,6 +724,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -738,33 +757,34 @@ export type Database = {
       }
       quiz_results: {
         Row: {
-          answers: Json
+          answers: NonNullable<Json>
           created_at: string
           id: string
           passed: boolean
-          questions: Json
+          questions: NonNullable<Json>
           score: number
           task_id: string
           total: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          answers: Json
+          answers: NonNullable<Json>
           created_at?: string
           id?: string
           passed: boolean
-          questions: Json
+          questions: NonNullable<Json>
           score: number
           task_id: string
           total?: number
           user_id: string
         }
         Update: {
-          answers?: Json
+          answers?: NonNullable<Json>
           created_at?: string
           id?: string
           passed?: boolean
-          questions?: Json
+          questions?: NonNullable<Json>
           score?: number
           task_id?: string
           total?: number
@@ -790,6 +810,7 @@ export type Database = {
           referrer_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           days_awarded?: number
@@ -820,6 +841,7 @@ export type Database = {
           topic: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           exam_id?: string | null
@@ -859,6 +881,7 @@ export type Database = {
           topic: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           duration_minutes?: number
@@ -902,6 +925,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           ends_at?: string | null
@@ -935,6 +959,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -962,7 +987,10 @@ export type Database = {
         Args: { _secret: string; _url: string }
         Returns: undefined
       }
-      generate_referral_code: { Args: never; Returns: string }
+      generate_referral_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
