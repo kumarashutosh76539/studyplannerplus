@@ -89,37 +89,36 @@ const InstallPWA = () => {
       <AnimatePresence>
         {showBanner && (
           <motion.div
-            initial={{ y: 100, opacity: 0 }}
+            initial={{ y: -100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 100, opacity: 0 }}
+            exit={{ y: -100, opacity: 0 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className={`fixed z-[60] left-3 right-3 mx-auto ${isLandingPage ? 'max-w-md md:bottom-6 bottom-4' : 'max-w-sm md:bottom-4'}`}
-            style={isLandingPage ? { bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))' } : { bottom: 'calc(72px + env(safe-area-inset-bottom, 0px))' }}
+            className="fixed z-[60] top-4 left-3 right-3 mx-auto max-w-md"
           >
-            <div className={`gradient-primary rounded-2xl shadow-2xl flex items-center gap-3 ${isLandingPage ? 'p-5' : 'p-3.5'}`}>
-              <div className={`flex-shrink-0 bg-white/20 rounded-xl flex items-center justify-center ${isLandingPage ? 'w-12 h-12' : 'w-9 h-9'}`}>
-                <Download className={`text-primary-foreground stroke-[2.5] ${isLandingPage ? 'h-6 w-6' : 'h-4 w-4'}`} />
+            <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 rounded-2xl shadow-2xl flex items-center gap-3 p-4 backdrop-blur-xl border border-white/20">
+              <div className="flex-shrink-0 bg-white/20 rounded-xl flex items-center justify-center w-12 h-12">
+                <Download className="text-white stroke-[2.5] h-6 w-6" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className={`font-bold text-primary-foreground ${isLandingPage ? 'text-base' : 'text-sm'}`}>Install App</p>
-                <p className={`text-primary-foreground/80 ${isLandingPage ? 'text-xs' : 'text-[11px]'}`}>
-                  {isIOS ? "Add to Home Screen" : "Quick access from home screen"}
+                <p className="font-bold text-white text-base">Install App</p>
+                <p className="text-white/90 text-xs">
+                  {isIOS ? "Add to Home Screen for best experience" : "Quick access from home screen"}
                 </p>
               </div>
               <Button
-                size={isLandingPage ? "default" : "sm"}
+                size="default"
                 onClick={handleInstall}
-                className={`bg-white text-primary hover:bg-white/90 font-bold flex-shrink-0 rounded-xl active:scale-95 ${isLandingPage ? 'h-11 px-5 text-sm' : 'h-8 text-xs'}`}
+                className="bg-white text-indigo-600 hover:bg-white/90 font-bold flex-shrink-0 rounded-xl active:scale-95 h-11 px-5 text-sm shadow-lg"
               >
-                <Download className="h-4 w-4 stroke-[2.5]" />
+                <Download className="h-4 w-4 stroke-[2.5] mr-2" />
                 Install
               </Button>
               <button
                 onClick={handleDismiss}
                 aria-label="Dismiss"
-                className={`text-primary-foreground/60 hover:text-primary-foreground p-1 flex-shrink-0 ${isLandingPage ? '' : ''}`}
+                className="text-white/80 hover:text-white p-1 flex-shrink-0"
               >
-                <X className={isLandingPage ? "h-5 w-5" : "h-4 w-4"} />
+                <X className="h-5 w-5" />
               </button>
             </div>
           </motion.div>

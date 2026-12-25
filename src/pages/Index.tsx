@@ -243,11 +243,11 @@ const Index = () => {
               )}
 
               <motion.div variants={fadeUp} custom={0}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-card/70 backdrop-blur border border-primary/25 text-primary text-[11px] md:text-xs font-bold mb-5 shadow-lg shadow-primary/10"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-purple-500/10 via-pink-500/10 to-indigo-500/10 backdrop-blur-sm border border-purple-500/30 text-purple-700 dark:text-purple-300 text-xs md:text-sm font-bold mb-5 shadow-lg shadow-purple-500/10"
               >
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-success opacity-70 animate-ping" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-purple-500 opacity-70 animate-ping" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-purple-500" />
                 </span>
                 {t("India's Smartest Exam Prep Platform", "भारत का सबसे स्मार्ट एग्ज़ाम प्रेप प्लेटफ़ॉर्म")}
               </motion.div>
@@ -274,7 +274,7 @@ const Index = () => {
                     <span className="relative inline-block">
                       <span
                         className="bg-clip-text text-transparent bg-[length:200%_auto] animate-shimmer"
-                        style={{ backgroundImage: "linear-gradient(90deg, hsl(var(--primary)), hsl(var(--accent)), hsl(var(--secondary)), hsl(var(--primary)))" }}
+                        style={{ backgroundImage: "linear-gradient(90deg, hsl(262 83% 58%), hsl(328 86% 58%), hsl(198 93% 60%), hsl(262 83% 58%))" }}
                       >
                         {t("Smart Coach", "स्मार्ट कोच")}
                       </span>
@@ -282,7 +282,7 @@ const Index = () => {
                         initial={{ scaleX: 0 }}
                         animate={{ scaleX: 1 }}
                         transition={{ delay: 0.8, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                        className="absolute -bottom-1 left-0 h-[5px] w-full origin-left rounded-full bg-gradient-to-r from-primary via-accent to-secondary opacity-70"
+                        className="absolute -bottom-1 left-0 h-[6px] w-full origin-left rounded-full bg-gradient-to-r from-purple-600 via-pink-500 to-cyan-500 opacity-80"
                       />
                     </span>
                     <br className="hidden sm:block" />
@@ -302,18 +302,18 @@ const Index = () => {
               </motion.p>
 
               <motion.div variants={fadeUp} custom={3} className="flex flex-col sm:flex-row items-center lg:justify-start justify-center gap-3 mb-6">
-                <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} className="w-full sm:w-auto">
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.96 }} className="w-full sm:w-auto">
                   <Button onClick={() => navigate("/auth")} size="lg"
-                    className="w-full sm:w-auto h-13 px-8 text-base font-display font-bold rounded-2xl shadow-xl shadow-primary/30 gap-2 relative overflow-hidden group"
+                    className="w-full sm:w-auto h-14 px-8 text-base font-display font-bold rounded-2xl bg-gradient-to-r from-purple-600 via-pink-600 to-indigo-600 hover:from-purple-700 hover:via-pink-700 hover:to-indigo-700 shadow-2xl shadow-purple-500/40 gap-2 relative overflow-hidden group transition-all duration-300"
                   >
-                    <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
-                    <Sparkles className="h-5 w-5" /> {t("Get Started Free", "फ्री में शुरू करें")} <ArrowRight className="h-4 w-4" />
+                    <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
+                    <Sparkles className="h-5 w-5" /> {t("Get Started Free", "फ्री में शुरू करें")} <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                   </Button>
                 </motion.div>
-                <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} className="w-full sm:w-auto">
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.96 }} className="w-full sm:w-auto">
                   <Button variant="outline" size="lg"
                     onClick={() => deferredPrompt && !isStandalone ? handleInstall() : navigate("/how-to-use")}
-                    className="w-full sm:w-auto h-13 px-7 text-base font-bold rounded-2xl gap-2 backdrop-blur bg-background/60"
+                    className="w-full sm:w-auto h-14 px-7 text-base font-bold rounded-2xl gap-2 backdrop-blur-xl bg-white/80 dark:bg-gray-900/80 border-2 border-purple-200 dark:border-purple-800 hover:bg-purple-50 dark:hover:bg-purple-950 hover:border-purple-300 dark:hover:border-purple-700 transition-all duration-300"
                   >
                     {deferredPrompt && !isStandalone
                       ? <><Download className="h-5 w-5 stroke-[2.5]" /> {t("Install App", "ऐप इंस्टॉल करें")}</>
