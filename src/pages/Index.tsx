@@ -857,28 +857,38 @@ const Index = () => {
             <div>
               <h3 className="font-bold text-white mb-4">{t("Popular Exams", "लोकप्रिय परीक्षाएं")}</h3>
               <ul className="space-y-2 text-sm">
-                <li><a href="#" className="hover:text-white transition-colors">JEE Main & Advanced</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">NEET UG</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">UPSC CSE</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">SSC CGL</a></li>
+                <li><button onClick={() => navigate("/exam-setup")} className="hover:text-white transition-colors text-left">JEE Main & Advanced</button></li>
+                <li><button onClick={() => navigate("/exam-setup")} className="hover:text-white transition-colors text-left">NEET UG</button></li>
+                <li><button onClick={() => navigate("/exam-setup")} className="hover:text-white transition-colors text-left">UPSC CSE</button></li>
+                <li><button onClick={() => navigate("/exam-setup")} className="hover:text-white transition-colors text-left">SSC CGL</button></li>
               </ul>
             </div>
             <div>
-              <h3 className="font-bold text-white mb-4">{t("Features", "सुविधाएँ")}</h3>
+              <h3 className="font-bold text-white mb-4">{t("Resources", "संसाधन")}</h3>
               <ul className="space-y-2 text-sm">
-                <li><a href="#how-it-works" className="hover:text-white transition-colors">{t("How It Works", "कैसे काम करता है")}</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">{t("Study Plans", "स्टडी प्लान")}</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">{t("Mock Tests", "मॉक टेस्ट")}</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">{t("Doubt Solver", "संदेह समाधानकर्ता")}</a></li>
+                <li>
+                  <button 
+                    onClick={() => {
+                      const element = document.getElementById('how-it-works');
+                      element?.scrollIntoView({ behavior: 'smooth' });
+                    }} 
+                    className="hover:text-white transition-colors text-left"
+                  >
+                    {t("How It Works", "कैसे काम करता है")}
+                  </button>
+                </li>
+                <li><button onClick={() => navigate("/how-to-use")} className="hover:text-white transition-colors text-left">{t("User Guide", "उपयोगकर्ता गाइड")}</button></li>
+                <li><button onClick={() => navigate("/faq")} className="hover:text-white transition-colors text-left">{t("FAQ", "सामान्य प्रश्न")}</button></li>
+                <li><button onClick={() => navigate("/contact-us")} className="hover:text-white transition-colors text-left">{t("Contact Us", "संपर्क करें")}</button></li>
               </ul>
             </div>
             <div>
-              <h3 className="font-bold text-white mb-4">{t("Company", "कंपनी")}</h3>
+              <h3 className="font-bold text-white mb-4">{t("Legal", "कानूनी")}</h3>
               <ul className="space-y-2 text-sm">
-                <li><a href="#" className="hover:text-white transition-colors">{t("About Us", "हमारे बारे में")}</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">{t("Contact", "संपर्क करें")}</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">{t("Privacy", "गोपनीयता")}</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">{t("Terms", "शर्तें")}</a></li>
+                <li><button onClick={() => navigate("/privacy-policy")} className="hover:text-white transition-colors text-left">{t("Privacy Policy", "गोपनीयता नीति")}</button></li>
+                <li><button onClick={() => navigate("/terms")} className="hover:text-white transition-colors text-left">{t("Terms of Service", "सेवा की शर्तें")}</button></li>
+                <li><button onClick={() => navigate("/refund-policy")} className="hover:text-white transition-colors text-left">{t("Refund Policy", "धनवापसी नीति")}</button></li>
+                <li><button onClick={() => navigate("/copyright")} className="hover:text-white transition-colors text-left">{t("Copyright", "कॉपीराइट")}</button></li>
               </ul>
             </div>
           </div>
