@@ -15,9 +15,13 @@ import { Input } from "@/components/ui/input";
 import { format, differenceInDays } from "date-fns";
 import { cn } from "@/lib/utils";
 import { EXAM_SUB_OPTIONS, shouldShowSubOption, areSubOptionsComplete, buildSubOptionSuffix, type SubOption } from "@/config/examSubOptions";
+import { SCHOOL_CLASSES, SCHOOL_BOARDS, SCHOOL_MEDIUMS } from "@/config/schoolMode";
 import { studyDataService } from "@/services/studyDataService";
 
 const EXAM_CATEGORIES: Record<string, string[]> = {
+  "School Student": [
+    "School Student (Class 6-12)",
+  ],
   "Engineering & Science": [
     "JEE Main", "JEE Advanced", "BITSAT", "VITEEE", "WBJEE", "MHT CET", "KCET", "COMEDK",
     "GATE", "ESE (UPSC IES)", "ISRO Scientist", "DRDO Scientist (RAC)", "BARC OCES",
@@ -85,6 +89,12 @@ interface ExamVariantConfig {
 }
 
 const EXAM_VARIANTS: Record<string, ExamVariantConfig> = {
+  "School Student (Class 6-12)": {
+    label: "School Details",
+    description: "Tell us about your class, board, and study medium",
+    options: [], // We'll handle this differently with custom UI
+    multiSelect: false,
+  },
   "CTET": {
     label: "Select Paper",
     description: "CTET has two papers for different teaching levels",
@@ -610,6 +620,12 @@ const ExamSetup = () => {
 
   const [examVariant, setExamVariant] = useState<string[]>([]);
   const [subOptionValues, setSubOptionValues] = useState<Record<string, string | string[]>>({});
+  
+  // School mode states
+  const [schoolClass, setSchoolClass] = useState("");
+  const [schoolBoard, setSchoolBoard] = useState("");
+  const [schoolMedium, setSchoolMedium] = useState("");
+  
   const [examDate, setExamDate] = useState<Date>();
   const [hoursPerDay, setHoursPerDay] = useState("4");
   const [daysPerWeek, setDaysPerWeek] = useState("6");
@@ -694,6 +710,12 @@ const ExamSetup = () => {
   // Build the effective exam name with variant info
   const getEffectiveExamName = () => {
     let name = examName;
+    
+    // School mode: append class, board, medium
+    if (examName === "School Student (Class 6-12)") {
+      return `School Student - Class ${schoolClass} (${schoolBoard}) - ${schoolMedium}`;
+    }
+    
     if (examVariant.length) name += ` - ${examVariant.join(" + ")}`;
     const subSuffix = buildSubOptionSuffix(subOptionsConfig, examVariant, subOptionValues);
     if (subSuffix) name += ` (${subSuffix})`;
@@ -724,6 +746,21 @@ const ExamSetup = () => {
         variant: examVariant.length > 0 ? examVariant.join(" + ") : undefined,
         subOptions: subOptionValues,
       });
+
+      // Save school mode settings to profile if applicable
+      if (examName === "School Student (Class 6-12)") {
+        await supabase
+          .from("profiles")
+          .update({
+            school_mode_settings: {
+              isSchoolStudent: true,
+              class: schoolClass,
+              board: schoolBoard,
+              medium: schoolMedium,
+            },
+          })
+          .eq("user_id", user.id);
+      }
 
       toast({ title: "All set! 🎉", description: "Your study plan is ready!" });
       navigate("/dashboard");
@@ -828,7 +865,11 @@ const ExamSetup = () => {
         setStep(2);
       }
     } else if (step === 15) {
-      if (hasSubOptions && visibleSubOptions.length > 0) {
+      // School mode skips medium step (already selected)
+      if (examName === "School Student (Class 6-12)") {
+        setMedium(schoolMedium === "English" ? "english" : "hindi");
+        setStep(3); // Skip to date
+      } else if (hasSubOptions && visibleSubOptions.length > 0) {
         setStep(16); // sub-options after variant
       } else {
         setStep(2);
@@ -1013,40 +1054,116 @@ const ExamSetup = () => {
                   <CardDescription className="text-xs">{variantConfig.description}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  <div className="space-y-2">
-                    {variantConfig.options.map((opt) => {
-                      const isSelected = examVariant.includes(opt.value);
-                      return (
-                        <button
-                          key={opt.value}
-                          onClick={() => toggleVariant(opt.value)}
-                          className={cn(
-                            "w-full flex items-start gap-3 p-3.5 rounded-xl border-2 text-left transition-all",
-                            isSelected
-                              ? "border-primary bg-primary/10 ring-2 ring-primary/20"
-                              : "border-border hover:border-primary/50"
-                          )}
+                  {/* School Mode Custom UI */}
+                  {examName === "School Student (Class 6-12)" ? (
+                    <>
+                      {/* Class Selection */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-semibold block">Class</label>
+                        <Select value={schoolClass} onValueChange={setSchoolClass}>
+                          <SelectTrigger className="h-11 text-sm font-medium">
+                            <SelectValue placeholder="Select your class" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {SCHOOL_CLASSES.map((cls) => (
+                              <SelectItem key={cls.value} value={cls.value}>
+                                {cls.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Board Selection */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-semibold block">Board</label>
+                        <Select value={schoolBoard} onValueChange={setSchoolBoard}>
+                          <SelectTrigger className="h-11 text-sm font-medium">
+                            <SelectValue placeholder="Select your board" />
+                          </SelectTrigger>
+                          <SelectContent className="max-h-60">
+                            {SCHOOL_BOARDS.map((board) => (
+                              <SelectItem key={board.value} value={board.value}>
+                                {board.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Medium Selection */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-semibold block">Medium</label>
+                        <div className="grid grid-cols-3 gap-2">
+                          {SCHOOL_MEDIUMS.map((med) => (
+                            <button
+                              key={med.value}
+                              onClick={() => setSchoolMedium(med.value)}
+                              className={cn(
+                                "p-2.5 rounded-lg border-2 text-xs font-bold transition-all",
+                                schoolMedium === med.value
+                                  ? "border-primary bg-primary/10 ring-2 ring-primary/20"
+                                  : "border-border hover:border-primary/50"
+                              )}
+                            >
+                              {med.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="flex gap-2">
+                        <Button variant="outline" onClick={handleBack} className="flex-1 h-11 font-bold">
+                          ← Back
+                        </Button>
+                        <Button
+                          onClick={handleNext}
+                          disabled={!schoolClass || !schoolBoard || !schoolMedium}
+                          className="flex-1 h-11 gradient-primary font-bold"
                         >
-                          <Checkbox checked={isSelected} className="pointer-events-none mt-0.5" />
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-bold text-foreground">{opt.label}</p>
-                            <p className="text-xs text-muted-foreground mt-0.5 font-medium">{opt.description}</p>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {variantConfig.multiSelect && (
-                    <p className="text-[10px] text-muted-foreground text-center font-medium">
-                      You can select multiple options
-                    </p>
+                          Next →
+                        </Button>
+                      </div>
+                    </>
+                  ) : (
+                    /* Regular Exam Variants */
+                    <>
+                      <div className="space-y-2">
+                        {variantConfig.options.map((opt) => {
+                          const isSelected = examVariant.includes(opt.value);
+                          return (
+                            <button
+                              key={opt.value}
+                              onClick={() => toggleVariant(opt.value)}
+                              className={cn(
+                                "w-full flex items-start gap-3 p-3.5 rounded-xl border-2 text-left transition-all",
+                                isSelected
+                                  ? "border-primary bg-primary/10 ring-2 ring-primary/20"
+                                  : "border-border hover:border-primary/50"
+                              )}
+                            >
+                              <Checkbox checked={isSelected} className="pointer-events-none mt-0.5" />
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-bold text-foreground">{opt.label}</p>
+                                <p className="text-xs text-muted-foreground mt-0.5 font-medium">{opt.description}</p>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {variantConfig.multiSelect && (
+                        <p className="text-[10px] text-muted-foreground text-center font-medium">
+                          You can select multiple options
+                        </p>
+                      )}
+                      <div className="flex gap-2">
+                        <Button variant="outline" onClick={handleBack} className="flex-1 h-11 font-bold">← Back</Button>
+                        <Button onClick={handleNext} disabled={examVariant.length === 0} className="flex-1 h-11 gradient-primary font-bold">
+                          Next →
+                        </Button>
+                      </div>
+                    </>
                   )}
-                  <div className="flex gap-2">
-                    <Button variant="outline" onClick={handleBack} className="flex-1 h-11 font-bold">← Back</Button>
-                    <Button onClick={handleNext} disabled={examVariant.length === 0} className="flex-1 h-11 gradient-primary font-bold">
-                      Next →
-                    </Button>
-                  </div>
                 </CardContent>
               </Card>
             </motion.div>

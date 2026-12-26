@@ -39,6 +39,16 @@ serve(async (req) => {
       });
     }
 
+    // Fetch user profile to check school mode settings
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("school_mode_settings")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    const schoolSettings = profile?.school_mode_settings || {};
+    const isSchoolMode = schoolSettings.isSchoolStudent === true;
+
     // Check usage limit before proceeding
     const usageCheck = await checkUsageLimit(userId, 'study_material');
     if (!usageCheck.can_use) {
@@ -122,9 +132,19 @@ serve(async (req) => {
       return `${i + 1}. **${topic}** (${subject})${subtopicStr}`;
     }).join("\n");
 
-    const systemPrompt = `You are a top-tier academic content creator for Indian competitive exams. You create comprehensive, authoritative study material that covers everything a student needs to learn and revise a topic. Write in ${lang}. Use clear markdown formatting with headers (##, ###, ####), bullet points, numbered lists, bold key terms, blockquotes for important facts, and markdown tables where comparison or structured data is needed. Be thorough but organized. CRITICAL MATH RULES: Only use LaTeX delimited with $...$ (inline) or $$...$$ (block) for ACTUAL mathematical expressions — square roots, fractions, exponents, subscripts, integrals, summations, Greek letters, equations. Examples that NEED $...$: $\\sqrt{x+1}$, $x^{2}$, $\\frac{a}{b}$, $H_2O$, $\\pi r^2$. NEVER wrap plain numbers, percentages, years, counts, or ranges in $...$ — write them as plain text. Wrong: "$2.5%$", "$270$", "$6$ वर्ष", "$300-350$". Right: "2.5%", "270", "6 वर्ष", "300–350". NEVER output bare ASCII math like sqrt(x), x^2, or √x — use proper LaTeX for those.`;
+    const systemPrompt = `You are a top-tier academic content creator for Indian ${isSchoolMode ? 'school students' : 'competitive exams'}. You create comprehensive, authoritative study material that covers everything a student needs to learn and revise a topic. Write in ${lang}. ${isSchoolMode ? `
 
-    const userPrompt = `Create DETAILED and COMPREHENSIVE study material for exam: ${examName || "Competitive Exam"}
+[SCHOOL STUDENT MODE]
+- Student: Class ${schoolSettings.class || '10'}, ${schoolSettings.board || 'CBSE'}
+- Follow NCERT/SCERT syllabus pattern for ${schoolSettings.board || 'CBSE'}
+- Use simple, student-friendly language suitable for Class ${schoolSettings.class || '10'} level
+- Include exam-style answer format (2 marks, 5 marks answer patterns)
+- Add real-life examples that Class ${schoolSettings.class || '10'} students can relate to
+- Use bullet points and bold keywords
+- Keep paragraphs short and clear (school exam friendly)
+` : ''}Use clear markdown formatting with headers (##, ###, ####), bullet points, numbered lists, bold key terms, blockquotes for important facts, and markdown tables where comparison or structured data is needed. Be thorough but organized. CRITICAL MATH RULES: Only use LaTeX delimited with $...$ (inline) or $$...$$ (block) for ACTUAL mathematical expressions — square roots, fractions, exponents, subscripts, integrals, summations, Greek letters, equations. Examples that NEED $...$: $\\sqrt{x+1}$, $x^{2}$, $\\frac{a}{b}$, $H_2O$, $\\pi r^2$. NEVER wrap plain numbers, percentages, years, counts, or ranges in $...$ — write them as plain text. Wrong: "$2.5%$", "$270$", "$6$ वर्ष", "$300-350$". Right: "2.5%", "270", "6 वर्ष", "300–350". NEVER output bare ASCII math like sqrt(x), x^2, or √x — use proper LaTeX for those.`;
+
+    const userPrompt = `Create DETAILED and COMPREHENSIVE study material for ${isSchoolMode ? `Class ${schoolSettings.class} ${schoolSettings.board} student studying` : 'exam'}: ${examName || "Competitive Exam"}
 
 Topics to cover today:
 ${topicDetails}
@@ -135,18 +155,28 @@ For EACH topic, create a complete study guide with these sections:
 
 ### 🎯 Key Concepts
 - Define and explain ALL important concepts
-- Use simple language with examples
+- Use simple language with examples${isSchoolMode ? ` suitable for Class ${schoolSettings.class} level` : ''}
 - Highlight definitions that are frequently asked in exams
+
+${isSchoolMode ? `### 📝 Exam mein Kaise Likhein (How to Write in Exam)
+- 2 marks answer pattern with example
+- 5 marks answer pattern with example
+- Key points to include for full marks
+` : ''}
 
 ### 📝 Important Facts & Data
 - List all important facts, dates, figures, formulas
-- Include any constitutional articles, acts, or provisions if applicable
+${isSchoolMode ? `- ${schoolSettings.board} board exam specific important points` : '- Include any constitutional articles, acts, or provisions if applicable'}
 - Use bold for key terms
 
-### 🔗 Connections & Applications  
+${isSchoolMode ? `### 🌍 Real-Life Examples
+- Daily life examples that Class ${schoolSettings.class} students can relate to
+- Current affairs connections (if relevant)
+- Practical applications
+` : `### 🔗 Connections & Applications  
 - How this topic connects to other topics
 - Real-world applications and current affairs links
-- Previous year question patterns
+- Previous year question patterns`}
 
 ### 💡 Memory Tricks & Mnemonics
 - Create specific mnemonics for this topic
@@ -164,7 +194,7 @@ For EACH topic, create a complete study guide with these sections:
 
 ---
 
-Be thorough, precise, and exam-oriented. Cover the topic as deeply as a standard textbook would, but in a concise, student-friendly format. Include specific examples, numbers, and facts — not vague generalizations.`;
+Be thorough, precise, and exam-oriented. Cover the topic as ${isSchoolMode ? `a Class ${schoolSettings.class} ${schoolSettings.board} textbook would` : 'a standard textbook would'}, but in a concise, student-friendly format. Include specific examples, numbers, and facts — not vague generalizations.`;
 
     // Create streaming response with progress
     const encoder = new TextEncoder();

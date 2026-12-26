@@ -39,6 +39,16 @@ serve(async (req) => {
       });
     }
 
+    // Fetch school mode settings
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("school_mode_settings")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    const schoolSettings = profile?.school_mode_settings || {};
+    const isSchoolMode = schoolSettings.isSchoolStudent === true;
+
     // Check usage limit
     const usageCheck = await checkUsageLimit(userId, 'quiz');
     if (!usageCheck.can_use) {
@@ -108,12 +118,13 @@ serve(async (req) => {
         [
           {
             role: "system",
-            content: `You are creating 1 MCQ for ${examName || "competitive exam"}. Write in ${lang}. Difficulty: ${difficultyDesc}. Return exactly 1 question with 4 options. For math, use LaTeX: $x^2$, $\\frac{a}{b}$, $\\sqrt{x}$. Never use plain ASCII like x^2 or sqrt(x).`
+            content: `You are creating 1 MCQ for ${isSchoolMode ? `Class ${schoolSettings.class} ${schoolSettings.board} student studying` : ''} ${examName || "competitive exam"}. Write in ${lang}. ${isSchoolMode ? `Follow ${schoolSettings.board} board exam pattern. Use Class ${schoolSettings.class} level language and concepts.` : ''} Difficulty: ${difficultyDesc}. Return exactly 1 question with 4 options. For math, use LaTeX: $x^2$, $\\frac{a}{b}$, $\\sqrt{x}$. Never use plain ASCII like x^2 or sqrt(x).`
           },
           {
             role: "user",
             content: `Create 1 ${difficulty} MCQ on:
 Topic: ${topic} (${subject || "General"})${subtopicStr}
+${isSchoolMode ? `\nNote: Question should be suitable for Class ${schoolSettings.class} ${schoolSettings.board} board exam pattern.` : ''}
 
 Return 1 question with 4 options, correct answer index (0-3), and explanation.`
           }

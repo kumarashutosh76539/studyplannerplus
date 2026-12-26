@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -19,17 +20,55 @@ serve(async (req) => {
   try {
     const { messages, examName, medium } = await req.json();
 
+    // Get user ID and fetch school settings
+    const authHeader = req.headers.get("authorization");
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
+
+    let userId = null;
+    let schoolSettings: any = {};
+    let isSchoolMode = false;
+
+    if (authHeader) {
+      const { data: { user } } = await supabase.auth.getUser(authHeader.replace("Bearer ", ""));
+      userId = user?.id || null;
+
+      if (userId) {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("school_mode_settings")
+          .eq("user_id", userId)
+          .maybeSingle();
+
+        schoolSettings = profile?.school_mode_settings || {};
+        isSchoolMode = schoolSettings.isSchoolStudent === true;
+      }
+    }
+
     const langInstruction = medium === "hindi"
       ? "Respond in Hindi (Devanagari script). Use simple language."
       : "Respond in English. Use simple, clear language.";
+
+    const schoolContext = isSchoolMode ? `
+
+[SCHOOL STUDENT MODE]
+- Student: Class ${schoolSettings.class || '10'}, ${schoolSettings.board || 'CBSE'}
+- Follow NCERT/SCERT syllabus pattern for ${schoolSettings.board || 'CBSE'}
+- Use simple, Class ${schoolSettings.class || '10'}-level language
+- Include exam-style answer format when relevant (2 marks, 5 marks patterns)
+- Add real-life examples suitable for school students
+- Use bullet points and clear explanations
+` : '';
 
     const response = await callAI({
       model: "google/gemini-3-flash-preview",
       messages: [
         {
           role: "system",
-          content: `You are an expert tutor for Indian competitive exams like UPSC, SSC, Banking, Railways, State PSC etc. The student is preparing for ${examName || "a competitive exam"}.
-
+          content: `You are an expert tutor for Indian ${isSchoolMode ? 'school students' : 'competitive exams'}${isSchoolMode ? '' : ' like UPSC, SSC, Banking, Railways, State PSC etc'}. ${isSchoolMode ? `Student is in Class ${schoolSettings.class}, ${schoolSettings.board} board.` : `The student is preparing for ${examName || "a competitive exam"}.`}
+${schoolContext}
 Your role:
 - Answer doubts clearly and concisely
 - Use examples, analogies, and mnemonics to explain concepts
