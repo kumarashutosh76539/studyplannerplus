@@ -52,6 +52,7 @@ import AdminPayments from "./pages/admin/AdminPayments";
 import AdminVisitors from "./pages/admin/AdminVisitors";
 import AdminGuardAudit from "./pages/admin/AdminGuardAudit";
 import AdminAIUsage from "./pages/admin/AdminAIUsage";
+import GrowthMetrics from "./pages/admin/GrowthMetrics";
 
 const queryClient = new QueryClient();
 
@@ -137,6 +138,7 @@ const App = () => (
                 <Route path="/admin/visitors" element={<AdminRoute><AdminVisitors /></AdminRoute>} />
                 <Route path="/admin/guard-audit" element={<AdminRoute><AdminGuardAudit /></AdminRoute>} />
                 <Route path="/admin/ai-usage" element={<AdminRoute><AdminAIUsage /></AdminRoute>} />
+                <Route path="/admin/growth-metrics" element={<AdminRoute><GrowthMetrics /></AdminRoute>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </ErrorBoundary>

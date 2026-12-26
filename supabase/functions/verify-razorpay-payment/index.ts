@@ -6,10 +6,16 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const PLANS: Record<string, { amount: number; days: number }> = {
+const FOUNDING_PLANS: Record<string, { amount: number; days: number }> = {
   monthly: { amount: 49, days: 30 },
-  quarterly: { amount: 139, days: 90 },
+  quarterly: { amount: 149, days: 90 },
   yearly: { amount: 499, days: 365 },
+};
+
+const REGULAR_PLANS: Record<string, { amount: number; days: number }> = {
+  monthly: { amount: 199, days: 30 },
+  quarterly: { amount: 549, days: 90 },
+  yearly: { amount: 1999, days: 365 },
 };
 
 async function hmacSha256Hex(secret: string, message: string): Promise<string> {
@@ -50,9 +56,12 @@ serve(async (req) => {
     const userId = claimsData.claims.sub as string;
 
     const body = await req.json().catch(() => ({}));
-    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, plan } = body || {};
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, plan, is_founding_member } = body || {};
 
-    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature || !plan || !PLANS[plan]) {
+    const isFounding = is_founding_member === true;
+    const pricing = isFounding ? FOUNDING_PLANS : REGULAR_PLANS;
+
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature || !plan || !pricing[plan]) {
       return new Response(JSON.stringify({ activated: false, error: "Invalid payload" }), {
         status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -75,7 +84,7 @@ serve(async (req) => {
     );
 
     const now = new Date();
-    const endsAt = new Date(now.getTime() + PLANS[plan].days * 86400 * 1000);
+    const endsAt = new Date(now.getTime() + pricing[plan].days * 86400 * 1000);
 
     const { data: existing } = await admin
       .from("subscriptions")
@@ -105,12 +114,31 @@ serve(async (req) => {
     await admin.from("payment_requests").insert({
       user_id: userId,
       plan,
-      amount: PLANS[plan].amount,
+      amount: pricing[plan].amount,
       utr_number: razorpay_payment_id,
       status: "approved",
       reviewed_at: now.toISOString(),
-      admin_note: `Razorpay order ${razorpay_order_id}`,
+      admin_note: `Razorpay order ${razorpay_order_id}${isFounding ? " (Founding Member)" : ""}`,
     });
+
+    // Assign founding member status if applicable
+    if (isFounding) {
+      try {
+        await admin.rpc("assign_founding_member", { p_user_id: userId });
+      } catch (fmErr) {
+        console.warn("assign_founding_member failed (slots full?):", fmErr);
+      }
+    }
+
+    // Track referral payment for referrer rewards
+    try {
+      await admin.rpc("track_referral_payment", {
+        p_referred_user_id: userId,
+        p_payment_amount: pricing[plan].amount,
+      });
+    } catch (refErr) {
+      console.warn("track_referral_payment skipped:", refErr);
+    }
 
     // Send premium confirmation email (best-effort, don't block activation)
     try {
@@ -128,6 +156,11 @@ serve(async (req) => {
           : "Yearly (365 Days)";
         const fmt = (d: Date) =>
           d.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+
+        const foundingBadge = isFounding
+          ? `<span style="display:inline-block;background:#f59e0b;color:#fff;font-size:10px;font-weight:700;
+                         letter-spacing:.5px;padding:3px 8px;border-radius:999px;margin-left:8px;">FOUNDING MEMBER</span>`
+          : "";
 
         const logoUrl = "https://studyplannerplus.online/pwa-192x192.png";
         const html = `
@@ -153,6 +186,7 @@ serve(async (req) => {
           <span style="display:inline-block;background:#16a34a;color:#fff;font-size:11px;font-weight:700;
                        letter-spacing:.6px;padding:4px 10px;border-radius:999px;">ACTIVE</span>
           <span style="font-size:14px;font-weight:600;margin-left:8px;">${planLabel}</span>
+          ${foundingBadge}
         </div>
 
         <table style="width:100%;border-collapse:collapse;font-size:14px;">
@@ -169,7 +203,7 @@ serve(async (req) => {
         <div style="background:#4f46e5;border-radius:12px;padding:16px;margin:18px 0;color:#fff;
                     display:flex;justify-content:space-between;">
           <span style="font-size:14px;opacity:.9;">Amount Paid</span>
-          <span style="font-size:20px;font-weight:700;float:right;">₹${PLANS[plan].amount}</span>
+          <span style="font-size:20px;font-weight:700;float:right;">₹${pricing[plan].amount}</span>
         </div>
 
         <div style="background:#eef2ff;border-radius:12px;padding:16px;margin:16px 0;">

@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Gift, Share2, Copy, Users, Sparkles, Check } from "lucide-react";
+import { Gift, Share2, Copy, Users, Sparkles, Check, MessageCircle, Send } from "lucide-react";
 import { buildReferralUrl, maskName } from "@/lib/referral";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -15,6 +15,7 @@ interface ReferralRow {
   days_awarded: number;
   status: string;
   created_at: string;
+  payment_verified: boolean;
 }
 
 interface ReferralWithName extends ReferralRow {
@@ -29,6 +30,8 @@ const Referrals = () => {
   const [rows, setRows] = useState<ReferralWithName[]>([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [paidReferralsCount, setPaidReferralsCount] = useState(0);
+  const [freeMonthsEarned, setFreeMonthsEarned] = useState(0);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -36,11 +39,20 @@ const Referrals = () => {
       setLoading(true);
       const [{ data: prof }, { data: refs }] = await Promise.all([
         supabase.from("profiles").select("referral_code").eq("user_id", user.id).maybeSingle(),
-        supabase.from("referrals").select("id,referred_user_id,days_awarded,status,created_at")
+        supabase.from("referrals").select("id,referred_user_id,days_awarded,status,created_at,payment_verified")
           .eq("referrer_id", user.id).order("created_at", { ascending: false }),
       ]);
       setCode((prof as any)?.referral_code ?? null);
       const list = (refs as ReferralRow[] | null) ?? [];
+      
+      // Count paid referrals (payment_verified = true)
+      const paidCount = list.filter(r => r.payment_verified === true).length;
+      setPaidReferralsCount(paidCount);
+      
+      // Calculate free months earned (2 paid friends = 1 free month)
+      const freeMonths = Math.floor(paidCount / 2);
+      setFreeMonthsEarned(freeMonths);
+      
       let withNames: ReferralWithName[] = list.map(r => ({ ...r, friend_name: "A friend" }));
       if (list.length > 0) {
         const ids = list.map(r => r.referred_user_id);
@@ -57,6 +69,22 @@ const Referrals = () => {
   const url = buildReferralUrl(code);
   const totalDays = rows.reduce((sum, r) => sum + (r.status === "completed" ? r.days_awarded : 0), 0);
   const friends = rows.filter(r => r.status === "completed").length;
+
+  const shareWhatsApp = () => {
+    const message = t(
+      `I'm preparing for competitive exams with StudyPlanner+ 📚\n\nIt has AI study plans, daily quizzes, mock tests & instant doubt solving.\n\nJoin with my link and help me get 1 free month! 🎁\n\n${url}`,
+      `मैं StudyPlanner+ से प्रतियोगी परीक्षाओं की तैयारी कर रहा हूँ 📚\n\nइसमें AI स्टडी प्लान, डेली क्विज़, मॉक टेस्ट और तुरंत डाउट सॉल्विंग है।\n\nमेरे लिंक से जुड़ें और मुझे 1 महीना फ्री दिलाएं! 🎁\n\n${url}`
+    );
+    window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank");
+  };
+
+  const shareTelegram = () => {
+    const message = t(
+      `📚 Check out StudyPlanner+ for exam prep! AI-powered study plans + daily practice`,
+      `📚 परीक्षा तैयारी के लिए StudyPlanner+ देखें! AI-पावर्ड स्टडी प्लान + दैनिक अभ्यास`
+    );
+    window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(message)}`, "_blank");
+  };
 
   const copyLink = async () => {
     try {
@@ -99,21 +127,25 @@ const Referrals = () => {
                   <Sparkles className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-foreground">{t("Invite friends, earn 3 bonus days", "दोस्तों को आमंत्रित करें, 3 बोनस दिन पाएँ")}</p>
+                  <p className="text-sm font-semibold text-foreground">{t("Invite friends, earn free months", "दोस्तों को आमंत्रित करें, फ्री महीने पाएँ")}</p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {t("For every friend who signs up with your link, you get +3 days added to your plan — works on trial and premium.", "आपके लिंक से साइन अप करने वाले हर दोस्त के लिए आपको +3 दिन मिलते हैं — ट्रायल और प्रीमियम दोनों पर लागू।")}
+                    {t("Every 2 paid friends = 1 free month added to your plan. No limit!", "हर 2 पेड दोस्त = आपकी योजना में 1 महीना फ्री। कोई सीमा नहीं!")}
                   </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-3 gap-3">
                 <div className="rounded-xl bg-background/70 dark:bg-background/40 border border-border/60 p-3 text-center">
-                  <div className="text-2xl font-extrabold text-primary">{totalDays}</div>
-                  <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{t("Days earned", "अर्जित दिन")}</div>
+                  <div className="text-2xl font-extrabold text-primary">{paidReferralsCount}</div>
+                  <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{t("Paid friends", "पेड दोस्त")}</div>
+                </div>
+                <div className="rounded-xl bg-background/70 dark:bg-background/40 border border-border/60 p-3 text-center">
+                  <div className="text-2xl font-extrabold text-emerald-600">{freeMonthsEarned}</div>
+                  <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{t("Free months", "फ्री महीने")}</div>
                 </div>
                 <div className="rounded-xl bg-background/70 dark:bg-background/40 border border-border/60 p-3 text-center">
                   <div className="text-2xl font-extrabold text-primary">{friends}</div>
-                  <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{t("Friends joined", "दोस्त शामिल हुए")}</div>
+                  <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{t("Total joined", "कुल शामिल")}</div>
                 </div>
               </div>
 
@@ -128,12 +160,14 @@ const Referrals = () => {
               </div>
 
               <div className="flex gap-2">
-                <Button onClick={shareLink} className="flex-1" size="sm">
-                  <Share2 className="h-4 w-4 mr-1.5" /> {t("Share now", "अभी साझा करें")}
+                <Button onClick={shareWhatsApp} className="flex-1 bg-emerald-600 hover:bg-emerald-700" size="sm">
+                  <MessageCircle className="h-4 w-4 mr-1.5" /> {t("WhatsApp", "WhatsApp")}
                 </Button>
-                <Button onClick={copyLink} variant="outline" size="sm" className="flex-1">
-                  {copied ? <Check className="h-4 w-4 mr-1.5" /> : <Copy className="h-4 w-4 mr-1.5" />}
-                  {copied ? t("Copied", "कॉपी हुआ") : t("Copy link", "लिंक कॉपी करें")}
+                <Button onClick={shareTelegram} className="flex-1 bg-sky-600 hover:bg-sky-700" size="sm">
+                  <Send className="h-4 w-4 mr-1.5" /> {t("Telegram", "Telegram")}
+                </Button>
+                <Button onClick={copyLink} variant="outline" size="sm">
+                  {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 </Button>
               </div>
             </CardContent>
@@ -145,9 +179,9 @@ const Referrals = () => {
           <CardContent className="p-4 space-y-3">
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{t("How it works", "यह कैसे काम करता है")}</p>
             {[
-              { n: 1, title: t("Share your link", "अपना लिंक साझा करें"), d: t("Send it to friends preparing for exams.", "परीक्षा की तैयारी कर रहे दोस्तों को भेजें।") },
-              { n: 2, title: t("Friend signs up", "दोस्त साइन अप करता है"), d: t("They create an account using your link.", "वे आपके लिंक से खाता बनाते हैं।") },
-              { n: 3, title: t("You get +3 days", "आपको +3 दिन मिलते हैं"), d: t("Added to your trial or premium plan instantly.", "तुरंत आपके ट्रायल या प्रीमियम प्लान में जुड़ जाते हैं।") },
+              { n: 1, title: t("Share your link", "अपना लिंक साझा करें"), d: t("Send via WhatsApp or Telegram to friends preparing for exams.", "परीक्षा की तैयारी कर रहे दोस्तों को WhatsApp या Telegram से भेजें।") },
+              { n: 2, title: t("2 friends buy Premium", "2 दोस्त Premium खरीदें"), d: t("They must complete a paid plan (any tier).", "उन्हें कोई भी पेड प्लान पूरा करना होगा।") },
+              { n: 3, title: t("You get 1 free month", "आपको 1 महीना फ्री मिलता है"), d: t("Added to your plan automatically. Unlimited rewards!", "आपकी योजना में स्वचालित रूप से जुड़ जाता है। असीमित पुरस्कार!") },
             ].map(step => (
               <div key={step.n} className="flex gap-3 items-start">
                 <div className="h-7 w-7 rounded-full bg-primary/15 text-primary text-xs font-bold flex items-center justify-center flex-shrink-0">{step.n}</div>
@@ -173,10 +207,15 @@ const Referrals = () => {
               <div className="text-center py-6">
                 <Gift className="h-8 w-8 text-muted-foreground/40 mx-auto mb-2" />
                 <p className="text-sm font-semibold text-foreground">{t("No referrals yet", "अभी तक कोई रेफरल नहीं")}</p>
-                <p className="text-xs text-muted-foreground mt-1">{t("Share your link to start earning bonus days!", "बोनस दिन कमाने के लिए अपना लिंक साझा करें!")}</p>
-                <Button onClick={shareLink} size="sm" className="mt-3">
-                  <Share2 className="h-4 w-4 mr-1.5" /> {t("Share now", "अभी साझा करें")}
-                </Button>
+                <p className="text-xs text-muted-foreground mt-1">{t("Share your link to start earning free months!", "फ्री महीने कमाने के लिए अपना लिंक साझा करें!")}</p>
+                <div className="flex gap-2 mt-3">
+                  <Button onClick={shareWhatsApp} size="sm" className="bg-emerald-600 hover:bg-emerald-700">
+                    <MessageCircle className="h-4 w-4 mr-1.5" /> WhatsApp
+                  </Button>
+                  <Button onClick={shareTelegram} size="sm" className="bg-sky-600 hover:bg-sky-700">
+                    <Send className="h-4 w-4 mr-1.5" /> Telegram
+                  </Button>
+                </div>
               </div>
             ) : (
               <ul className="divide-y divide-border/60">
@@ -188,9 +227,15 @@ const Referrals = () => {
                         {new Date(r.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
                       </p>
                     </div>
-                    <span className="text-xs font-bold text-emerald-600 bg-emerald-500/10 px-2 py-1 rounded-full whitespace-nowrap">
-                      +{r.days_awarded} {t("days", "दिन")}
-                    </span>
+                    {r.payment_verified ? (
+                      <span className="text-xs font-bold text-emerald-600 bg-emerald-500/10 px-2 py-1 rounded-full whitespace-nowrap">
+                        💰 {t("Paid", "पेड")}
+                      </span>
+                    ) : (
+                      <span className="text-xs font-bold text-muted-foreground bg-muted px-2 py-1 rounded-full whitespace-nowrap">
+                        {t("Pending", "लंबित")}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>
