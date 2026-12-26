@@ -1,18 +1,11 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { routeAICall, checkUsageLimit } from "../_shared/aiRouter.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
-
-import { AIProviderError, callAI as _callAI } from "../_shared/ai.ts";
-
-const FUNCTION_NAME = "generate-study-material";
-let CURRENT_USER_ID: string | null = null;
-async function callAI(body: any): Promise<Response> {
-  return _callAI(body, FUNCTION_NAME, CURRENT_USER_ID);
-}
 
 function makeCacheKey(exam: string, topics: string[], subtopicsMap: any, medium: string): string {
   const topicStr = (topics || []).map(s => (s || "").trim().toLowerCase()).sort().join(",");
@@ -27,9 +20,45 @@ serve(async (req) => {
     const { topics, subjects, subtopicsMap, medium, examName } = await req.json();
     const lang = medium === "hindi" ? "Hindi (Devanagari script)" : "English";
 
+    // Get user ID from auth header
+    const authHeader = req.headers.get("authorization");
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
+
+    let userId = null;
+    if (authHeader) {
+      const { data: { user } } = await supabase.auth.getUser(authHeader.replace("Bearer ", ""));
+      userId = user?.id || null;
+    }
+
+    if (!userId) {
+      return new Response(JSON.stringify({ error: "Authentication required" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    }
+
+    // Check usage limit before proceeding
+    const usageCheck = await checkUsageLimit(userId, 'study_material');
+    if (!usageCheck.can_use) {
+      return new Response(
+        JSON.stringify({
+          error: "USAGE_LIMIT_EXCEEDED",
+          message: usageCheck.message,
+          plan: usageCheck.plan,
+          daily_used: usageCheck.daily_used,
+          daily_limit: usageCheck.daily_limit,
+          monthly_used: usageCheck.monthly_used,
+          monthly_limit: usageCheck.monthly_limit,
+          upgrade_required: true
+        }),
+        {
+          status: 429,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        }
+      );
+    }
 
     // --- Cache check ---
     const cacheKey = makeCacheKey(examName, topics, subtopicsMap, medium);
@@ -42,11 +71,46 @@ serve(async (req) => {
 
     if (cached) {
       console.log("Cache HIT for study_material:", cacheKey);
-      // Return cached content as a fake SSE stream so the client can parse it the same way
       const text = cached.content as any;
-      const sseData = `data: ${JSON.stringify({ choices: [{ delta: { content: typeof text === "string" ? text : JSON.stringify(text) } }] })}\n\ndata: [DONE]\n\n`;
-      return new Response(sseData, {
-        headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
+      const content = typeof text === "string" ? text : JSON.stringify(text);
+      
+      // Create SSE-compatible stream with progress
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream({
+        async start(controller) {
+          // Send progress status
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+            type: "progress",
+            status: "Loading from cache...",
+            stage: 1,
+            totalStages: 3
+          })}\n\n`));
+
+          await new Promise(resolve => setTimeout(resolve, 300));
+
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+            type: "progress",
+            status: "Content ready!",
+            stage: 3,
+            totalStages: 3
+          })}\n\n`));
+
+          // Send content in chunks for streaming effect
+          const chunks = content.match(/.{1,100}/g) || [content];
+          for (const chunk of chunks) {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+              choices: [{ delta: { content: chunk } }]
+            })}\n\n`));
+            await new Promise(resolve => setTimeout(resolve, 10));
+          }
+
+          controller.enqueue(encoder.encode(`data: [DONE]\n\n`));
+          controller.close();
+        }
+      });
+
+      return new Response(stream, {
+        headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" },
       });
     }
     console.log("Cache MISS for study_material:", cacheKey);
@@ -102,68 +166,132 @@ For EACH topic, create a complete study guide with these sections:
 
 Be thorough, precise, and exam-oriented. Cover the topic as deeply as a standard textbook would, but in a concise, student-friendly format. Include specific examples, numbers, and facts — not vague generalizations.`;
 
-    // For study material, we need to buffer the stream to cache it
-    const response = await callAI({
-      model: "google/gemini-2.5-flash",
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt },
-      ],
-      stream: true,
-    });
-
-    // Buffer the entire stream, cache it, then return as stream
-    const reader = response.body!.getReader();
-    const chunks: Uint8Array[] = [];
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (value) chunks.push(value);
-    }
-
-    const fullBody = new Uint8Array(chunks.reduce((acc, c) => acc + c.length, 0));
-    let offset = 0;
-    for (const chunk of chunks) {
-      fullBody.set(chunk, offset);
-      offset += chunk.length;
-    }
-
-    // Extract text content from SSE for caching
-    const bodyText = new TextDecoder().decode(fullBody);
+    // Create streaming response with progress
+    const encoder = new TextEncoder();
     let fullContent = "";
-    for (const line of bodyText.split("\n")) {
-      if (line.startsWith("data: ") && line !== "data: [DONE]") {
+    
+    const stream = new ReadableStream({
+      async start(controller) {
         try {
-          const parsed = JSON.parse(line.slice(6));
-          const delta = parsed.choices?.[0]?.delta?.content;
-          if (delta) fullContent += delta;
-        } catch {}
+          // Send initial progress
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+            type: "progress",
+            status: lang === "Hindi (Devanagari script)" ? "पाठ्यक्रम का विश्लेषण हो रहा है..." : "Analyzing syllabus...",
+            stage: 1,
+            totalStages: 4
+          })}\n\n`));
+
+          await new Promise(resolve => setTimeout(resolve, 500));
+
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+            type: "progress",
+            status: lang === "Hindi (Devanagari script)" ? "मुख्य कॉन्सेप्ट तैयार हो रहे हैं..." : "Preparing key concepts...",
+            stage: 2,
+            totalStages: 4
+          })}\n\n`));
+
+          await new Promise(resolve => setTimeout(resolve, 300));
+
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+            type: "progress",
+            status: lang === "Hindi (Devanagari script)" ? "नोट्स जनरेट हो रहे हैं..." : "Generating notes...",
+            stage: 3,
+            totalStages: 4
+          })}\n\n`));
+
+          // Call AI with streaming
+          const response = await routeAICall(
+            {
+              useCase: 'study_material',
+              featureType: 'study_material',
+              userId: userId!,
+              stream: true
+            },
+            [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: userPrompt },
+            ]
+          );
+
+          // Check if usage limit exceeded
+          if (response.status === 429) {
+            const errorData = await response.json();
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+              type: "error",
+              error: errorData
+            })}\n\n`));
+            controller.enqueue(encoder.encode(`data: [DONE]\n\n`));
+            controller.close();
+            return;
+          }
+
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+            type: "progress",
+            status: lang === "Hindi (Devanagari script)" ? "स्टडी मैटेरियल तैयार है!" : "Study material ready!",
+            stage: 4,
+            totalStages: 4
+          })}\n\n`));
+
+          // Stream AI response
+          const reader = response.body!.getReader();
+          const decoder = new TextDecoder();
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            const chunk = decoder.decode(value);
+            controller.enqueue(value);
+
+            // Extract content for caching
+            for (const line of chunk.split("\n")) {
+              if (line.startsWith("data: ") && line !== "data: [DONE]") {
+                try {
+                  const parsed = JSON.parse(line.slice(6));
+                  const delta = parsed.choices?.[0]?.delta?.content;
+                  if (delta) fullContent += delta;
+                } catch {}
+              }
+            }
+          }
+
+          // Cache the content
+          if (fullContent.length > 100) {
+            await supabase.from("ai_content_cache").upsert({
+              cache_key: cacheKey,
+              content_type: "study_material",
+              exam_name: examName || "",
+              topic: (topics || []).join(", "),
+              medium: medium || "english",
+              content: fullContent,
+            }, { onConflict: "cache_key" });
+          }
+
+          controller.enqueue(encoder.encode(`data: [DONE]\n\n`));
+          controller.close();
+        } catch (error) {
+          console.error("Stream error:", error);
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+            type: "error",
+            message: "Stream interrupted. Please retry.",
+            retry: true
+          })}\n\n`));
+          controller.close();
+        }
       }
-    }
-
-    // Store in cache
-    if (fullContent.length > 100) {
-      const { error: cacheErr } = await supabase.from("ai_content_cache").upsert({
-        cache_key: cacheKey,
-        content_type: "study_material",
-        exam_name: examName || "",
-        topic: (topics || []).join(", "),
-        medium: medium || "english",
-        content: fullContent,
-      }, { onConflict: "cache_key" });
-      if (cacheErr) console.error("Cache store error:", cacheErr);
-    }
-
-    return new Response(fullBody, {
-      headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
     });
+
+    return new Response(stream, {
+      headers: { ...corsHeaders, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" },
+    });
+
   } catch (e) {
     console.error("generate-study-material error:", e);
-    const message = e instanceof AIProviderError
-      ? e.message
-      : "Study material could not be generated. Please try again later.";
-    return new Response(JSON.stringify({ error: message }), {
-      status: 200,
+    return new Response(JSON.stringify({ 
+      error: "Study material could not be generated. Please try again later.",
+      details: String(e)
+    }), {
+      status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
